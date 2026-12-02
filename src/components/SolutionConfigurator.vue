@@ -1,301 +1,402 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { ArrowRight, MessageCircle, Code2, Wifi, Mail, Monitor, Zap, Lightbulb, Wrench, ChevronRight } from '@lucide/vue'
-import AnimatedParticles from '@/components/AnimatedParticles.vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { ArrowDownRight, ArrowUpRight, Check, Code2, Lightbulb, Mail, MessageCircle, Monitor, Wifi, Wrench, Zap } from '@lucide/vue'
+import { serviceCategories } from '@/data/services'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
+import type { PhotoKey } from '@/data/photos'
+import { toneStyle, type AreaTone } from '@/components/services/areaTones'
 
-const router = useRouter()
-const canvasRef = ref<HTMLCanvasElement>()
-const containerRef = ref<HTMLElement>()
-let rafId = 0
+/**
+ * Configurador «¿Qué área necesitas mejorar?».
+ * Contenido original conservado (7 áreas). Patrón de pestañas accesible:
+ * flechas / Inicio / Fin mueven el foco y seleccionan; el indicador se
+ * desliza entre opciones (sólo transform). Cada área enlaza a su detalle
+ * en /servicios y a su servicio equivalente en el cotizador (ancla #q-<id>).
+ * Cada opción tiene su color de área y una foto de ambiente (ilustrativa);
+ * al cambiar de opción la foto y el fondo cambian con un fundido suave.
+ */
+
+/** Color y foto por opción (mismos colores que /servicios, ver areaTones.ts). */
+const looks: Record<string, { tone: AreaTone; photo: PhotoKey }> = {
+  software: { tone: 'sky', photo: 'desarrolloEscritorio' },
+  redes: { tone: 'leaf', photo: 'redAccessPoint' },
+  correos: { tone: 'coral', photo: 'planeacionManos' },
+  equipos: { tone: 'wood', photo: 'escritorioLuz' },
+  automatizacion: { tone: 'sun', photo: 'puntoDeVenta' },
+  soporte: { tone: 'wood', photo: 'videollamada' },
+  asesoria: { tone: 'neutral', photo: 'presentacion' },
+}
 
 const categories = [
   {
     id: 'software',
     icon: Code2,
-    color: '#3B82F6',
     label: 'Software',
     title: 'Desarrollo de software a medida',
     desc: 'Creamos sistemas propios, paneles administrativos y plataformas web adaptadas exactamente a tus procesos y necesidades de negocio.',
     services: ['Sistemas y paneles a medida', 'Plataformas web corporativas', 'Landing pages profesionales', 'Integraciones y APIs'],
     cta: 'Ver desarrollo',
+    to: '/servicios#cat-01',
+    quote: 'software',
+    related: ['software-a-medida', 'desarrollo-web'],
   },
   {
     id: 'redes',
     icon: Wifi,
-    color: '#34D399',
     label: 'Redes',
     title: 'Infraestructura y conectividad',
     desc: 'Diseñamos e implementamos redes empresariales estables con cobertura total, segmentación por área y sistemas mesh con roaming automático.',
     services: ['Redes cableadas e inalámbricas', 'Sistemas mesh empresariales', 'Roaming sin cortes', 'Segmentación por área'],
     cta: 'Ver redes',
+    to: '/servicios#cat-03',
+    quote: 'network',
+    related: ['redes-e-infraestructura', 'sistemas-mesh'],
   },
   {
     id: 'correos',
     icon: Mail,
-    color: '#F472B6',
     label: 'Correos',
     title: 'Correos corporativos administrados',
     desc: 'Correos con tu propio dominio, organizados por área, con seguridad técnica avanzada (SPF, DKIM, DMARC). Imagen profesional desde el primer mensaje.',
     services: ['Cuentas @tuempresa.com', 'SPF · DKIM · DMARC', 'Organización por área', 'Administración continua'],
     cta: 'Ver correos',
+    to: '/servicios#cat-02',
+    quote: 'email',
+    related: ['correos-corporativos'],
   },
   {
     id: 'equipos',
     icon: Monitor,
-    color: '#FB923C',
     label: 'Equipos',
     title: 'Suministro y soporte de equipos',
     desc: 'Seleccionamos, configuramos y entregamos equipos nuevos o actualizamos los existentes. Impresoras, periféricos y soporte técnico multimarca.',
     services: ['Equipos nuevos configurados', 'Actualización SSD y RAM', 'Impresoras multimarca', 'Soporte técnico preventivo'],
     cta: 'Ver equipos',
+    to: '/servicios#cat-04',
+    quote: 'equipment',
+    related: ['actualizacion-de-equipos', 'suministro-de-equipos', 'impresoras-y-perifericos'],
   },
   {
     id: 'automatizacion',
     icon: Zap,
-    color: '#FBBF24',
     label: 'Automatización',
     title: 'Automatización e integración',
     desc: 'Conectamos plataformas, eliminamos tareas repetitivas y construimos flujos automáticos con chatbots e integración entre sistemas.',
     services: ['Automatización de procesos', 'Integración entre sistemas', 'Chatbots y asistentes', 'Reportes automáticos'],
     cta: 'Ver automatización',
+    to: '/servicios#cat-05',
+    quote: 'automation',
+    related: ['automatizacion-de-procesos', 'integracion-de-sistemas', 'chatbots'],
   },
   {
     id: 'soporte',
     icon: Wrench,
-    color: '#A78BFA',
     label: 'Soporte',
     title: 'Soporte técnico especializado',
     desc: 'Diagnóstico, mantenimiento preventivo y correctivo, optimización de equipos y atención técnica continua para mantener tu infraestructura funcionando.',
     services: ['Diagnóstico y mantenimiento', 'Optimización de equipos', 'Resolución de fallas', 'Atención remota y presencial'],
     cta: 'Ver soporte',
+    to: '/servicios#svc-soporte-tecnico',
+    quote: 'support',
+    related: ['soporte-tecnico'],
   },
   {
     id: 'asesoria',
     icon: Lightbulb,
-    color: '#E879F9',
     label: 'Asesoría',
     title: 'Asesoramiento en TI',
     desc: 'Orientación tecnológica sin compromiso. Evaluamos tu situación actual y te mostramos qué soluciones realmente necesitas, sin sobreventas.',
     services: ['Evaluación tecnológica', 'Plan de mejora', 'Presencia digital', 'Sin compromiso de compra'],
     cta: 'Solicitar asesoría',
+    to: '/contacto',
+    quote: null,
+    related: ['asesoria-ti', 'presencia-digital'],
   },
-]
+] as const
 
-const activeId = ref('software')
-const activeData = computed(() => categories.find(c => c.id === activeId.value)!)
+type CategoryId = (typeof categories)[number]['id']
 
-const selectCategory = (id: string) => { activeId.value = id }
+const activeId = ref<CategoryId>('software')
+const activeIndex = computed(() => categories.findIndex((c) => c.id === activeId.value))
+const activeData = computed(() => categories[activeIndex.value])
+/** Servicios del catálogo relacionados con el área (enlaces a /servicios#svc-<slug>). */
+const allServices = serviceCategories.flatMap((c) => c.services)
+const related = computed(() =>
+  (activeData.value.related as readonly string[]).map((slug) => allServices.find((s) => s.slug === slug)).filter((s) => !!s),
+)
+const activeStyle = computed(() => toneStyle(looks[activeId.value].tone))
+const selectCategory = (id: CategoryId) => {
+  activeId.value = id
+}
+
+/* ── Teclado (patrón tablist con activación automática) ── */
+const tabEls = ref<HTMLElement[]>([])
+const onKeydown = (e: KeyboardEvent) => {
+  const last = categories.length - 1
+  let next = activeIndex.value
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = next === last ? 0 : next + 1
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = next === 0 ? last : next - 1
+  else if (e.key === 'Home') next = 0
+  else if (e.key === 'End') next = last
+  else return
+  e.preventDefault()
+  selectCategory(categories[next].id)
+  tabEls.value[next]?.focus()
+}
+
+/* ── Indicador deslizante (sólo transform) ── */
+const rail = ref<HTMLElement>()
+const vertical = ref(false)
+const indicator = ref({ x: 0, y: 0, w: 0, h: 0, ready: false })
+let mq: MediaQueryList | null = null
+let ro: ResizeObserver | null = null
+
+const measure = () => {
+  const el = tabEls.value[activeIndex.value]
+  if (!el) return
+  indicator.value = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight, ready: true }
+  // En móvil, mantiene visible la opción activa dentro del carril horizontal
+  if (!vertical.value && rail.value) {
+    const r = rail.value
+    const left = el.offsetLeft - 16
+    const right = el.offsetLeft + el.offsetWidth + 16 - r.clientWidth
+    if (r.scrollLeft > left) r.scrollTo({ left, behavior: 'smooth' })
+    else if (r.scrollLeft < right) r.scrollTo({ left: right, behavior: 'smooth' })
+  }
+}
+const onMq = () => {
+  vertical.value = !!mq?.matches
+  nextTick(measure)
+}
+
+watch(activeIndex, () => nextTick(measure))
 
 onMounted(() => {
-  const canvas = canvasRef.value
-  if (!canvas) return
-  const ctx = canvas.getContext('2d')!
-
-  let w = 0, h = 0
-  const resize = () => {
-    w = canvas.width = canvas.offsetWidth
-    h = canvas.height = canvas.offsetHeight
+  mq = window.matchMedia('(min-width: 1024px)')
+  vertical.value = mq.matches
+  mq.addEventListener('change', onMq)
+  if (typeof ResizeObserver !== 'undefined' && rail.value) {
+    ro = new ResizeObserver(() => measure())
+    ro.observe(rail.value)
   }
-  resize()
-  window.addEventListener('resize', resize)
-
-  const draw = () => {
-    ctx.clearRect(0, 0, w, h)
-    const rgb = getComputedStyle(document.documentElement).getPropertyValue('--canvas-particle').trim() || '59,130,246'
-
-    const activeColor = activeData.value.color
-    const hex = activeColor.replace('#', '')
-    const r = parseInt(hex.slice(0,2), 16)
-    const g = parseInt(hex.slice(2,4), 16)
-    const b = parseInt(hex.slice(4,6), 16)
-
-    ctx.strokeStyle = `rgba(${r},${g},${b},0.15)`
-    ctx.lineWidth = 1
-    ctx.setLineDash([4, 8])
-    const cx = w / 2, cy = h / 2
-
-    for (let i = 0; i < 3; i++) {
-      const radius = 60 + i * 50
-      ctx.beginPath()
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2)
-      ctx.stroke()
-    }
-
-    ctx.setLineDash([])
-    ctx.strokeStyle = `rgba(${r},${g},${b},0.25)`
-    ctx.lineWidth = 1.5
-    ctx.beginPath()
-    ctx.moveTo(cx - 20, cy)
-    ctx.lineTo(cx + 20, cy)
-    ctx.moveTo(cx, cy - 20)
-    ctx.lineTo(cx, cy + 20)
-    ctx.stroke()
-
-    ctx.beginPath()
-    ctx.arc(cx, cy, 8, 0, Math.PI * 2)
-    ctx.fillStyle = `rgba(${r},${g},${b},0.6)`
-    ctx.fill()
-
-    rafId = requestAnimationFrame(draw)
-  }
-  draw()
-
-  return () => { cancelAnimationFrame(rafId); window.removeEventListener('resize', resize) }
+  nextTick(measure)
+})
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', onMq)
+  ro?.disconnect()
 })
 
-onUnmounted(() => cancelAnimationFrame(rafId))
+const indicatorStyle = computed(() => {
+  const { x, y, w, h } = indicator.value
+  return vertical.value
+    ? { height: `${h}px`, transform: `translate3d(0, ${y}px, 0)` }
+    : { width: '100px', transform: `translate3d(${x}px, 0, 0) scaleX(${w / 100})` }
+})
 </script>
 
 <template>
-  <section id="configurador" class="py-24 relative overflow-hidden" style="background: var(--bg-surface);">
-    <div class="absolute inset-0 dot-bg opacity-20 pointer-events-none" />
-    <AnimatedParticles density="medium" variant="connected" size="sm" :interactive="true" :glow="false" :opacity="0.65" speed="slow" />
-    <div class="orb w-[500px] h-[400px] top-0 right-0 opacity-15" style="background: var(--accent-glow);" />
-
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-      <!-- Header -->
-      <div
-        v-motion
-        :initial="{ opacity: 0, y: 20 }"
-        :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 550 } }"
-        class="text-center mb-14"
-      >
-        <span class="tag mb-4 inline-block">Configura tu solución</span>
-        <h2 class="display-text text-3xl sm:text-4xl lg:text-5xl mb-4" style="color: var(--text-primary);">
-          ¿Qué área necesitas
-          <span class="gradient-text"> mejorar?</span>
+  <section id="configurador" class="section-sm" aria-labelledby="configurator-title">
+    <div class="shell">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+        <h2 id="configurator-title" v-reveal="'clip'" class="display-3 text-balance text-fg lg:col-span-6">
+          ¿Qué área necesitas mejorar?
         </h2>
-        <p class="text-base sm:text-lg max-w-xl mx-auto" style="color: var(--text-secondary);">
+        <p v-reveal="{ variant: 'up', delay: 80 }" class="text-[0.98rem] leading-relaxed text-fg-2 lg:col-span-5 lg:col-start-8">
           Selecciona el área de tu empresa y descubre exactamente qué puede hacer DASTI por ti.
         </p>
       </div>
 
-      <!-- Configurator grid -->
-      <div ref="containerRef" class="grid lg:grid-cols-[300px_1fr] gap-6 lg:gap-10 items-start">
-
-        <!-- Left: category nodes -->
-        <div class="space-y-2">
-          <button
-            v-for="(cat, i) in categories"
-            :key="cat.id"
-            @click="selectCategory(cat.id)"
-            v-motion
-            :initial="{ opacity: 0, x: -20 }"
-            :visibleOnce="{ opacity: 1, x: 0, transition: { delay: i * 60, duration: 450 } }"
-            :class="`node-btn ${activeId === cat.id ? 'active' : ''}`"
+      <div class="cfg panel mt-10 grid overflow-hidden lg:grid-cols-[16.25rem_minmax(0,1fr)]" :style="activeStyle">
+        <!-- Áreas -->
+        <div class="border-b border-line lg:border-b-0 lg:border-r">
+          <div
+            ref="rail"
+            role="tablist"
+            aria-label="Áreas de tu empresa"
+            :aria-orientation="vertical ? 'vertical' : 'horizontal'"
+            class="cfg-rail no-scrollbar relative flex overflow-x-auto lg:flex-col lg:overflow-visible lg:p-2"
+            @keydown="onKeydown"
           >
-            <!-- Icon -->
-            <div
-              class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-250"
-              :style="`background: ${cat.color}${activeId === cat.id ? '22' : '12'}; border: 1px solid ${cat.color}${activeId === cat.id ? '45' : '20'};`"
-            >
-              <component :is="cat.icon" :size="16" :style="`color: ${cat.color};`" />
-            </div>
-
-            <!-- Label + number -->
-            <div class="flex-1">
-              <span class="text-sm font-semibold" style="color: var(--text-primary);">{{ cat.label }}</span>
-            </div>
-
-            <!-- Active indicator -->
-            <ChevronRight
-              :size="14"
-              class="flex-shrink-0 transition-all duration-200"
-              :style="`color: ${activeId === cat.id ? cat.color : 'var(--text-muted)'}; transform: ${activeId === cat.id ? 'translateX(2px)' : 'none'};`"
+            <span
+              v-if="indicator.ready"
+              class="cfg-indicator pointer-events-none absolute"
+              :class="vertical ? 'cfg-indicator-v' : 'cfg-indicator-h'"
+              :style="indicatorStyle"
+              aria-hidden="true"
             />
-          </button>
+            <button
+              v-for="cat in categories"
+              :id="`cfg-tab-${cat.id}`"
+              :key="cat.id"
+              ref="tabEls"
+              type="button"
+              role="tab"
+              :aria-selected="activeId === cat.id"
+              :aria-controls="`cfg-panel`"
+              :tabindex="activeId === cat.id ? 0 : -1"
+              :style="toneStyle(looks[cat.id].tone)"
+              class="cfg-tab relative z-[1] flex shrink-0 items-center gap-3 px-4 text-left text-[0.92rem] font-medium transition-colors duration-200 lg:px-3.5"
+              :class="activeId === cat.id ? 'text-fg' : 'text-fg-3 hover:text-fg'"
+              @click="selectCategory(cat.id)"
+            >
+              <component :is="cat.icon" :size="17" class="cfg-tab-icon shrink-0" aria-hidden="true" />
+              <span class="whitespace-nowrap">{{ cat.label }}</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Right: detail panel -->
-        <Transition
-          enter-active-class="transition-all duration-380 ease-out"
-          enter-from-class="opacity-0 translate-x-4 scale-98"
-          enter-to-class="opacity-100 translate-x-0 scale-100"
-          leave-active-class="transition-all duration-200 ease-in"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-          mode="out-in"
+        <!-- Detalle -->
+        <div
+          id="cfg-panel"
+          role="tabpanel"
+          :aria-labelledby="`cfg-tab-${activeId}`"
+          tabindex="0"
+          class="cfg-detail relative grid min-h-[22.5rem] gap-8 p-5 sm:p-8 lg:p-9 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] xl:grid-rows-[auto_1fr] xl:gap-x-10 xl:gap-y-5"
         >
-          <div
-            :key="activeId"
-            class="relative rounded-2xl overflow-hidden"
-            style="border: 1px solid var(--border-medium); background: var(--bg-card); backdrop-filter: blur(20px);"
-          >
-            <!-- Top accent bar -->
-            <div
-              class="absolute top-0 left-0 right-0 h-0.5"
-              :style="`background: linear-gradient(90deg, ${activeData.color}80, ${activeData.color}, ${activeData.color}20);`"
-            />
+          <Transition name="cfg-swap" mode="out-in">
+            <div :key="activeId" class="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
+              <p class="cfg-label text-[0.88rem] font-medium text-fg-2"><span class="cfg-label-bar" aria-hidden="true" />{{ activeData.label }}</p>
+              <h3 class="display-3 mt-4 max-w-[22ch] text-balance text-fg">{{ activeData.title }}</h3>
+              <p class="mt-4 max-w-[62ch] text-[0.98rem] leading-relaxed text-fg-2">{{ activeData.desc }}</p>
 
-            <!-- Canvas background (subtle) -->
-            <canvas
-              ref="canvasRef"
-              class="absolute inset-0 w-full h-full pointer-events-none"
-              style="opacity: 0.4;"
-            />
-
-            <div class="relative p-8 sm:p-10">
-              <!-- Icon + title -->
-              <div class="flex items-start gap-4 mb-6">
-                <div
-                  class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0"
-                  :style="`background: ${activeData.color}18; border: 1.5px solid ${activeData.color}35; box-shadow: 0 0 20px ${activeData.color}20;`"
-                >
-                  <component :is="activeData.icon" :size="26" :style="`color: ${activeData.color};`" />
-                </div>
-                <div>
-                  <h3 class="font-display font-bold text-xl sm:text-2xl leading-tight mb-1" style="color: var(--text-primary);">
-                    {{ activeData.title }}
-                  </h3>
-                  <span
-                    class="text-xs font-medium px-2 py-0.5 rounded-full"
-                    :style="`background: ${activeData.color}12; color: ${activeData.color}; border: 1px solid ${activeData.color}25;`"
-                  >
-                    Área: {{ activeData.label }}
-                  </span>
-                </div>
-              </div>
-
-              <!-- Description -->
-              <p class="text-base leading-relaxed mb-8" style="color: var(--text-secondary);">
-                {{ activeData.desc }}
-              </p>
-
-              <!-- Services grid -->
-              <div class="grid sm:grid-cols-2 gap-3 mb-8">
-                <div
+              <ul class="mt-7 grid gap-x-8 sm:grid-cols-2">
+                <li
                   v-for="(svc, i) in activeData.services"
                   :key="svc"
-                  class="flex items-center gap-2.5 p-3 rounded-xl"
-                  :style="`background: ${activeData.color}08; border: 1px solid ${activeData.color}18;`"
+                  class="cfg-item flex items-center gap-3 border-t py-3 text-[0.93rem] text-fg"
+                  :style="{ '--i': i }"
                 >
-                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" :style="`background: ${activeData.color};`" />
-                  <span class="text-sm font-medium" style="color: var(--text-secondary);">{{ svc }}</span>
-                </div>
-              </div>
+                  <Check :size="15" class="cfg-check shrink-0" aria-hidden="true" />
+                  {{ svc }}
+                </li>
+              </ul>
 
-              <!-- CTAs -->
-              <div class="flex flex-wrap gap-3">
-                <button @click="router.push('/servicios')" class="btn-primary" :style="`background: linear-gradient(135deg, ${activeData.color}CC, ${activeData.color});`">
-                  {{ activeData.cta }}
-                  <ArrowRight :size="15" />
-                </button>
-                <button @click="router.push('/cotizador')" class="btn-outline">
+              <div class="mt-8 flex flex-wrap gap-2.5">
+                <RouterLink v-if="activeData.quote" :to="`/cotizador#q-${activeData.quote}`" class="btn btn-accent">
                   Cotizar esta área
-                </button>
-                <button @click="router.push('/contacto')" class="btn-ghost">
-                  <MessageCircle :size="14" />
+                  <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+                </RouterLink>
+                <RouterLink :to="activeData.to" class="btn" :class="activeData.quote ? 'btn-line' : 'btn-accent'">
+                  {{ activeData.cta }}
+                  <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+                </RouterLink>
+                <RouterLink to="/contacto" class="btn btn-line btn-plain">
+                  <MessageCircle :size="15" aria-hidden="true" />
                   Preguntar
-                </button>
+                </RouterLink>
               </div>
             </div>
+          </Transition>
+
+          <!-- Foto del área (fundido entre opciones) y enlaces al detalle -->
+          <div class="cfg-photos order-first xl:order-none xl:col-start-2 xl:row-start-1" aria-hidden="true">
+              <div
+                v-for="cat in categories"
+                :key="cat.id"
+                class="cfg-photo"
+                :class="activeId === cat.id ? 'is-on' : ''"
+              >
+                <SitePhoto :photo="looks[cat.id].photo" ratio="4/3" sizes="(min-width: 1280px) 30vw, (min-width: 1024px) 60vw, 100vw" />
+              </div>
           </div>
-        </Transition>
+          <nav class="min-w-0 xl:col-start-2 xl:row-start-2" :aria-label="`Servicios de ${activeData.label} en detalle`">
+              <p class="text-[0.84rem] font-medium text-fg-3">Ver en detalle</p>
+              <Transition name="cfg-fade" mode="out-in">
+                <ul :key="activeId" class="mt-2">
+                  <li v-for="svc in related" :key="svc!.slug">
+                    <RouterLink
+                      :to="`/servicios#svc-${svc!.slug}`"
+                      class="group flex min-h-[44px] items-center justify-between gap-3 border-b py-2.5 text-[0.9rem] text-fg"
+                    >
+                      <span class="u-line">{{ svc!.title }}</span>
+                      <ArrowDownRight :size="15" class="cfg-check shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </RouterLink>
+                  </li>
+                </ul>
+              </Transition>
+            </nav>
+        </div>
       </div>
     </div>
-
-    <div class="section-line max-w-7xl mx-auto mt-20" />
   </section>
 </template>
+
+<style scoped>
+.cfg-rail { scroll-snap-type: x proximity; padding-inline: 8px; }
+.cfg-tab { min-height: 52px; scroll-snap-align: start; border-radius: 10px; }
+.cfg-tab-icon { color: var(--area); }
+@media (min-width: 1024px) {
+  .cfg-rail { padding-inline: 8px; }
+  .cfg-tab { min-height: 48px; width: 100%; }
+}
+.cfg-indicator {
+  transition: transform 0.42s var(--ease-out), background-color 0.4s ease;
+  will-change: transform;
+}
+.cfg-indicator-v {
+  left: 8px;
+  right: 8px;
+  top: 0;
+  border-radius: 10px;
+  background: var(--area-soft);
+  box-shadow: inset 3px 0 0 var(--area);
+}
+.cfg-indicator-h {
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  transform-origin: left center;
+  background: var(--area);
+}
+
+/* Fondo suave del área activa */
+.cfg-detail {
+  background: color-mix(in srgb, var(--area-soft) 70%, var(--c-surface));
+  transition: background-color 0.5s ease;
+}
+.cfg-detail :deep(.border-t), .cfg-detail :deep(.border-b) { border-color: color-mix(in srgb, var(--area) 20%, var(--c-line)); }
+.cfg-label { display: inline-flex; align-items: center; gap: 0.55rem; }
+.cfg-label-bar { width: 16px; height: 3px; border-radius: 2px; background: var(--area); }
+.cfg-check { color: var(--area); }
+
+/* Fotos apiladas: fundido cruzado al cambiar de área */
+.cfg-photos {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--c-paper-2);
+}
+.cfg-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.6s var(--ease-out), transform 1.1s var(--ease-out);
+}
+.cfg-photo.is-on { opacity: 1; transform: none; }
+@media (max-width: 1279px) {
+  .cfg-photos { aspect-ratio: 16 / 9; }
+  .cfg-photo :deep(.site-photo__frame) { aspect-ratio: 16 / 9 !important; }
+}
+
+/* Cambio de área: el contenido saliente se apaga y el nuevo entra con un desfase mínimo */
+.cfg-swap-enter-active { transition: opacity 0.32s var(--ease-out), transform 0.42s var(--ease-out); }
+.cfg-swap-leave-active { transition: opacity 0.14s ease, transform 0.14s ease; }
+.cfg-swap-enter-from { opacity: 0; transform: translate3d(0, 10px, 0); }
+.cfg-swap-leave-to { opacity: 0; transform: translate3d(0, -4px, 0); }
+.cfg-fade-enter-active { transition: opacity 0.3s ease; }
+.cfg-fade-leave-active { transition: opacity 0.12s ease; }
+.cfg-fade-enter-from, .cfg-fade-leave-to { opacity: 0; }
+.cfg-swap-enter-active .cfg-item {
+  animation: cfg-item 0.5s var(--ease-out) both;
+  animation-delay: calc(80ms + var(--i) * 45ms);
+}
+@keyframes cfg-item {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfg-indicator, .cfg-photo, .cfg-detail { transition: none; }
+}
+</style>

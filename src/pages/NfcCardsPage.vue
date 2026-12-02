@@ -5,14 +5,15 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Banknote,
-  Building2,
-  Check,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Gift,
   Info,
   MapPin,
   QrCode,
   ReceiptText,
+  ShoppingBag,
   Smartphone,
   Shuffle,
   Truck,
@@ -22,16 +23,19 @@ import NfcCardVisual from '@/components/products/NfcCardVisual.vue'
 import NfcComboMixer from '@/components/products/NfcComboMixer.vue'
 import NfcDesignCatalog from '@/components/products/NfcDesignCatalog.vue'
 import NfcLinkManager from '@/components/products/NfcLinkManager.vue'
-import NfcModeOptions from '@/components/products/NfcModeOptions.vue'
+import NfcPackageCard from '@/components/products/NfcPackageCard.vue'
+import EnterpriseCard from '@/components/store/EnterpriseCard.vue'
 import NfcPhoneMock from '@/components/products/NfcPhoneMock.vue'
+import NfcCard3D from '@/components/three/NfcCard3D.vue'
+import type { NfcCardMode } from '@/components/three/nfcCardTypes'
 import NfcStandVisual from '@/components/products/NfcStandVisual.vue'
-import MediaFrame from '@/components/ui/MediaFrame.vue'
 import FaqList from '@/components/ui/FaqList.vue'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
+import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { useSectionProgress } from '@/composables/useSectionProgress'
 import { formatMXN } from '@/utils/format'
 import {
-  NFC_COMBOS_FROM,
   NFC_COMBOS_INTRO,
   NFC_COMBOS_NOTE,
   NFC_DESIGN_CONDITIONS,
@@ -41,17 +45,15 @@ import {
   nfcCombos,
   nfcEnterprise,
   nfcFaq,
-  nfcImages,
   nfcIndividual,
   nfcMessageUrl,
   nfcOrderMessage,
   nfcShipping,
-  nfcStandLabel,
   nfcSteps,
   nfcWhatsAppUrl,
   type NfcDesignMode,
 } from '@/data/nfc'
-import { NFC_CATALOG_COPY, nfcCatalogCategories } from '@/data/nfcCatalog'
+import { NFC_CATALOG_COPY, catalogModelsFor, categoryById, nfcCatalogCategories, type NfcCatalogModel } from '@/data/nfcCatalog'
 import { PAYMENT_PAGE_ROUTE, paymentShortLabels } from '@/data/payments'
 
 /* ── Tipos de tarjeta (pestañas accesibles) ── */
@@ -81,6 +83,8 @@ const stepsProgress = useSectionProgress(stepsRef, 0.8, 0.5)
 const mxn = (n: number) => `${formatMXN(n)} ${NFC_PRICING.currency}`
 
 const generalWhatsApp = nfcWhatsAppUrl()
+/** Tienda en línea (pago con tarjeta). Las cotizaciones por WhatsApp se mantienen. */
+const STORE_ROUTE = '/tienda'
 
 /* Modalidad de diseño seleccionada por producto (por defecto: Lista para usar). */
 const selectedMode = reactive<Record<string, NfcDesignMode>>(
@@ -89,10 +93,23 @@ const selectedMode = reactive<Record<string, NfcDesignMode>>(
 const orderUrl = (product: Parameters<typeof nfcOrderMessage>[0] & { id: string }) =>
   nfcMessageUrl(nfcOrderMessage(product, selectedMode[product.id] ?? 'lista'))
 const enterpriseWhatsApp = nfcMessageUrl(nfcEnterprise.message)
+/** Imagen de catálogo para cada paquete (las mismas de la tienda en línea). */
+const PACKAGE_IMAGES: Record<string, string> = {
+  individual: '/img/products/nfc/3d/google-maps-modelo-01.webp',
+  impulso: '/img/products/nfc/3d/instagram-modelo-01.webp',
+  conecta: '/img/products/nfc/3d/whatsapp-modelo-01.webp',
+  'presencia-total': '/img/products/nfc/3d/menu-digital-modelo-01.webp',
+}
 
 const paymentIcons = [Banknote, ArrowLeftRight, CreditCard, CreditCard] as const
 
 const shippingIcons = { local: MapPin, nacional: Truck, costo: Wallet, factura: ReceiptText } as const
+/** Color natural de cada aviso de envío (sólo presentación) */
+const shippingTones = { local: 'leaf', nacional: 'sky', costo: 'sun', factura: 'coral' } as const
+
+/* Parallax moderado de las fotos reales (escritorio) */
+const pageRoot = ref<HTMLElement>()
+usePhotoParallax(pageRoot)
 
 const highlights = [
   { icon: Smartphone, title: 'Un toque', desc: 'Lectura por NFC en smartphones compatibles.' },
@@ -109,86 +126,154 @@ const faces = [
 
 const catalogFunctions = nfcCatalogCategories.map((c) => c.name).join(', ')
 
+/* ── Visor 3D del hero: recorre los diseños reales del catálogo ── */
+const heroModels = catalogModelsFor('all')
+const heroIndex = ref(Math.max(0, heroModels.findIndex((m) => m.id === 'google-maps-01')))
+const heroModel = computed(() => heroModels[heroIndex.value]!)
+const heroModelLabel = computed(() => `${categoryById(heroModel.value.categoryId)?.name ?? ''}, ${heroModel.value.name}`)
+const heroMode = ref<NfcCardMode>('spin')
+const stepHero = (dir: 1 | -1) => {
+  const n = heroModels.length
+  heroIndex.value = (heroIndex.value + dir + n) % n
+  if (heroMode.value === 'back' || heroMode.value === 'layers') heroMode.value = 'front'
+}
+/** «Ver en 3D» desde el catálogo: lleva el diseño elegido a la tarjeta del hero. */
+const previewIn3D = (model: NfcCatalogModel) => {
+  const i = heroModels.findIndex((m) => m.id === model.id)
+  if (i >= 0) heroIndex.value = i
+  heroMode.value = 'front'
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  document.getElementById('visor-3d')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+}
+
 const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' })
 </script>
 
 <template>
-  <div class="pt-[84px] sm:pt-[92px]">
-    <!-- ─── Hero de producto ─── -->
-    <section class="stage on-ink grain" aria-labelledby="nfc-title">
-      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div class="absolute inset-0 bg-[radial-gradient(50%_60%_at_75%_40%,rgba(37,99,235,0.42),transparent_70%),radial-gradient(40%_50%_at_0%_100%,rgba(142,197,255,0.12),transparent_70%)]" />
-        <div class="tech-grid absolute inset-0 opacity-60" />
-      </div>
-
-      <div class="shell relative grid min-h-[calc(100svh-110px)] items-center gap-12 py-14 lg:grid-cols-12 lg:py-20">
+  <div ref="pageRoot" class="pt-[84px] sm:pt-[92px]">
+    <!-- ─── Hero de producto: la tarjeta real en 3D ─── -->
+    <section class="stage nfc-hero" aria-labelledby="nfc-title">
+      <div class="shell relative grid items-center gap-10 pb-10 pt-10 lg:min-h-[calc(100svh-110px)] lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div class="lg:col-span-6">
-          <p class="animate-fade flex items-center gap-2 text-sm text-on-ink-2" style="--d: 80ms">
-            <RouterLink to="/productos" class="link-u hover:text-on-ink">Productos</RouterLink>
-            <span class="text-on-ink-3">/</span>
-            <span class="text-on-ink">Tarjetas NFC</span>
+          <p class="animate-fade flex items-center gap-2 text-sm text-fg-2" style="--d: 80ms">
+            <RouterLink to="/productos" class="link-u hover:text-fg">Productos</RouterLink>
+            <span class="text-fg-3">/</span>
+            <span class="text-fg">Tarjetas NFC</span>
           </p>
-          <h1 id="nfc-title" class="display-1 mt-8 text-on-ink">
-            <span class="line-mask"><span style="--d: 140ms">Tarjetas</span></span>
-            <span class="line-mask"><span style="--d: 240ms">inteligentes.</span></span>
-            <span class="line-mask"><span style="--d: 340ms" class="serif text-signal">Conexiones inmediatas.</span></span>
+          <h1 id="nfc-title" class="display-1 mt-8 text-fg">
+            <span class="h1-kw">Tarjetas NFC para negocios</span>
+            <span class="line-mask"><span style="--d: 140ms">Una tarjeta.</span></span>
+            <span class="line-mask"><span style="--d: 240ms">Un toque.</span></span>
+            <span class="line-mask"><span style="--d: 340ms">Tu enlace.</span></span>
           </h1>
-          <p class="animate-rise mt-8 max-w-xl text-lg leading-relaxed text-on-ink-2" style="--d: 460ms">
+          <p class="animate-rise mt-8 max-w-xl text-lg leading-relaxed text-fg-2" style="--d: 460ms">
             Comparte tu información digital con un solo toque mediante tecnología NFC, o a través de su código QR.
             Diseñadas, preparadas y programadas por DASTI.
           </p>
-          <div class="animate-rise mt-10 flex flex-wrap gap-3" style="--d: 560ms">
-            <a :href="generalWhatsApp" target="_blank" rel="noopener noreferrer" class="btn btn-light">
+          <p class="animate-rise mt-5 text-sm text-fg-3" style="--d: 500ms">
+            Desde <span class="font-semibold text-fg">{{ mxn(nfcIndividual.fromPrice) }}</span> · {{ NFC_PRICING.vatLabel }} ·
+            {{ NFC_STAND.title }}
+          </p>
+          <div class="animate-rise mt-9 flex flex-wrap gap-3" style="--d: 560ms">
+            <a :href="generalWhatsApp" target="_blank" rel="noopener noreferrer" class="btn btn-ink">
               Solicitar cotización
               <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
             </a>
-            <button type="button" class="btn btn-ghost-ink" @click="scrollToHow">
+            <button type="button" class="btn btn-line" @click="scrollToHow">
               Cómo funciona
               <span class="btn-orb"><ArrowDown :size="15" /></span>
             </button>
           </div>
         </div>
 
-        <!-- Visual -->
-        <div class="relative lg:col-span-6">
-          <div v-if="nfcImages.hero.src" class="animate-fade aspect-[4/5] overflow-hidden rounded-[32px]" style="--d: 200ms">
-            <MediaFrame :src="nfcImages.hero.src" :alt="nfcImages.hero.alt" eager />
+        <!-- Visor 3D: el diseño real del catálogo sobre la tarjeta física -->
+        <div id="visor-3d" class="animate-fade scroll-mt-28 lg:col-span-6" style="--d: 200ms">
+          <div class="h-[min(35rem,120vw)] lg:h-[min(72vh,42.5rem)]">
+            <NfcCard3D
+              v-model:mode="heroMode"
+              :design="heroModel.texture"
+              :fallback-src="heroModel.front.src"
+              :design-name="`diseño ${heroModelLabel}`"
+              scroll-spin
+              eager
+            />
           </div>
-          <div v-else class="animate-fade mx-auto w-full max-w-[560px]" style="--d: 200ms">
-            <!-- Frente (diseño + NFC), reverso (QR) y teléfono como contexto -->
-            <div class="relative aspect-square w-full">
-              <div class="absolute right-[2%] top-0 w-[38%] rotate-[7deg]">
-                <NfcPhoneMock type="presentacion" />
-              </div>
-              <div class="absolute left-[4%] top-[6%] w-[42%]">
-                <NfcCardVisual label="Presentación digital" />
-              </div>
-              <div class="absolute bottom-[3%] right-[16%] w-[33%] rotate-[5deg]">
-                <NfcCardVisual label="Presentación digital" side="back" finish="pearl" :interactive="false" :waves="false" />
-              </div>
-            </div>
-            <ul class="mt-10 flex flex-wrap justify-center gap-2" aria-label="Partes de la tarjeta">
-              <li class="chip chip-ink">Frente · tu diseño + NFC</li>
-              <li class="chip chip-ink">Reverso · QR personalizado</li>
-              <li class="chip chip-ink">Mismo destino</li>
-            </ul>
+          <div class="mt-4 flex items-center justify-center gap-3" role="group" aria-label="Diseño mostrado en la tarjeta">
+            <button type="button" class="hero-arrow" aria-label="Diseño anterior" @click="stepHero(-1)">
+              <ChevronLeft :size="18" />
+            </button>
+            <p class="min-w-[13rem] text-center text-sm text-fg-2" aria-live="polite">
+              <span class="font-medium text-fg">{{ heroModelLabel }}</span>
+              <span class="mono ml-2 text-fg-3">{{ heroIndex + 1 }}/{{ heroModels.length }}</span>
+            </p>
+            <button type="button" class="hero-arrow" aria-label="Diseño siguiente" @click="stepHero(1)">
+              <ChevronRight :size="18" />
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Puntos clave -->
-      <div class="relative border-t border-ink-line">
+      <div class="relative border-t border-line">
         <ul class="shell grid gap-6 py-8 sm:grid-cols-3">
-          <li v-for="h in highlights" :key="h.title" class="flex items-start gap-4">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line text-signal">
-              <component :is="h.icon" :size="17" />
-            </span>
+          <li v-for="h in highlights" :key="h.title" class="flex items-start gap-3">
+            <component :is="h.icon" :size="18" class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
             <span>
-              <span class="block text-sm font-semibold text-on-ink">{{ h.title }}</span>
-              <span class="mt-0.5 block text-[0.82rem] text-on-ink-3">{{ h.desc }}</span>
+              <span class="block text-sm font-semibold text-fg">{{ h.title }}</span>
+              <span class="mt-0.5 block text-[0.82rem] text-fg-3">{{ h.desc }}</span>
             </span>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- ─── Fotos reales: así se ven en un negocio ─── -->
+    <section class="real-band" aria-labelledby="real-title">
+      <div class="shell section grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div class="lg:col-span-5">
+          <h2 id="real-title" v-reveal="'clip'" class="display-2 text-balance text-fg">Así se ven en tu negocio.</h2>
+          <p v-reveal="{ variant: 'up', delay: 80 }" class="lead mt-6 max-w-lg">
+            Fotos reales de tarjetas que hicimos para negocios: WhatsApp, WiFi, redes sociales y promociones, cada una
+            con el diseño de su marca.
+          </p>
+          <div v-reveal="{ variant: 'up', delay: 140 }" class="wood-note mt-9">
+            <Gift :size="20" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <div>
+              <p class="font-semibold text-fg">Cada tarjeta incluye su soporte de madera.</p>
+              <p class="mt-1 text-[0.93rem] leading-relaxed text-fg-2">
+                Llega lista para ponerla en el mostrador, la recepción o la mesa. {{ NFC_STAND.costLabel }}.
+              </p>
+            </div>
+          </div>
+          <div v-reveal="{ variant: 'up', delay: 200 }" class="mt-8 flex flex-wrap gap-2.5">
+            <a href="#paquetes" class="btn btn-ink">
+              Ver precios
+              <span class="btn-orb"><ArrowDown :size="15" /></span>
+            </a>
+            <RouterLink :to="STORE_ROUTE" class="btn btn-line">
+              Comprar en línea
+              <span class="btn-orb"><ShoppingBag :size="15" /></span>
+            </RouterLink>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 sm:gap-5 lg:col-span-7">
+          <div data-par="0.6">
+            <SitePhoto
+              photo="nfcSoportes"
+              ratio="3/4"
+              sizes="(min-width: 1024px) 28vw, (min-width: 520px) 46vw, 100vw"
+              caption="Tarjetas DASTI en sus soportes de madera."
+            />
+          </div>
+          <div class="min-[520px]:mt-16" data-par="1.3">
+            <SitePhoto
+              photo="nfcRedes"
+              ratio="3/4"
+              sizes="(min-width: 1024px) 28vw, (min-width: 520px) 46vw, 100vw"
+              caption="WhatsApp, WiFi, TikTok y más, listas para escanear."
+            />
+          </div>
+        </div>
       </div>
     </section>
 
@@ -197,9 +282,8 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
       <div class="shell">
         <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-7">
-            <p v-reveal="'fade'" class="eyebrow">Cómo funciona</p>
-            <h2 id="how-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-              De la idea a tu tarjeta, <span class="serif">en cinco pasos.</span>
+            <h2 id="how-title" v-reveal="'clip'" class="display-2 text-fg">
+              De la idea a tu tarjeta, en cinco pasos.
             </h2>
           </div>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead lg:col-span-5">
@@ -227,16 +311,14 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
         </div>
 
         <!-- Dos caras, un mismo destino -->
-        <div class="mt-16 grid items-center gap-10 rounded-[30px] border border-line p-6 sm:p-9 lg:grid-cols-12">
-          <div class="mx-auto w-full max-w-[220px] lg:col-span-3">
+        <div class="mt-16 grid items-center gap-10 rounded-[24px] border border-line p-6 sm:p-9 lg:grid-cols-12">
+          <div class="mx-auto w-full max-w-[13.75rem] lg:col-span-3">
             <NfcCardVisual label="Tu diseño" finish="electric" flippable class="text-fg" />
           </div>
           <ul class="grid gap-6 sm:grid-cols-3 lg:col-span-9">
             <li v-for="(f, i) in faces" :key="f.id" v-reveal="{ variant: 'up', delay: i * 90 }">
-              <span class="grid h-10 w-10 place-items-center rounded-full bg-accent-soft text-accent">
-                <component :is="f.icon" :size="17" />
-              </span>
-              <h3 class="title-4 mt-5 text-fg">{{ f.title }}</h3>
+              <component :is="f.icon" :size="20" class="text-accent" aria-hidden="true" />
+              <h3 class="title-4 mt-4 text-fg">{{ f.title }}</h3>
               <p class="mt-2 text-[0.93rem] leading-relaxed text-fg-2">{{ f.desc }}</p>
             </li>
           </ul>
@@ -247,9 +329,8 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
     <!-- ─── Tipos de tarjetas ─── -->
     <section class="stage bg-sky" aria-labelledby="types-title">
       <div class="shell section">
-        <p v-reveal="'fade'" class="eyebrow">Tipos de tarjetas</p>
-        <h2 id="types-title" v-reveal="'clip'" class="display-2 mt-5 max-w-3xl text-fg">
-          Una tarjeta para <span class="serif">cada forma</span> de conectar.
+        <h2 id="types-title" v-reveal="'clip'" class="display-2 max-w-3xl text-fg">
+          Una tarjeta para cada forma de conectar.
         </h2>
 
         <div class="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14">
@@ -296,10 +377,10 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             class="grid gap-10 lg:col-span-8 md:grid-cols-2 md:items-center"
           >
             <div class="relative flex min-h-[380px] items-center justify-center md:order-2">
-              <div class="w-[48%] max-w-[220px]">
+              <div class="w-[48%] max-w-[13.75rem]">
                 <NfcPhoneMock :type="current.id" />
               </div>
-              <div class="absolute bottom-10 left-[4%] w-[34%] max-w-[160px] -rotate-6">
+              <div class="absolute bottom-10 left-[4%] w-[34%] max-w-[10rem] -rotate-6">
                 <NfcCardVisual :label="current.short" :finish="finishes[activeType]" :waves="false" />
               </div>
             </div>
@@ -345,9 +426,8 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
       <div class="shell">
         <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-7">
-            <p v-reveal="'fade'" class="eyebrow">Catálogo de diseños</p>
-            <h2 id="designs-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-              Diseños listos para usar, <span class="serif">para cada objetivo.</span>
+            <h2 id="designs-title" v-reveal="'clip'" class="display-2 text-fg">
+              Diseños listos para usar, para cada objetivo.
             </h2>
           </div>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead lg:col-span-5">
@@ -355,7 +435,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
           </p>
         </div>
         <div v-reveal="'up'" class="mt-12">
-          <NfcDesignCatalog />
+          <NfcDesignCatalog @preview="previewIn3D" />
         </div>
       </div>
     </section>
@@ -365,9 +445,8 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
       <div class="shell">
         <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-7">
-            <p v-reveal="'fade'" class="eyebrow">Precios</p>
-            <h2 id="packages-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-              Elige cómo <span class="serif">empezar.</span>
+            <h2 id="packages-title" v-reveal="'clip'" class="display-2 text-fg">
+              Elige cómo empezar.
             </h2>
           </div>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead lg:col-span-5">
@@ -376,178 +455,52 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
           </p>
         </div>
 
-        <!-- Tarjeta individual -->
-        <article
-          v-reveal="'up'"
-          class="card mt-14 grid gap-10 rounded-[30px] p-7 sm:p-10 lg:grid-cols-12 lg:gap-12"
-          aria-labelledby="individual-title"
-        >
-          <div class="lg:col-span-5">
-            <span class="rounded-full bg-paper-2 px-2.5 py-1 text-[0.68rem] font-semibold text-fg-2">{{ nfcIndividual.quantityLabel }}</span>
-            <h3 id="individual-title" class="display-3 mt-5 text-fg">{{ nfcIndividual.name }}</h3>
-            <p class="mt-6 text-sm text-fg-3">Desde</p>
-            <p class="font-display text-[2.4rem] font-semibold leading-none tracking-tight text-fg">
-              {{ mxn(nfcIndividual.fromPrice) }}
-            </p>
-            <p class="mt-2 text-xs text-fg-3">{{ nfcIndividual.subtitle }}</p>
-            <ul class="mt-7 space-y-2.5">
-              <li v-for="f in nfcIndividual.includes" :key="f" class="flex items-start gap-2.5 text-sm">
-                <Check :size="16" class="mt-0.5 shrink-0 text-accent" />
-                <span class="text-fg-2">{{ f }}</span>
-              </li>
-            </ul>
-            <p class="stand-pill mt-6">
-              <Gift :size="15" aria-hidden="true" />
-              <span><strong>{{ nfcStandLabel(nfcIndividual.cards) }}</strong> · {{ NFC_STAND.costLabel }}</span>
-            </p>
-            <a
-              :href="orderUrl(nfcIndividual)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn-ink mt-8"
-              aria-label="Pedir la tarjeta individual en la modalidad seleccionada por WhatsApp"
-            >
-              Hacer mi pedido
-              <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
-            </a>
-          </div>
-
-          <div class="lg:col-span-7">
-            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Elige tu modalidad</p>
-            <NfcModeOptions
-              v-model="selectedMode[nfcIndividual.id]"
-              class="mt-4"
-              :name="`modo-${nfcIndividual.id}`"
-              :product-name="nfcIndividual.name"
-              :prices="nfcIndividual.prices"
-              :conditions="NFC_DESIGN_CONDITIONS.individual"
-              size="lg"
-            />
-          </div>
-        </article>
-
-        <!-- Combos más vendidos -->
-        <div class="mt-20 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <!-- Tarjeta individual + combos más vendidos: tarjetas comparables -->
+        <div class="mt-14 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h3 v-reveal="'clip'" class="display-3 text-fg">{{ NFC_COMBOS_INTRO.title }}</h3>
-            <p v-reveal="'fade'" class="mt-3 text-sm text-fg-2">{{ NFC_COMBOS_INTRO.subtitle }}</p>
+            <p v-reveal="'fade'" class="mt-3 text-sm text-fg-2">
+              {{ NFC_COMBOS_INTRO.subtitle }} Precios finales, {{ NFC_PRICING.vatLabel }}.
+            </p>
           </div>
-          <p v-reveal="'fade'" class="text-sm text-fg-3">
-            Desde <span class="font-semibold text-fg">{{ mxn(NFC_COMBOS_FROM) }}</span> · {{ NFC_PRICING.vatLabel }}
-          </p>
+          <RouterLink v-reveal="'fade'" :to="STORE_ROUTE" class="btn btn-line btn-sm self-start md:self-auto">
+            Comprar en línea
+            <span class="btn-orb"><ShoppingBag :size="14" /></span>
+          </RouterLink>
         </div>
 
-        <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <article
+        <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <NfcPackageCard
+            v-model="selectedMode[nfcIndividual.id]"
+            :name="nfcIndividual.name"
+            :cards="nfcIndividual.cards"
+            :prices="nfcIndividual.prices"
+            :includes="nfcIndividual.includes"
+            :image="PACKAGE_IMAGES[nfcIndividual.id] ?? PACKAGE_IMAGES.individual!"
+            :order-href="orderUrl(nfcIndividual)"
+            :store-route="STORE_ROUTE"
+            :conditions="NFC_DESIGN_CONDITIONS.individual"
+            tone="sky"
+          />
+          <NfcPackageCard
             v-for="(combo, i) in nfcCombos"
             :key="combo.id"
-            v-reveal="{ variant: 'up', delay: i * 90 }"
-            class="card relative flex flex-col overflow-hidden rounded-[30px] p-7"
-          >
-            <div class="relative flex h-full flex-col">
-              <div class="flex items-start justify-between gap-3">
-                <h4 class="title-4 text-fg">{{ combo.name }}</h4>
-                <span class="shrink-0 rounded-full bg-paper-2 px-2.5 py-1 text-[0.68rem] font-semibold text-fg-2">
-                  {{ combo.cards }} tarjetas
-                </span>
-              </div>
+            v-model="selectedMode[combo.id]"
+            :name="combo.name"
+            :cards="combo.cards"
+            :prices="combo.prices"
+            :includes="combo.includes"
+            :image="PACKAGE_IMAGES[combo.id] ?? PACKAGE_IMAGES.individual!"
+            :order-href="orderUrl(combo)"
+            :store-route="STORE_ROUTE"
+            :conditions="NFC_DESIGN_CONDITIONS.combos"
+            :tone="(['leaf', 'sun', 'coral'] as const)[i % 3]"
+          />
+        </div>
 
-              <div class="mt-6 border-y border-line py-5">
-                <NfcModeOptions
-                  v-model="selectedMode[combo.id]"
-                  :name="`modo-${combo.id}`"
-                  :product-name="combo.name"
-                  :prices="combo.prices"
-                />
-                <p class="mt-3 text-xs text-fg-3">{{ NFC_PRICING.currency }} · {{ NFC_PRICING.vatLabel }}</p>
-              </div>
-
-              <p class="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Incluye</p>
-              <ul class="mt-3 space-y-2">
-                <li v-for="f in combo.includes" :key="f" class="flex items-start gap-2.5 text-sm">
-                  <Check :size="16" class="mt-0.5 shrink-0 text-accent" />
-                  <span class="text-fg-2">{{ f }}</span>
-                </li>
-              </ul>
-
-              <div class="mt-5 space-y-2">
-                <p class="flex items-start gap-2 text-[0.82rem] text-fg-2">
-                  <Shuffle :size="14" class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                  <span><strong class="font-semibold text-fg">{{ combo.cards }} funciones</strong>, iguales o diferentes</span>
-                </p>
-                <p class="stand-pill">
-                  <Gift :size="14" aria-hidden="true" />
-                  <span><strong>{{ combo.cards }} soportes de madera</strong> · uno por tarjeta</span>
-                </p>
-              </div>
-
-              <div class="mt-auto pt-7">
-                <a
-                  :href="orderUrl(combo)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-ink btn-block"
-                  :aria-label="`Pedir ${combo.name} en la modalidad seleccionada por WhatsApp`"
-                >
-                  Pedir combo
-                  <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
-                </a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Plan Empresarial (destacado) -->
-          <article
-            v-reveal="{ variant: 'up', delay: nfcCombos.length * 90 }"
-            class="on-ink grain relative flex flex-col overflow-hidden rounded-[30px] p-7 shadow-[var(--shadow-deep)]"
-            aria-labelledby="enterprise-title"
-          >
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_100%_0%,rgba(37,99,235,0.4),transparent_70%)]" aria-hidden="true" />
-            <div class="relative flex h-full flex-col">
-              <div class="flex items-start justify-between gap-3">
-                <h4 id="enterprise-title" class="title-4 text-on-ink">{{ nfcEnterprise.name }}</h4>
-                <span class="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[0.68rem] font-semibold text-on-ink-2">
-                  {{ nfcEnterprise.quantityLabel }}
-                </span>
-              </div>
-
-              <div class="mt-6 border-y border-ink-line py-5">
-                <span class="grid h-10 w-10 place-items-center rounded-full border border-ink-line text-signal">
-                  <Building2 :size="17" />
-                </span>
-                <p class="mt-4 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-on-ink">
-                  {{ nfcEnterprise.priceLabel }}
-                </p>
-                <p class="mt-1 text-sm text-on-ink-2">{{ nfcEnterprise.tagline }}</p>
-              </div>
-
-              <p class="mt-5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-on-ink-3">Incluye</p>
-              <ul class="mt-3 space-y-2">
-                <li v-for="f in nfcEnterprise.includes" :key="f" class="flex items-start gap-2.5 text-sm">
-                  <Check :size="16" class="mt-0.5 shrink-0 text-signal" />
-                  <span class="text-on-ink-2">{{ f }}</span>
-                </li>
-              </ul>
-
-              <div class="mt-5 space-y-2">
-                <p class="flex items-start gap-2 text-[0.82rem] text-on-ink-2">
-                  <Shuffle :size="14" class="mt-0.5 shrink-0 text-signal" aria-hidden="true" />
-                  <span>La combinación de funciones que necesite tu empresa</span>
-                </p>
-                <p class="stand-pill is-ink">
-                  <Gift :size="14" aria-hidden="true" />
-                  <span><strong>{{ NFC_STAND.enterpriseLabel }}</strong></span>
-                </p>
-              </div>
-
-              <div class="mt-auto pt-7">
-                <a :href="enterpriseWhatsApp" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-block">
-                  Solicitar cotización
-                  <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
-                </a>
-              </div>
-            </div>
-          </article>
+        <!-- Plan Empresarial: cotización especial -->
+        <div v-reveal="'up'" class="mt-5">
+          <EnterpriseCard :wa-href="enterpriseWhatsApp" />
         </div>
 
         <!-- Condición general de los combos y condiciones de diseño -->
@@ -574,13 +527,12 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
     </section>
 
     <!-- ─── Combina funciones + soporte de madera ─── -->
-    <section id="combina" class="stage bg-sky" aria-labelledby="mix-title">
+    <section id="combina" class="stage warm-band" aria-labelledby="mix-title">
       <div class="shell section">
         <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-7">
-            <p v-reveal="'fade'" class="eyebrow">Diferentes funciones, un solo combo</p>
-            <h2 id="mix-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-              Combina tus tarjetas <span class="serif">como quieras.</span>
+            <h2 id="mix-title" v-reveal="'clip'" class="display-2 text-fg">
+              Combina tus tarjetas como quieras.
             </h2>
           </div>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead lg:col-span-5">
@@ -594,14 +546,13 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
         </div>
 
         <!-- Soporte de madera -->
-        <div class="mt-20 grid items-center gap-12 rounded-[30px] bg-surface/80 p-7 sm:p-10 lg:grid-cols-12">
+        <div class="mt-20 grid items-center gap-12 rounded-[24px] bg-surface/80 p-7 sm:p-10 lg:grid-cols-12">
           <div v-reveal="'scale'" class="lg:col-span-4">
             <NfcStandVisual />
           </div>
           <div class="lg:col-span-8">
-            <p v-reveal="'fade'" class="eyebrow">{{ NFC_STAND.title }}</p>
-            <h3 id="stand-title" v-reveal="'clip'" class="display-3 mt-4 text-fg">
-              Lista para exhibir, <span class="serif">desde el primer día.</span>
+            <h3 id="stand-title" v-reveal="'clip'" class="display-3 text-fg">
+              Lista para exhibir, desde el primer día.
             </h3>
             <p v-reveal="{ variant: 'up', delay: 80 }" class="mt-4 max-w-2xl leading-relaxed text-fg-2">
               {{ NFC_STAND.headline }} {{ NFC_STAND.description }}
@@ -627,20 +578,18 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
     <!-- ─── Envíos y cobertura ─── -->
     <section aria-labelledby="shipping-title">
       <div class="shell section-sm">
-        <p v-reveal="'fade'" class="eyebrow">Envíos, facturación y pagos</p>
-        <h2 id="shipping-title" v-reveal="'clip'" class="display-3 mt-4 text-fg">
-          Te las llevamos <span class="serif">a donde estés.</span>
+        <h2 id="shipping-title" v-reveal="'clip'" class="display-3 text-fg">
+          Te las llevamos a donde estés.
         </h2>
         <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <li
             v-for="(item, i) in nfcShipping"
             :key="item.id"
             v-reveal="{ variant: 'up', delay: i * 80 }"
-            class="flex items-start gap-4 rounded-[22px] border border-line bg-surface p-5"
+            class="ship-item flex items-start gap-4 rounded-[var(--r-lg)] p-5"
+            :class="`tone-${shippingTones[item.id]}`"
           >
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
-              <component :is="shippingIcons[item.id]" :size="17" />
-            </span>
+            <component :is="shippingIcons[item.id]" :size="19" class="ship-icon mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               <span class="block text-sm font-semibold text-fg">{{ item.title }}</span>
               <span class="mt-0.5 block text-[0.82rem] leading-snug text-fg-2">{{ item.desc }}</span>
@@ -656,9 +605,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
           role="group"
         >
           <div class="flex items-start gap-4">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-              <Wallet :size="17" />
-            </span>
+            <Wallet :size="19" class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
             <div>
               <h3 id="nfc-pay-title" class="title-4 text-fg">Paga como prefieras</h3>
               <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Métodos de pago aceptados">
@@ -681,9 +628,8 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
     <section class="section border-t border-line" aria-labelledby="nfc-faq-title">
       <div class="shell grid gap-12 lg:grid-cols-12">
         <div class="lg:col-span-4">
-          <p v-reveal="'fade'" class="eyebrow">Preguntas frecuentes</p>
-          <h2 id="nfc-faq-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-            Todo sobre <span class="serif">NFC.</span>
+          <h2 id="nfc-faq-title" v-reveal="'clip'" class="display-2 text-fg">
+            Todo sobre NFC.
           </h2>
         </div>
         <div v-reveal="'up'" class="lg:col-span-8">
@@ -694,14 +640,13 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 
     <!-- ─── Contacto comercial ─── -->
     <section class="pb-6" aria-labelledby="nfc-cta-title">
-      <div class="stage on-ink grain">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_0%,rgba(37,99,235,0.38),transparent_70%)]" aria-hidden="true" />
+      <div class="stage nfc-cta">
         <div class="shell section relative grid items-center gap-12 lg:grid-cols-12">
           <div class="lg:col-span-7">
-            <h2 id="nfc-cta-title" v-reveal="'clip'" class="display-2 text-on-ink">
-              Diseñemos tus <span class="serif text-signal">tarjetas inteligentes.</span>
+            <h2 id="nfc-cta-title" v-reveal="'clip'" class="display-2 text-fg">
+              Diseñemos tus tarjetas inteligentes.
             </h2>
-            <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-6 max-w-xl !text-on-ink-2">
+            <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-6 max-w-xl !text-fg-2">
               Escríbenos por WhatsApp con la tarjeta, el combo o el diseño que te interesa y te compartimos la cotización.
               Cada tarjeta incluye su soporte de madera. Envíos a toda la República.
             </p>
@@ -710,13 +655,13 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
                 Solicitar cotización por WhatsApp
                 <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
               </a>
-              <RouterLink to="/contacto" class="btn btn-ghost-ink">
+              <RouterLink to="/contacto" class="btn btn-line">
                 Otros medios de contacto
                 <span class="btn-orb"><ArrowUpRight :size="16" /></span>
               </RouterLink>
             </div>
           </div>
-          <div v-reveal="'scale'" class="mx-auto w-full max-w-[240px] text-on-ink lg:col-span-5">
+          <div v-reveal="'scale'" class="mx-auto w-full max-w-[15rem] text-fg lg:col-span-5">
             <NfcCardVisual label="Tu diseño" finish="electric" flippable />
           </div>
         </div>
@@ -726,6 +671,28 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 </template>
 
 <style scoped>
+/* Banda con las fotos reales: tono madera */
+.real-band { background: var(--c-wood-soft); }
+.wood-note {
+  display: flex;
+  gap: 0.9rem;
+  max-width: 32rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border-left: 3px solid var(--c-wood);
+  color: var(--c-wood);
+}
+/* «Combina» en tonos cálidos de sol */
+.warm-band { background: linear-gradient(180deg, var(--c-sun-soft) 0%, var(--c-paper) 100%); }
+/* Avisos de envío, cada uno con su color natural */
+.ship-item { background: var(--tone-soft); }
+.ship-icon { color: var(--tone); }
+.tone-leaf { --tone: var(--c-leaf); --tone-soft: var(--c-leaf-soft); }
+.tone-sky { --tone: var(--c-accent); --tone-soft: var(--c-sky-soft); }
+.tone-sun { --tone: var(--c-sun); --tone-soft: var(--c-sun-soft); }
+.tone-coral { --tone: var(--c-coral); --tone-soft: var(--c-coral-soft); }
+
 /* Distintivo del soporte de madera incluido (beneficio permanente, no promoción) */
 .stand-pill {
   display: inline-flex;
@@ -746,5 +713,30 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
   color: #E9C9A2;
   background: rgba(200, 154, 103, 0.12);
   border-color: rgba(233, 201, 162, 0.22);
+}
+
+.hero-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--c-line-2);
+  background: var(--c-surface);
+  color: var(--c-fg-2);
+  transition: border-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.hero-arrow:hover { color: var(--c-fg); border-color: var(--c-accent); }
+.hero-arrow:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.nfc-hero { background: linear-gradient(180deg, var(--c-sky-soft), var(--c-paper) 92%); }
+.nfc-cta { background: var(--c-sky-soft); border-radius: var(--r-xl); margin-inline: auto; max-width: 92rem; }
+.h1-kw {
+  display: block;
+  margin-bottom: 1.1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--c-fg-2);
 }
 </style>

@@ -43,8 +43,12 @@ export const nfcImages: Record<'hero' | 'front' | 'back' | 'desk' | 'hand' | 'ph
   desk: { src: null, alt: 'Tarjeta NFC sobre escritorio', caption: 'Presentación sobre escritorio' },
   hand: { src: null, alt: 'Tarjeta NFC en mano', caption: 'Tarjeta en mano' },
   phone: { src: null, alt: 'Tarjeta NFC junto a un smartphone', caption: 'Lectura con smartphone' },
-  // Fotografía real del soporte de madera, p. ej. `${NFC_IMAGE_BASE}/soporte-madera.jpg`
-  stand: { src: null, alt: 'Tarjeta NFC vertical en su soporte de madera', caption: 'Tarjeta con soporte de madera' },
+  // Fotografía real de DASTI: tarjetas en sus soportes de madera (ver src/data/photos.ts → nfcSoportes)
+  stand: {
+    src: '/img/products/nfc/fotos/tarjetas-nfc-soportes-madera-1080.webp',
+    alt: 'Tarjeta NFC vertical en su soporte de madera',
+    caption: 'Tarjeta con soporte de madera',
+  },
 }
 
 export type NfcTypeId = 'presentacion' | 'redes' | 'resenas' | 'enlaces'

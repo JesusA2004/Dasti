@@ -10,7 +10,7 @@ import FloatingCTA from '@/components/FloatingCTA.vue'
   <div class="relative min-h-screen bg-paper text-fg" style="overflow-x: clip;">
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-on-ink"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-on-ink"
     >
       Saltar al contenido
     </a>
@@ -28,23 +28,26 @@ import FloatingCTA from '@/components/FloatingCTA.vue'
 </template>
 
 <style>
+/* Transición de página: breve y sin bloquear (≈120ms salida + 240ms entrada). */
 .page-enter-active {
-  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .page-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition: opacity 0.12s ease-in;
 }
 .page-enter-from {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 6px, 0);
 }
 .page-leave-to {
   opacity: 0;
-  transform: translate3d(0, -8px, 0);
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter-from,
-  .page-leave-to {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+  .page-enter-from {
     transform: none;
   }
 }

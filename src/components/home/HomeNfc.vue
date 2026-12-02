@@ -1,78 +1,76 @@
 <script setup lang="ts">
-import { ArrowUpRight, QrCode, Palette, Smartphone } from '@lucide/vue'
-import NfcCardVisual from '@/components/products/NfcCardVisual.vue'
-import { NFC_PRICING, nfcCardTypes, nfcIndividual } from '@/data/nfc'
+import { ArrowUpRight, ShoppingBag } from '@lucide/vue'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
+import { NFC_PRICING, nfcIndividual } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
 
-const points = [
-  { icon: Smartphone, title: 'Con un toque', desc: 'Acércala a un smartphone compatible con NFC.' },
-  { icon: QrCode, title: 'O con su QR', desc: 'En el reverso, para equipos sin NFC activo.' },
-  { icon: Palette, title: 'Personalizada', desc: 'Diseño y destino definidos contigo.' },
-]
+/**
+ * Producto DASTI en la home: banda compacta y clara. La historia completa por
+ * pasos (con la tarjeta 3D) vive en /productos/tarjetas-nfc; aquí sólo se
+ * presenta el producto con fotos reales, el precio de entrada y dos accesos.
+ * La home se centra en los servicios de TI; esto es un complemento.
+ */
+const fromPrice = `${formatMXN(nfcIndividual.fromPrice)} ${NFC_PRICING.currency}`
 </script>
 
 <template>
-  <section class="stage on-ink grain" aria-labelledby="nfc-home-title">
-    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-      <div class="absolute inset-0 bg-[radial-gradient(55%_60%_at_25%_45%,rgba(37,99,235,0.35),transparent_70%)]" />
-      <div class="tech-grid absolute inset-0 opacity-60" />
-    </div>
-
-    <div class="shell section relative">
-      <div class="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
-        <!-- Visual -->
-        <div v-reveal="'scale'" class="relative mx-auto w-full max-w-[460px] lg:col-span-6 lg:pr-10">
-          <!-- Tarjetas verticales: frente con NFC y reverso con QR personalizado -->
-          <div class="relative aspect-[5/4] w-full">
-            <div class="absolute left-[8%] top-0 w-[42%]">
-              <NfcCardVisual label="Presentación digital" finish="midnight" />
-            </div>
-            <div class="absolute bottom-0 right-[8%] w-[35%] rotate-[5deg]">
-              <NfcCardVisual label="Presentación digital" side="back" finish="pearl" :waves="false" :interactive="false" />
-            </div>
+  <section class="stage nfc-band" aria-labelledby="nfc-home-title">
+    <div class="shell section-sm">
+      <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="lg:col-span-6 xl:col-span-5">
+          <h2 id="nfc-home-title" v-reveal="'clip'" class="display-3 text-balance text-fg">
+            Tarjetas NFC para tu negocio, hechas por DASTI.
+          </h2>
+          <p v-reveal="{ variant: 'up', delay: 100 }" class="mt-4 max-w-md text-[1rem] leading-relaxed text-fg-2">
+            Tus clientes acercan su teléfono y llegan directo a tu WhatsApp, tu WiFi, tus reseñas o tus redes. Cada
+            tarjeta incluye su soporte de madera.
+          </p>
+          <p class="mt-6 text-fg">
+            <span class="text-sm text-fg-3">Desde</span>
+            <span class="ml-1 text-[1.6rem] font-semibold tracking-[-0.02em]">{{ fromPrice }}</span>
+            <span class="ml-2 text-sm text-fg-3">{{ NFC_PRICING.vatLabel }}</span>
+          </p>
+          <div class="mt-6 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
+            <RouterLink to="/productos/tarjetas-nfc" class="btn btn-ink">
+              Ver tarjetas NFC
+              <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+            </RouterLink>
+            <RouterLink to="/tienda" class="btn btn-line">
+              Tienda en línea
+              <span class="btn-orb"><ShoppingBag :size="16" /></span>
+            </RouterLink>
           </div>
         </div>
 
-        <!-- Texto -->
-        <div class="lg:col-span-6">
-          <p v-reveal="'fade'" class="eyebrow !text-on-ink-3">Productos DASTI · Nuevo</p>
-          <h2 id="nfc-home-title" v-reveal="'clip'" class="display-2 mt-5 text-on-ink">
-            Tarjetas inteligentes.
-            <span class="serif block text-signal">Conexiones inmediatas.</span>
-          </h2>
-          <p v-reveal="{ variant: 'up', delay: 120 }" class="lead mt-6 max-w-xl !text-on-ink-2">
-            Comparte tu información digital con un solo toque mediante tecnología NFC, o a través de su código QR.
-            Contacto, redes sociales, reseñas o el enlace que necesites.
-          </p>
-
-          <ul class="mt-10 grid gap-px overflow-hidden rounded-[24px] border border-ink-line bg-ink-line sm:grid-cols-3">
-            <li
-              v-for="(p, i) in points"
-              :key="p.title"
-              v-reveal="{ variant: 'up', delay: 160 + i * 80 }"
-              class="bg-[#071426] p-5"
-            >
-              <component :is="p.icon" :size="18" class="text-signal" />
-              <p class="mt-4 text-sm font-semibold text-on-ink">{{ p.title }}</p>
-              <p class="mt-1 text-[0.82rem] leading-snug text-on-ink-3">{{ p.desc }}</p>
-            </li>
-          </ul>
-
-          <div v-reveal="{ variant: 'up', delay: 260 }" class="mt-8 flex flex-wrap gap-2">
-            <span v-for="t in nfcCardTypes" :key="t.id" class="chip chip-ink">{{ t.short }}</span>
-          </div>
-
-          <p v-reveal="{ variant: 'up', delay: 300 }" class="mt-8 text-sm text-on-ink-3">
-            Desde <span class="font-semibold text-on-ink">{{ formatMXN(nfcIndividual.fromPrice) }} {{ NFC_PRICING.currency }}</span>
-            · {{ NFC_PRICING.vatLabel }} · Soporte de madera incluido · Combos y envíos a toda la República
-          </p>
-
-          <RouterLink v-reveal="{ variant: 'up', delay: 320 }" to="/productos/tarjetas-nfc" class="btn btn-light mt-8">
-            Descubrir tarjetas NFC
-            <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-          </RouterLink>
+        <!-- Fotos reales, completas: columnas proporcionales a cada foto (3:4 y 9:16) -->
+        <div class="real-photos lg:col-span-6 xl:col-span-6 xl:col-start-7">
+          <SitePhoto
+            photo="nfcSoportes"
+            sizes="(min-width: 1024px) 26vw, 56vw"
+            caption="Tarjetas NFC hechas por DASTI."
+          />
+          <SitePhoto
+            photo="nfcRedes"
+            sizes="(min-width: 1024px) 20vw, 44vw"
+            caption="Una para cada red."
+          />
         </div>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.nfc-band { background: var(--c-wood-soft); }
+
+.real-photos {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.5638fr);
+  gap: clamp(10px, 1.4vw, 18px);
+  align-items: start;
+  /* Alto máximo ~ 60vh en escritorio: el ancho se limita en proporción */
+  max-width: min(100%, calc(min(60vh, 35rem) * 1.3125));
+  margin-inline: auto;
+}
+.real-photos :deep(.site-photo__caption) { line-height: 1.4; }
+</style>

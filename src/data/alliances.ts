@@ -54,8 +54,6 @@ export interface Alliance {
   summary: string
   /** Ruta del logotipo oficial en /public. `null` = espacio reservado. */
   logo: string | null
-  heroImage: string
-  supportImages: string[]
   whatsapp: { number: string; display: string }
   messages: { general: string; service: (serviceName: string) => string }
   serviceGroups: { id: string; title: string; desc: string }[]
@@ -82,11 +80,6 @@ export const alliances: Alliance[] = [
       'Despacho independiente especializado en contabilidad, cumplimiento REPSE, nóminas y asesoría fiscal para empresas.',
     // Coloca el archivo oficial en public/img/alliances/nexora/ y asigna p. ej. '/img/alliances/nexora/logo.svg'
     logo: null,
-    heroImage: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1800&auto=format&fit=crop&q=80',
-    supportImages: [
-      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop&q=80',
-    ],
     whatsapp: { number: '527774178753', display: '+52 777 417 8753' },
     messages: {
       general:

@@ -3,33 +3,48 @@ import { computed, ref } from 'vue'
 import { useSectionProgress } from '@/composables/useSectionProgress'
 
 /**
- * Propuesta de valor. El enunciado se "enciende" palabra por palabra
- * conforme avanza el scroll (una sola variable CSS, sin renders por palabra).
+ * Qué hace DASTI, en una frase y tres verbos.
+ * La frase se "revela" palabra por palabra con el scroll (una sola variable
+ * CSS, sin renders por palabra). Los tres verbos son una secuencia real:
+ * lo que se desarrolla se implementa y después se administra. Cada etapa
+ * lleva una marca de color de la paleta natural (azul, hoja, madera).
  */
 const statement =
-  'Desarrollamos, implementamos, administramos, integramos, optimizamos, suministramos y asesoramos. Una empresa de TI completa para tu empresa.'
+  'Desarrollamos el software que tu operación necesita, implementamos la infraestructura que lo sostiene y la administramos para que siga funcionando cada día.'
 const words = statement.split(' ')
 
 const sectionRef = ref<HTMLElement>()
-const progress = useSectionProgress(sectionRef, 0.9, 0.55)
+const progress = useSectionProgress(sectionRef, 0.9, 0.5)
 const progressStyle = computed(() => ({ '--p': progress.value.toFixed(3), '--n': words.length }))
 
-const principles = [
+const stages = [
   {
-    title: 'Soluciones adaptadas',
-    desc: 'No aplicamos plantillas genéricas. Analizamos la operación y proponemos lo que realmente se necesita.',
+    verb: 'Desarrollamos',
+    desc: 'Construimos lo que tu empresa necesita y no encuentra hecho.',
+    items: [
+      { name: 'Software a medida', to: '/servicios#cat-01' },
+      { name: 'Sitios web', to: '/servicios#cat-01' },
+      { name: 'Automatización e integraciones', to: '/servicios#cat-05' },
+      { name: 'Chatbots y asistentes', to: '/servicios#cat-05' },
+    ],
   },
   {
-    title: 'Comunicación clara',
-    desc: 'Explicamos cada etapa en lenguaje entendible, sin tecnicismos innecesarios y con total transparencia.',
+    verb: 'Implementamos',
+    desc: 'Instalamos y configuramos la base física y digital de tu operación.',
+    items: [
+      { name: 'Redes y WiFi mesh', to: '/servicios#cat-03' },
+      { name: 'Correo con dominio propio', to: '/servicios#cat-02' },
+      { name: 'Equipos e impresoras', to: '/servicios#cat-04' },
+    ],
   },
   {
-    title: 'Experiencia integral',
-    desc: 'Cubrimos software, infraestructura, redes, equipos, soporte técnico y automatización.',
-  },
-  {
-    title: 'Tecnología funcional',
-    desc: 'Cada solución parte de una necesidad concreta. La tecnología debe ser útil, no solo moderna.',
+    verb: 'Administramos',
+    desc: 'Damos seguimiento para que todo siga funcionando después de la entrega.',
+    items: [
+      { name: 'Cuentas de correo', to: '/servicios#cat-02' },
+      { name: 'Soporte y mantenimiento', to: '/servicios#cat-04' },
+      { name: 'Asesoría en TI', to: '/servicios#cat-06' },
+    ],
   },
 ]
 </script>
@@ -37,41 +52,87 @@ const principles = [
 <template>
   <section id="propuesta" ref="sectionRef" class="section" aria-labelledby="manifesto-title">
     <div class="shell">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <p class="eyebrow lg:col-span-3 lg:pt-4">Propuesta de valor</p>
+      <div class="grid gap-6 lg:grid-cols-12 lg:gap-10">
+        <p class="text-[0.9rem] font-medium text-fg-3 lg:col-span-3 lg:pt-3">Qué hace DASTI</p>
         <h2 id="manifesto-title" class="lg:col-span-9" :style="progressStyle">
           <span class="sr-only">{{ statement }}</span>
-          <span aria-hidden="true" class="manifesto-text display-3 !text-[clamp(1.7rem,3.9vw,3.5rem)] !leading-[1.08]">
-            <span
-              v-for="(word, i) in words"
-              :key="i"
-              class="manifesto-word"
-              :class="{ 'serif text-accent': i >= words.length - 4 }"
-              :style="{ '--i': i }"
-            >{{ word }}{{ ' ' }}</span>
+          <span aria-hidden="true" class="manifesto-text">
+            <span v-for="(word, i) in words" :key="i" class="manifesto-word" :style="{ '--i': i }">{{ word }}{{ ' ' }}</span>
           </span>
         </h2>
       </div>
 
-      <div class="mt-20 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:mt-28 lg:grid-cols-4">
-        <article
-          v-for="(p, i) in principles"
-          :key="p.title"
-          v-reveal="{ variant: 'up', delay: i * 90 }"
-          class="group flex min-h-[230px] flex-col bg-paper p-7 transition-colors duration-500 hover:bg-surface sm:p-8"
+      <ol class="stages mt-16 grid gap-10 sm:mt-20 md:grid-cols-3 md:gap-8 lg:mt-28 lg:grid-cols-12" aria-label="Cómo trabajamos">
+        <li
+          v-for="(s, i) in stages"
+          :key="s.verb"
+          v-reveal="{ variant: 'fade', delay: i * 120 }"
+          class="stage-col"
+          :class="i === 0 ? 'lg:col-span-4 lg:col-start-4' : i === 1 ? 'lg:col-span-3' : 'lg:col-span-2'"
         >
-          <span class="tabular text-sm text-fg-3">0{{ i + 1 }}</span>
-          <h3 class="title-4 mt-auto pt-12 text-fg">{{ p.title }}</h3>
-          <p class="mt-3 text-[0.92rem] leading-relaxed text-fg-2">{{ p.desc }}</p>
-        </article>
-      </div>
+          <span class="stage-marker" aria-hidden="true" />
+          <span class="mono tabular text-[0.75rem] text-fg-3">0{{ i + 1 }}</span>
+          <h3 class="title-4 mt-3 text-fg">{{ s.verb }}</h3>
+          <p class="mt-2 max-w-[30ch] text-[0.92rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+          <ul class="mt-5 space-y-0.5">
+            <li v-for="item in s.items" :key="item.name">
+              <RouterLink :to="item.to" class="stage-link u-line">{{ item.name }}</RouterLink>
+            </li>
+          </ul>
+        </li>
+      </ol>
     </div>
   </section>
 </template>
 
 <style scoped>
+.manifesto-text {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3.5vw, 3.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--c-fg);
+  text-wrap: pretty;
+}
 .manifesto-word {
-  opacity: clamp(0.14, calc(var(--p) * (var(--n) + 4) - var(--i)), 1);
+  opacity: clamp(0.18, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
   transition: opacity 0.25s linear;
+}
+
+/* Secuencia: una hairline común con un marcador por etapa */
+.stage-col {
+  position: relative;
+  padding-top: 26px;
+  border-top: 1px solid var(--c-line-2);
+}
+.stage-marker {
+  position: absolute;
+  left: 0;
+  width: 28px;
+  height: 3px;
+  top: -2px;
+  border-radius: 2px;
+  background: var(--c-fg);
+}
+.stage-col:nth-child(1) { --tone: var(--c-accent); }
+.stage-col:nth-child(2) { --tone: var(--c-leaf); }
+.stage-col:nth-child(3) { --tone: var(--c-wood); }
+.stage-col .stage-marker { background: var(--tone); }
+
+.stage-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 0.92rem;
+  color: var(--c-fg-2);
+  transition: color 0.2s ease;
+}
+.stage-link::after { bottom: 4px; }
+.stage-link:hover { color: var(--c-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .manifesto-word { opacity: 1; }
 }
 </style>

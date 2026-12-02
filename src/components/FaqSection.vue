@@ -9,9 +9,8 @@ import { faqs } from '@/data/faq'
     <div class="shell grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-4">
         <div class="lg:sticky lg:top-32">
-          <p v-reveal="'fade'" class="eyebrow">Preguntas frecuentes</p>
-          <h2 id="faq-title" v-reveal="'clip'" class="display-2 mt-5 text-fg">
-            Respuestas <span class="serif">claras.</span>
+          <h2 id="faq-title" v-reveal="'clip'" class="display-2 text-balance text-fg">
+            Preguntas <span class="serif">frecuentes.</span>
           </h2>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-5">
             Lo que más nos preguntan sobre servicios, cobertura, cotizaciones y facturación.

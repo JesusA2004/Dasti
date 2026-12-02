@@ -1,242 +1,345 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowDownRight, ArrowUpRight } from '@lucide/vue'
 import ServiceBlock from '@/components/services/ServiceBlock.vue'
+import ServiceVisual from '@/components/services/visuals/ServiceVisual.vue'
+import SolutionConfigurator from '@/components/SolutionConfigurator.vue'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
 import { serviceCategories } from '@/data/services'
+import { areaByCat, photoBySlug, toneStyle } from '@/components/services/areaTones'
+import { usePhotoParallax } from '@/composables/usePhotoParallax'
 
 /**
- * Servicios DASTI. Cada categoría usa una composición distinta (campo
- * `layout` en src/data/services.ts). Contenido comercial sin cambios.
+ * /servicios — catálogo comercial.
+ * - Anclas estables: #cat-01 … #cat-06 (enlazadas desde inicio y pie) y
+ *   #svc-<slug> para cada servicio.
+ * - Índice fijo en escritorio con estado activo por scroll; carril
+ *   horizontal fijo en móvil/tableta.
+ * - Cada área tiene un diagrama propio (ServiceVisual) y una composición
+ *   distinta según `layout`.
+ * - Cada área tiene su color natural (areaTones.ts): banda suave de fondo,
+ *   marcadores del índice y acentos del diagrama; y fotografía de ambiente
+ *   junto al diagrama (ilustrativa, no son clientes).
  */
+const total = serviceCategories.length
+const totalServices = serviceCategories.reduce((n, c) => n + c.services.length, 0)
+
 const activeCat = ref(serviceCategories[0].number)
+const activeSvc = ref<string | null>(null)
 const chipRail = ref<HTMLElement>()
 let io: IntersectionObserver | null = null
+
+const pageRoot = ref<HTMLElement>()
+usePhotoParallax(pageRoot)
+const area = (n: string) => areaByCat[n] ?? areaByCat['06']
+const areaStyle = (n: string) => toneStyle(area(n).tone)
+
+const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+/** Desplazamiento suave dentro de la página sin pasar por el router (respeta scroll-margin). */
+const jumpTo = (id: string) => {
+  const el = document.getElementById(id)
+  if (!el) return
+  el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+  history.replaceState(history.state, '', `#${id}`)
+  el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+}
+
+const syncChip = () => {
+  const rail = chipRail.value
+  const chip = rail?.querySelector<HTMLElement>(`[data-chip="${activeCat.value}"]`)
+  if (!rail || !chip) return
+  const left = chip.offsetLeft - 16
+  const right = chip.offsetLeft + chip.offsetWidth + 16 - rail.clientWidth
+  if (rail.scrollLeft > left) rail.scrollTo({ left, behavior: 'smooth' })
+  else if (rail.scrollLeft < right) rail.scrollTo({ left: right, behavior: 'smooth' })
+}
 
 onMounted(() => {
   io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue
-        activeCat.value = (e.target as HTMLElement).dataset.cat ?? activeCat.value
-        const chip = chipRail.value?.querySelector<HTMLElement>(`[data-chip="${activeCat.value}"]`)
-        if (chip && chipRail.value) {
-          chipRail.value.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' })
+        const el = e.target as HTMLElement
+        if (el.dataset.cat) {
+          activeCat.value = el.dataset.cat
+          activeSvc.value = null
+          nextTick(syncChip)
+        } else if (el.dataset.svc) {
+          activeSvc.value = el.dataset.svc
+          activeCat.value = el.closest<HTMLElement>('[data-cat]')?.dataset.cat ?? activeCat.value
         }
       }
     },
-    { rootMargin: '-40% 0px -55% 0px' },
+    { rootMargin: '-38% 0px -58% 0px' },
   )
-  document.querySelectorAll<HTMLElement>('[data-cat]').forEach((el) => io?.observe(el))
+  document.querySelectorAll<HTMLElement>('[data-cat], [data-svc]').forEach((el) => io?.observe(el))
 })
-onUnmounted(() => io?.disconnect())
+onBeforeUnmount(() => io?.disconnect())
 </script>
 
 <template>
-  <div class="pt-[96px]">
-    <!-- ─── Hero ─── -->
-    <section class="shell pb-14 pt-10 sm:pt-16 lg:pb-20" aria-labelledby="services-title">
-      <div class="grid gap-12 lg:grid-cols-12 lg:items-end">
-        <div class="lg:col-span-7">
-          <p class="eyebrow animate-fade" style="--d: 80ms">Servicios y soluciones</p>
-          <h1 id="services-title" class="display-1 mt-6 text-fg">
+  <div ref="pageRoot" class="pt-[96px]">
+    <!-- ─── Hero: claro y cálido, con foto de ambiente ─── -->
+    <section class="shell pb-10 pt-8 sm:pt-12 lg:pb-16" aria-labelledby="services-title">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+        <div class="lg:col-span-6">
+          <h1 id="services-title" class="display-1 text-fg">
+            <span class="h1-kw">Servicios de TI para empresas</span>
             <span class="line-mask"><span style="--d: 120ms">Servicios en</span></span>
             <span class="line-mask"><span style="--d: 220ms">Tecnologías de la</span></span>
-            <span class="line-mask"><span style="--d: 320ms" class="serif text-accent">Información.</span></span>
+            <span class="line-mask"><span style="--d: 320ms" class="serif">Información.</span></span>
           </h1>
-        </div>
-        <div class="animate-rise lg:col-span-5" style="--d: 420ms">
-          <p class="lead">
-            Software, comunicación, infraestructura, equipos, automatización y asesoría. Selecciona el área que quieres
-            mejorar para ver los servicios relacionados.
+          <p class="lead animate-rise mt-6 max-w-xl" style="--d: 420ms">
+            Software, comunicación, infraestructura, equipos, automatización y asesoría. {{ total }} áreas y
+            {{ totalServices }} servicios explicados en claro: qué resuelve cada uno y qué recibes.
           </p>
-          <ol class="mt-8 grid grid-cols-2 gap-x-6 border-t border-line">
-            <li v-for="cat in serviceCategories" :key="cat.number" class="border-b border-line">
-              <a :href="`#cat-${cat.number}`" class="group flex items-center justify-between gap-2 py-3 text-sm">
-                <span class="flex items-center gap-3">
-                  <span class="tabular text-fg-3">{{ cat.number }}</span>
-                  <span class="font-medium text-fg">{{ cat.label }}</span>
-                </span>
-                <ArrowDownRight :size="15" class="text-fg-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-accent" />
-              </a>
-            </li>
-          </ol>
+          <div class="animate-rise mt-7 flex flex-wrap gap-2.5" style="--d: 500ms">
+            <a href="#catalogo" class="btn btn-ink" @click.prevent="jumpTo('catalogo')">
+              Ver servicios
+              <span class="btn-orb"><ArrowDownRight :size="16" /></span>
+            </a>
+            <RouterLink to="/cotizador" class="btn btn-line">
+              Abrir cotizador
+              <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+            </RouterLink>
+          </div>
+        </div>
+        <div class="animate-rise lg:col-span-6" style="--d: 260ms">
+          <div class="hero-photo" data-par="0.8">
+            <SitePhoto photo="equipoTrabajando" ratio="4/3" :eager="true" sizes="(min-width: 1024px) 46vw, 100vw" />
+          </div>
         </div>
       </div>
+
+      <!-- Clave de color de las áreas (también es atajo a cada una) -->
+      <nav class="mt-10 lg:mt-14" aria-label="Áreas de servicio">
+        <ul class="area-key grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+          <li v-for="cat in serviceCategories" :key="cat.number" :style="areaStyle(cat.number)">
+            <a :href="`#cat-${cat.number}`" class="area-key-link" @click.prevent="jumpTo(`cat-${cat.number}`)">
+              <span class="area-key-bar" aria-hidden="true" />
+              <span class="mono text-[0.72rem] text-fg-3">{{ cat.number }}</span>
+              <span class="text-[0.9rem] font-medium leading-tight text-fg">{{ cat.title }}</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </section>
 
-    <!-- ─── Índice fijo ─── -->
-    <nav class="sticky top-[84px] z-30 sm:top-[92px]" aria-label="Categorías de servicios">
-      <div class="shell">
-        <div
-          ref="chipRail"
-          class="glass no-scrollbar mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1.5 shadow-[var(--shadow-soft)]"
-        >
+    <!-- ─── Configurador (orientación por área) ─── -->
+    <SolutionConfigurator />
+
+    <!-- ─── Catálogo ─── -->
+    <div id="catalogo" class="relative scroll-mt-28 pt-4 sm:pt-8">
+      <!-- Carril fijo (móvil / tableta) -->
+      <nav class="svc-rail sticky z-30 border-b border-line bg-paper lg:hidden" aria-label="Áreas de servicio">
+        <div ref="chipRail" class="no-scrollbar flex gap-1 overflow-x-auto px-3 py-2">
           <a
             v-for="cat in serviceCategories"
             :key="cat.number"
             :href="`#cat-${cat.number}`"
             :data-chip="cat.number"
-            class="flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[0.82rem] font-medium transition-colors duration-300"
-            :class="activeCat === cat.number ? 'bg-ink text-on-ink dark:bg-on-ink dark:text-ink' : 'text-fg-2 hover:text-fg'"
-            :aria-current="activeCat === cat.number ? 'true' : undefined"
+            :style="areaStyle(cat.number)"
+            class="rail-chip flex min-h-[44px] shrink-0 items-center gap-2 rounded-[8px] px-3.5 text-[0.84rem] font-medium transition-colors duration-200"
+            :class="activeCat === cat.number ? 'is-on' : 'text-fg-2 hover:text-fg'"
+            :aria-current="activeCat === cat.number ? 'location' : undefined"
+            @click.prevent="jumpTo(`cat-${cat.number}`)"
           >
-            <span class="tabular opacity-60">{{ cat.number }}</span>
+            <span class="rail-chip-bar" aria-hidden="true" />
             {{ cat.label }}
           </a>
         </div>
-      </div>
-    </nav>
+      </nav>
 
-    <!-- ─── Categorías ─── -->
-    <div class="mt-10">
-      <section
-        v-for="(cat, ci) in serviceCategories"
-        :id="`cat-${cat.number}`"
-        :key="cat.number"
-        :data-cat="cat.number"
-        :aria-labelledby="`cat-title-${cat.number}`"
-        class="section"
-      >
-        <!-- Layout: FEATURE ─ imagen panorámica + columnas -->
-        <div v-if="cat.layout === 'feature'" class="shell">
-          <header class="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <span v-reveal="'fade'" class="cat-num lg:col-span-2">{{ cat.number }}</span>
-            <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 text-fg lg:col-span-6">{{ cat.title }}</h2>
-            <p v-reveal="{ variant: 'up', delay: 100 }" class="lead lg:col-span-4">{{ cat.desc }}</p>
-          </header>
-          <div v-reveal="'image'" class="relative mt-12 aspect-[16/10] overflow-hidden rounded-[32px] sm:aspect-[21/9]">
-            <img :src="cat.image" :alt="`${cat.title} - DASTI servicios en TI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-            <div class="glass-light absolute bottom-4 left-4 hidden rounded-full px-4 py-2 text-xs font-semibold sm:block">
-              {{ cat.services.length }} servicios · {{ cat.label }}
-            </div>
-          </div>
-          <div class="mt-14 grid gap-12 md:grid-cols-2 md:gap-10">
-            <div v-for="(svc, si) in cat.services" :key="svc.title" v-reveal="{ variant: 'up', delay: si * 100 }" class="border-t border-line pt-8">
-              <ServiceBlock :service="svc" />
-            </div>
-          </div>
-        </div>
+      <div class="shell lg:grid lg:grid-cols-12 lg:gap-10 xl:gap-12">
+        <!-- Índice fijo (escritorio) -->
+        <aside class="hidden lg:col-span-3 lg:block">
+          <nav class="sticky top-[112px] pb-10 pt-10" aria-label="Índice de servicios">
+            <p class="kicker">En esta página</p>
+            <ol class="mt-5 border-l border-line">
+              <li v-for="cat in serviceCategories" :key="cat.number" class="relative" :style="areaStyle(cat.number)">
+                <span
+                  class="idx-bar absolute -left-px top-0 h-full w-[3px]"
+                  :class="activeCat === cat.number ? 'is-on' : ''"
+                  aria-hidden="true"
+                />
+                <a
+                  :href="`#cat-${cat.number}`"
+                  class="flex min-h-[44px] items-center gap-3 pl-4 text-[0.9rem] transition-colors duration-200"
+                  :class="activeCat === cat.number ? 'font-medium text-fg' : 'text-fg-3 hover:text-fg'"
+                  :aria-current="activeCat === cat.number ? 'location' : undefined"
+                  @click.prevent="jumpTo(`cat-${cat.number}`)"
+                >
+                  <span class="idx-num mono text-[0.7rem]">{{ cat.number }}</span>
+                  {{ cat.title }}
+                </a>
+                <div
+                  class="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  :style="{ gridTemplateRows: activeCat === cat.number ? '1fr' : '0fr' }"
+                  :inert="activeCat !== cat.number || undefined"
+                >
+                  <ul class="min-h-0 overflow-hidden">
+                    <li v-for="svc in cat.services" :key="svc.slug">
+                      <a
+                        :href="`#svc-${svc.slug}`"
+                        class="block py-1.5 pl-[3.1rem] pr-2 text-[0.82rem] leading-snug transition-colors duration-200"
+                        :class="activeSvc === svc.slug ? 'idx-svc-on' : 'text-fg-3 hover:text-fg'"
+                        @click.prevent="jumpTo(`svc-${svc.slug}`)"
+                      >
+                        {{ svc.title }}
+                      </a>
+                    </li>
+                    <li class="h-2" aria-hidden="true" />
+                  </ul>
+                </div>
+              </li>
+            </ol>
+          </nav>
+        </aside>
 
-        <!-- Layout: STATEMENT ─ bloque oscuro editorial -->
-        <div v-else-if="cat.layout === 'statement'" class="stage on-ink grain">
-          <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_100%_0%,rgba(37,99,235,0.3),transparent_70%)]" aria-hidden="true" />
-          <div class="shell relative grid gap-12 py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
-            <div class="lg:col-span-5">
-              <span class="cat-num !text-on-ink-3">{{ cat.number }}</span>
-              <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-6 text-on-ink">{{ cat.title }}</h2>
-              <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-5 !text-on-ink-2">{{ cat.desc }}</p>
-              <div v-reveal="'image'" class="mt-10 aspect-[4/3] overflow-hidden rounded-[26px]">
-                <img :src="cat.image" :alt="`${cat.title} - DASTI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+        <!-- Áreas: cada una en su banda de color suave -->
+        <div class="lg:col-span-9">
+          <section
+            v-for="(cat, ci) in serviceCategories"
+            :id="`cat-${cat.number}`"
+            :key="cat.number"
+            :data-cat="cat.number"
+            :aria-labelledby="`cat-title-${cat.number}`"
+            :style="areaStyle(cat.number)"
+            class="cat band outline-none"
+            :class="ci > 0 ? 'mt-5 sm:mt-6' : 'mt-6 lg:mt-10'"
+          >
+            <header class="grid gap-5 xl:grid-cols-12 xl:items-end">
+              <div class="xl:col-span-7">
+                <p class="kicker"><span class="cat-num mono">{{ cat.number }}</span>{{ cat.label }}</p>
+                <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-4 text-balance text-fg">{{ cat.title }}</h2>
               </div>
-            </div>
-            <div class="flex flex-col gap-12 lg:col-span-7 lg:pt-24">
-              <div v-for="svc in cat.services" :key="svc.title" v-reveal="'up'">
-                <ServiceBlock :service="svc" tone="ink" />
-              </div>
-            </div>
-          </div>
-        </div>
+              <p v-reveal="{ variant: 'up', delay: 80 }" class="lead max-w-xl xl:col-span-5">{{ cat.desc }}</p>
+            </header>
 
-        <!-- Layout: SPLIT ─ imagen fija + servicios -->
-        <div v-else-if="cat.layout === 'split'" class="shell">
-          <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
-            <div class="lg:col-span-5" :class="ci % 2 === 1 ? 'lg:order-2' : ''">
-              <div class="lg:sticky lg:top-40">
-                <span class="cat-num">{{ cat.number }}</span>
-                <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-6 text-fg">{{ cat.title }}</h2>
-                <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-5">{{ cat.desc }}</p>
-                <div v-reveal="'image'" class="mt-10 aspect-[5/4] overflow-hidden rounded-[30px]">
-                  <img :src="cat.image" :alt="`${cat.title} - DASTI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            <!-- FEATURE · diagrama a lo ancho + dos servicios con su foto -->
+            <template v-if="cat.layout === 'feature'">
+              <div class="viz mt-10 lg:mt-12">
+                <ServiceVisual :kind="cat.visual" />
+              </div>
+              <div class="mt-12 grid gap-12 md:grid-cols-2 md:gap-0">
+                <div
+                  v-for="(svc, si) in cat.services"
+                  :key="svc.slug"
+                  :data-svc="svc.slug"
+                  class="md:px-8 md:first:pl-0 md:last:pr-0"
+                  :class="si > 0 ? 'md:border-l md:border-line' : ''"
+                >
+                  <ServiceBlock :service="svc" :index="`${cat.number}.${si + 1}`" :columns="false" :photo="photoBySlug[svc.slug]" />
                 </div>
               </div>
-            </div>
-            <div class="lg:col-span-7" :class="ci % 2 === 1 ? 'lg:order-1' : ''">
+            </template>
+
+            <!-- STATEMENT · correo: diagrama + foto y servicio -->
+            <div v-else-if="cat.layout === 'statement'" class="mt-10 grid gap-10 lg:mt-12 xl:grid-cols-12 xl:gap-10">
+              <div class="xl:col-span-7">
+                <div class="viz xl:sticky xl:top-32">
+                  <ServiceVisual :kind="cat.visual" />
+                </div>
+              </div>
               <div
                 v-for="(svc, si) in cat.services"
-                :key="svc.title"
-                v-reveal="{ variant: 'up', delay: si * 90 }"
-                class="card mb-5 overflow-hidden"
+                :key="svc.slug"
+                :data-svc="svc.slug"
+                class="xl:col-span-5"
               >
-                <div class="aspect-[16/7] overflow-hidden">
-                  <img :src="svc.image" :alt="`${svc.title} - DASTI servicios en TI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-                </div>
-                <div class="p-7 sm:p-9">
-                  <ServiceBlock :service="svc" collapsible />
-                </div>
+                <ServiceBlock :service="svc" :index="`${cat.number}.${si + 1}`" :columns="false" :photo="photoBySlug[svc.slug]" photo-ratio="4/3" />
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- Layout: GRID ─ mosaico bento -->
-        <div v-else-if="cat.layout === 'grid'" class="shell">
-          <header class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <span class="cat-num">{{ cat.number }}</span>
-              <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-6 max-w-2xl text-fg">{{ cat.title }}</h2>
+            <!-- SPLIT · diagrama fijo a un lado, servicios apilados con foto -->
+            <div v-else-if="cat.layout === 'split'" class="mt-10 grid gap-10 lg:mt-12 xl:grid-cols-12 xl:gap-10">
+              <div class="xl:col-span-7" :class="ci % 2 === 1 ? 'xl:order-2' : ''">
+                <div class="viz xl:sticky xl:top-32">
+                  <ServiceVisual :kind="cat.visual" />
+                </div>
+              </div>
+              <div class="xl:col-span-5" :class="ci % 2 === 1 ? 'xl:order-1' : ''">
+                <div
+                  v-for="(svc, si) in cat.services"
+                  :key="svc.slug"
+                  :data-svc="svc.slug"
+                  class="border-line"
+                  :class="si > 0 ? 'mt-10 border-t pt-10' : ''"
+                >
+                  <ServiceBlock :service="svc" :index="`${cat.number}.${si + 1}`" :columns="false" :photo="photoBySlug[svc.slug]" />
+                </div>
+              </div>
             </div>
-            <p v-reveal="{ variant: 'up', delay: 100 }" class="lead max-w-md">{{ cat.desc }}</p>
-          </header>
-          <div class="mt-14 grid gap-5 lg:grid-cols-3">
-            <article
-              v-for="(svc, si) in cat.services"
-              :key="svc.title"
-              v-reveal="{ variant: 'up', delay: (si % 2) * 100 }"
-              class="card flex flex-col overflow-hidden"
-              :class="si === 0 || si === 3 ? 'lg:col-span-2 lg:flex-row' : ''"
-            >
-              <div
-                class="shrink-0 overflow-hidden"
-                :class="si === 0 || si === 3 ? 'aspect-[16/9] lg:aspect-auto lg:w-[44%]' : 'aspect-[16/9]'"
-              >
-                <img :src="svc.image" :alt="`${svc.title} - DASTI servicios en TI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-              </div>
-              <div class="flex-1 p-7">
-                <ServiceBlock :service="svc" collapsible />
-              </div>
-            </article>
-          </div>
-        </div>
 
-        <!-- Layout: INK ─ franja con columnas numeradas -->
-        <div v-else-if="cat.layout === 'ink'" class="stage bg-sky">
-          <div class="relative aspect-[16/9] max-h-[440px] w-full overflow-hidden sm:aspect-[21/7]">
-            <img :src="cat.image" :alt="`${cat.title} - DASTI`" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#071426]/85 via-[#071426]/30 to-transparent" />
-            <div class="shell absolute inset-x-0 bottom-0 pb-8 sm:pb-12">
-              <span class="cat-num !text-white/60">{{ cat.number }}</span>
-              <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-4 max-w-3xl text-white">{{ cat.title }}</h2>
-            </div>
-          </div>
-          <div class="shell py-14 lg:py-20">
-            <p v-reveal="'up'" class="lead max-w-2xl">{{ cat.desc }}</p>
-            <div class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-              <div v-for="(svc, si) in cat.services" :key="svc.title" v-reveal="{ variant: 'up', delay: si * 100 }" class="border-t-2 border-accent pt-7">
-                <span class="tabular mb-5 block text-sm font-medium text-accent">{{ cat.number }}.{{ si + 1 }}</span>
-                <ServiceBlock :service="svc" collapsible />
+            <!-- GRID · diagnóstico + foto, y tabla de cuatro servicios -->
+            <template v-else-if="cat.layout === 'grid'">
+              <div class="mt-10 grid gap-5 lg:mt-12 xl:grid-cols-2 xl:items-stretch">
+                <div class="viz">
+                  <ServiceVisual :kind="cat.visual" />
+                </div>
+                <div class="photo-fill" data-par="0.6">
+                  <SitePhoto :photo="area(cat.number).photo" ratio="4/3" sizes="(min-width: 1280px) 34vw, 100vw" />
+                </div>
               </div>
-            </div>
-          </div>
+              <div class="mt-10 grid border-t border-line sm:grid-cols-2">
+                <div
+                  v-for="(svc, si) in cat.services"
+                  :key="svc.slug"
+                  :data-svc="svc.slug"
+                  class="border-b border-line py-8 sm:px-7"
+                  :class="[si % 2 === 0 ? 'sm:pl-0 sm:border-r' : 'sm:pr-0']"
+                >
+                  <ServiceBlock :service="svc" :index="`${cat.number}.${si + 1}`" :columns="false" collapsible />
+                </div>
+              </div>
+            </template>
+
+            <!-- INK (ahora banda de sol) · flujo de automatización + foto + tres columnas -->
+            <template v-else-if="cat.layout === 'ink'">
+              <div class="mt-10 grid gap-5 lg:mt-12 xl:grid-cols-12">
+                <div class="viz xl:col-span-8">
+                  <ServiceVisual :kind="cat.visual" />
+                </div>
+                <div class="photo-fill xl:col-span-4" data-par="0.6">
+                  <SitePhoto :photo="area(cat.number).photo" ratio="4/3" sizes="(min-width: 1280px) 24vw, 100vw" />
+                </div>
+              </div>
+              <div class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+                <div v-for="(svc, si) in cat.services" :key="svc.slug" :data-svc="svc.slug" class="col-top pt-6">
+                  <ServiceBlock :service="svc" :index="`${cat.number}.${si + 1}`" :columns="false" collapsible />
+                </div>
+              </div>
+            </template>
+          </section>
         </div>
-      </section>
+      </div>
     </div>
 
     <!-- ─── Cierre ─── -->
-    <section class="shell pb-24">
-      <div class="card flex flex-col items-start justify-between gap-8 p-8 sm:p-12 lg:flex-row lg:items-center">
-        <div>
-          <p class="eyebrow">¿No sabes por dónde empezar?</p>
-          <h2 class="display-3 mt-4 max-w-2xl text-fg">Te orientamos sin compromiso y estimamos la inversión contigo.</h2>
+    <section class="shell pb-24 pt-16 sm:pt-20" aria-labelledby="services-close-title">
+      <div class="close grid overflow-hidden lg:grid-cols-12">
+        <div class="p-7 sm:p-12 lg:col-span-7 lg:self-center">
+          <h2 id="services-close-title" class="display-3 text-balance text-fg">
+            ¿No sabes por dónde empezar? <span class="serif">Te orientamos sin compromiso.</span>
+          </h2>
+          <p class="mt-4 max-w-xl text-[0.97rem] leading-relaxed text-fg-2">
+            Calcula una referencia en el cotizador o cuéntanos tu caso y estimamos la inversión contigo.
+          </p>
+          <div class="mt-7 flex flex-wrap gap-2.5">
+            <RouterLink to="/cotizador" class="btn btn-accent">
+              Abrir cotizador
+              <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+            </RouterLink>
+            <RouterLink to="/contacto" class="btn btn-line">
+              Solicitar asesoría
+              <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+            </RouterLink>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <RouterLink to="/cotizador" class="btn btn-accent">
-            Abrir cotizador
-            <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-          </RouterLink>
-          <RouterLink to="/contacto" class="btn btn-line">
-            Solicitar asesoría
-            <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-          </RouterLink>
+        <div class="p-3 pt-0 sm:p-4 sm:pt-0 lg:col-span-5 lg:p-4 lg:pl-0">
+          <SitePhoto photo="oficinaLuz" ratio="4/3" sizes="(min-width: 1024px) 36vw, 100vw" />
         </div>
       </div>
     </section>
@@ -244,14 +347,90 @@ onUnmounted(() => io?.disconnect())
 </template>
 
 <style scoped>
-.cat-num {
+.h1-kw {
   display: block;
-  font-family: var(--font-display);
-  font-size: clamp(3.2rem, 7vw, 6rem);
+  margin-bottom: 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 0.8;
-  letter-spacing: -0.06em;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--c-fg-2);
+}
+.svc-rail {
+  top: calc(var(--nav-h) + 4px);
+  transition: transform 0.4s var(--ease-out);
+}
+/* Si la barra de navegación se oculta al bajar, el carril sube con ella */
+:global(body:has(header .is-hidden)) .svc-rail { transform: translate3d(0, calc(-1 * (var(--nav-h) + 4px)), 0); }
+.cat:focus { outline: none; }
+.kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 500;
   color: var(--c-fg-3);
-  opacity: 0.55;
+}
+
+/* Foto del hero: rectángulo completo, sombra suave */
+.hero-photo :deep(.site-photo__frame) { box-shadow: var(--shadow-soft); }
+
+/* Clave de áreas */
+.area-key-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  height: 100%;
+  min-height: 44px;
+  padding: 0.85rem 0.95rem 0.95rem;
+  border-radius: var(--r-md);
+  background: var(--area-soft);
+  transition: transform 0.3s var(--ease-out);
+}
+.area-key-link:hover { transform: translateY(-2px); }
+.area-key-bar { width: 22px; height: 3px; border-radius: 2px; background: var(--area); margin-bottom: 0.25rem; }
+
+/* Banda de color del área */
+.band {
+  scroll-margin-top: 112px;
+  border-radius: var(--r-xl);
+  background: var(--area-soft);
+  padding: clamp(22px, 4.2vw, 52px);
+}
+@media (max-width: 639px) {
+  /* En móvil la banda llega a los bordes de la pantalla */
+  .band { margin-inline: -16px; border-radius: 0; padding: 40px 16px; }
+}
+.cat-num { color: var(--area); font-weight: 600; }
+.band :deep(.border-line) { border-color: color-mix(in srgb, var(--area) 18%, var(--c-line)); }
+.viz {
+  border: 1px solid color-mix(in srgb, var(--area) 16%, var(--c-line));
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  padding: clamp(16px, 3vw, 36px);
+}
+.photo-fill, .photo-fill :deep(.site-photo) { height: 100%; }
+@media (min-width: 1280px) {
+  .photo-fill :deep(.site-photo__frame) { height: 100%; aspect-ratio: auto !important; min-height: 16.25rem; }
+}
+.col-top { border-top: 2px solid var(--area); }
+
+/* Índice y carril con el color de cada área */
+.idx-bar {
+  background: var(--area);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s var(--ease-out);
+}
+.idx-bar.is-on { transform: scaleY(1); }
+.idx-num { color: var(--area); font-weight: 600; }
+.idx-svc-on { color: var(--c-fg); font-weight: 500; }
+.rail-chip-bar { width: 12px; height: 3px; border-radius: 2px; background: var(--area); }
+.rail-chip.is-on { background: var(--area-soft); color: var(--c-fg); }
+
+/* Cierre cálido */
+.close {
+  border-radius: var(--r-xl);
+  background: var(--c-sun-soft);
 }
 </style>

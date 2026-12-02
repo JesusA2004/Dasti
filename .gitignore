@@ -42,3 +42,6 @@ __screenshots__/
 .env
 .env.local
 server/.env
+
+# Datos de la tienda (configuración y pedidos)
+server/data/

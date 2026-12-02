@@ -1,52 +1,98 @@
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { onClickOutside } from '@vueuse/core'
-import { ArrowUpRight, ChevronDown, Menu, X } from '@lucide/vue'
+import { ArrowUpRight, ChevronDown, X } from '@lucide/vue'
 import ThemeSelector from '@/components/ThemeSelector.vue'
+import CartButton from '@/components/store/CartButton.vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { mainNav, quoterCta, type NavItem } from '@/data/navigation'
-import { buildWhatsAppUrl } from '@/config/contact'
+import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
 
+/**
+ * Navegación principal.
+ * - Barra compacta de 64px; al pasar 24px de scroll se vuelve sólida con hairline.
+ * - Se oculta al bajar (lejos del inicio) y reaparece al subir; nunca si hay un
+ *   menú abierto o el foco está dentro de la barra.
+ * - Todo se genera desde src/data/navigation.ts (nuevos elementos aparecen solos).
+ */
 const route = useRoute()
 
 const isScrolled = ref(false)
+const isHidden = ref(false)
 const isMenuOpen = ref(false)
 const openDropdown = ref<string | null>(null)
-const mobileExpanded = ref<string | null>(null)
 
-const navRef = ref<HTMLElement>()
-const progressRef = ref<HTMLElement>()
-const closeBtnRef = ref<HTMLButtonElement>()
+const barRef = ref<HTMLElement>()
+const sheetRef = ref<HTMLElement>()
 const menuBtnRef = ref<HTMLButtonElement>()
+const closeBtnRef = ref<HTMLButtonElement>()
 const triggerRefs = new Map<string, HTMLButtonElement>()
+const panelRefs = new Map<string, HTMLElement>()
 
 const whatsappUrl = buildWhatsAppUrl('Hola, me interesa recibir asesoría de DASTI para una solución en TI.')
 
 const isActive = (href: string) => (href === '/' ? route.path === '/' : route.path === href || route.path.startsWith(`${href}/`))
-const isItemActive = (item: NavItem) =>
-  isActive(item.href) || !!item.children?.some((c) => isActive(c.href))
+const isItemActive = (item: NavItem) => isActive(item.href) || !!item.children?.some((c) => isActive(c.href))
+/** aria-current sólo en la coincidencia exacta; el padre activo se marca visualmente. */
+const currentFor = (href: string) => (route.path === href ? 'page' : undefined)
 
-/* ── Scroll: estado compacto + barra de progreso (sin renders por frame) ── */
+/* ── Scroll ── */
 let raf = 0
+let lastY = 0
 const onScroll = () => {
   if (raf) return
   raf = requestAnimationFrame(() => {
     raf = 0
-    const y = window.scrollY
+    const y = Math.max(0, window.scrollY)
     isScrolled.value = y > 24
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    if (progressRef.value) progressRef.value.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+    const focusInside = !!barRef.value?.contains(document.activeElement)
+    if (y < 320 || isMenuOpen.value || openDropdown.value || focusInside) isHidden.value = false
+    else if (y > lastY + 6) isHidden.value = true
+    else if (y < lastY - 6) isHidden.value = false
+    lastY = y
   })
 }
 
-/* ── Dropdowns: clic, teclado y hover (sólo con mouse) ── */
+/* ── Desplegables (clic, teclado y hover con mouse) ── */
 let hoverTimer = 0
 const setTrigger = (name: string) => (el: unknown) => {
   if (el instanceof HTMLButtonElement) triggerRefs.set(name, el)
 }
+const setPanel = (name: string) => (el: unknown) => {
+  if (el instanceof HTMLElement) panelRefs.set(name, el)
+}
+const panelLinks = (name: string) => Array.from(panelRefs.get(name)?.querySelectorAll<HTMLElement>('a[href]') ?? [])
+
 const toggleDropdown = (name: string) => {
   openDropdown.value = openDropdown.value === name ? null : name
+}
+const openAndFocus = async (name: string, index: number) => {
+  openDropdown.value = name
+  await nextTick()
+  const links = panelLinks(name)
+  links[(index + links.length) % links.length]?.focus()
+}
+const onTriggerKeydown = (e: KeyboardEvent, name: string) => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    openAndFocus(name, 0)
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    openAndFocus(name, -1)
+  }
+}
+const onPanelKeydown = (e: KeyboardEvent, name: string) => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return
+  e.preventDefault()
+  const links = panelLinks(name)
+  const i = links.indexOf(document.activeElement as HTMLElement)
+  const next =
+    e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length
+  links[next]?.focus()
+}
+const onItemFocusOut = (e: FocusEvent, name: string) => {
+  const wrap = e.currentTarget as HTMLElement
+  if (!wrap.contains(e.relatedTarget as Node | null) && openDropdown.value === name) openDropdown.value = null
 }
 const onItemPointerEnter = (e: PointerEvent, name: string) => {
   if (e.pointerType !== 'mouse') return
@@ -56,17 +102,13 @@ const onItemPointerEnter = (e: PointerEvent, name: string) => {
 const onItemPointerLeave = (e: PointerEvent) => {
   if (e.pointerType !== 'mouse') return
   window.clearTimeout(hoverTimer)
-  hoverTimer = window.setTimeout(() => (openDropdown.value = null), 160)
+  hoverTimer = window.setTimeout(() => (openDropdown.value = null), 180)
 }
-const onDropdownKeydown = (e: KeyboardEvent, name: string) => {
-  if (e.key === 'Escape') {
-    openDropdown.value = null
-    triggerRefs.get(name)?.focus()
-  }
+const onDocPointerDown = (e: PointerEvent) => {
+  if (openDropdown.value && !barRef.value?.contains(e.target as Node)) openDropdown.value = null
 }
-onClickOutside(navRef, () => (openDropdown.value = null))
 
-/* ── Menú móvil ── */
+/* ── Menú móvil: hoja a pantalla completa con trampa de foco ── */
 const openMenu = async () => {
   isMenuOpen.value = true
   await nextTick()
@@ -74,35 +116,64 @@ const openMenu = async () => {
 }
 const closeMenu = (restoreFocus = false) => {
   isMenuOpen.value = false
-  mobileExpanded.value = null
-  if (restoreFocus) menuBtnRef.value?.focus()
+  if (restoreFocus) nextTick(() => menuBtnRef.value?.focus())
 }
 watch(isMenuOpen, (open) => {
   document.documentElement.style.overflow = open ? 'hidden' : ''
 })
 
+const trapFocus = (e: KeyboardEvent) => {
+  if (e.key !== 'Tab' || !sheetRef.value) return
+  const items = Array.from(
+    sheetRef.value.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+  ).filter((el) => el.offsetParent !== null)
+  if (!items.length) return
+  const first = items[0]
+  const last = items[items.length - 1]
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first.focus()
+  }
+}
+
 const onKeydown = (e: KeyboardEvent) => {
   if (e.key !== 'Escape') return
-  if (isMenuOpen.value) closeMenu(true)
-  openDropdown.value = null
+  if (isMenuOpen.value) {
+    closeMenu(true)
+    return
+  }
+  if (openDropdown.value) {
+    const name = openDropdown.value
+    openDropdown.value = null
+    triggerRefs.get(name)?.focus()
+  }
 }
 
 watch(
   () => route.fullPath,
   () => {
     openDropdown.value = null
+    isHidden.value = false
     if (isMenuOpen.value) closeMenu()
   },
 )
 
+const sheetItems = computed(() => mainNav)
+
 onMounted(() => {
+  lastY = window.scrollY
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
+  document.addEventListener('pointerdown', onDocPointerDown)
   onScroll()
 })
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('pointerdown', onDocPointerDown)
   window.clearTimeout(hoverTimer)
   if (raf) cancelAnimationFrame(raf)
   document.documentElement.style.overflow = ''
@@ -110,268 +181,321 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-50">
-    <!-- Progreso de lectura -->
+  <header class="fixed inset-x-0 top-0 z-50">
     <div
-      ref="progressRef"
-      class="absolute inset-x-0 top-0 h-[2px] origin-left bg-accent"
-      style="transform: scaleX(0);"
-      aria-hidden="true"
-    />
-
-    <div
-      ref="navRef"
-      class="shell flex items-center justify-between gap-3 transition-[padding] duration-500"
-      :class="isScrolled ? 'pt-2.5' : 'pt-3 sm:pt-4'"
+      ref="barRef"
+      class="nav-bar"
+      :class="{ 'is-scrolled': isScrolled, 'is-hidden': isHidden }"
+      @focusin="isHidden = false"
     >
-      <!-- Marca -->
-      <RouterLink
-        to="/"
-        class="glass-light pointer-events-auto flex h-14 shrink-0 items-center gap-2 rounded-full pl-2.5 pr-4 transition-shadow duration-500"
-        :class="isScrolled ? 'shadow-[var(--shadow-float)]' : 'shadow-[var(--shadow-soft)]'"
-        aria-label="DASTI — Ir al inicio"
-      >
-        <img src="/img/favicon.png" alt="" class="h-9 w-9 object-contain" width="36" height="36" />
-        <img
-          src="/img/logo.png"
-          alt="DASTI - Soluciones en Tecnologías de la Información"
-          class="h-[22px] w-auto object-contain max-[359px]:hidden"
-          height="22"
-        />
-      </RouterLink>
-
-      <!-- Navegación de escritorio -->
-      <nav
-        class="glass pointer-events-auto hidden items-center gap-0.5 rounded-full p-1.5 transition-shadow duration-500 lg:flex"
-        :class="isScrolled ? 'shadow-[var(--shadow-float)]' : 'shadow-[var(--shadow-soft)]'"
-        aria-label="Navegación principal"
-      >
-        <template v-for="item in mainNav" :key="item.name">
-          <!-- Enlace simple -->
-          <RouterLink
-            v-if="!item.children"
-            :to="item.href"
-            class="relative rounded-full px-3.5 py-2.5 text-[0.86rem] font-medium transition-colors duration-300 xl:px-4"
-            :class="[
-              isItemActive(item) ? 'bg-ink text-on-ink' : 'text-fg-2 hover:bg-paper-2 hover:text-fg',
-              item.href === '/' ? 'hidden xl:block' : '',
-            ]"
-            :aria-current="isItemActive(item) ? 'page' : undefined"
-          >
-            {{ item.name }}
-          </RouterLink>
-
-          <!-- Con desplegable -->
-          <div
-            v-else
-            class="relative"
-            @pointerenter="onItemPointerEnter($event, item.name)"
-            @pointerleave="onItemPointerLeave"
-            @keydown="onDropdownKeydown($event, item.name)"
-          >
-            <button
-              :ref="setTrigger(item.name)"
-              type="button"
-              class="flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-[0.86rem] font-medium transition-colors duration-300 xl:px-4"
-              :class="
-                isItemActive(item) || openDropdown === item.name
-                  ? isItemActive(item)
-                    ? 'bg-ink text-on-ink'
-                    : 'bg-paper-2 text-fg'
-                  : 'text-fg-2 hover:bg-paper-2 hover:text-fg'
-              "
-              :aria-expanded="openDropdown === item.name"
-              :aria-controls="`nav-panel-${item.name}`"
-              @click="toggleDropdown(item.name)"
-            >
-              {{ item.name }}
-              <ChevronDown
-                :size="14"
-                class="transition-transform duration-300"
-                :class="openDropdown === item.name ? 'rotate-180' : ''"
-              />
-            </button>
-
-            <Transition
-              enter-active-class="transition duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              enter-from-class="opacity-0 -translate-y-2 scale-[0.98]"
-              leave-active-class="transition duration-150 ease-in"
-              leave-to-class="opacity-0 -translate-y-1"
-            >
-              <div
-                v-show="openDropdown === item.name"
-                :id="`nav-panel-${item.name}`"
-                class="absolute left-1/2 top-full w-[360px] -translate-x-1/2 pt-3"
-              >
-                <div class="overflow-hidden rounded-[26px] border border-line bg-surface p-2 shadow-[var(--shadow-deep)]">
-                  <RouterLink
-                    v-for="child in item.children"
-                    :key="child.href + child.name"
-                    :to="child.href"
-                    class="group flex items-start justify-between gap-4 rounded-[20px] p-4 transition-colors duration-300 hover:bg-paper"
-                  >
-                    <span>
-                      <span class="flex items-center gap-2 text-[0.95rem] font-semibold text-fg">
-                        {{ child.name }}
-                        <span
-                          v-if="child.badge"
-                          class="rounded-full bg-accent-soft px-2 py-0.5 text-[0.66rem] font-semibold uppercase tracking-wider text-accent"
-                        >
-                          {{ child.badge }}
-                        </span>
-                      </span>
-                      <span class="mt-1 block text-[0.82rem] leading-snug text-fg-3">{{ child.description }}</span>
-                    </span>
-                    <ArrowUpRight
-                      :size="16"
-                      class="mt-1 shrink-0 text-fg-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                    />
-                  </RouterLink>
-                </div>
-              </div>
-            </Transition>
-          </div>
-        </template>
-      </nav>
-
-      <!-- Acciones -->
-      <div class="pointer-events-auto flex items-center gap-2">
-        <ThemeSelector class="hidden sm:inline-grid" />
-        <RouterLink :to="quoterCta.href" class="btn btn-accent btn-sm hidden lg:inline-flex">
-          Cotizar
-          <span class="btn-orb"><ArrowUpRight :size="15" /></span>
+      <div class="shell flex h-16 items-center gap-4">
+        <!-- Marca -->
+        <RouterLink to="/" class="brand" aria-label="DASTI — Ir al inicio">
+          <img src="/img/favicon.png" alt="" class="h-[26px] w-auto" width="24" height="26" />
+          <img src="/img/logo.png" alt="DASTI" class="h-[19px] w-auto" width="50" height="19" />
         </RouterLink>
-        <button
-          ref="menuBtnRef"
-          type="button"
-          class="icon-btn glass h-14 w-14 !border-line shadow-[var(--shadow-soft)] lg:hidden"
-          :aria-expanded="isMenuOpen"
-          aria-controls="mobile-menu"
-          aria-label="Abrir menú"
-          @click="openMenu"
-        >
-          <Menu :size="20" />
-        </button>
-      </div>
-    </div>
 
-    <!-- Menú móvil -->
-    <Transition
-      enter-active-class="transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-      enter-from-class="opacity-0 [clip-path:inset(0_0_100%_0_round_0_0_40px_40px)]"
-      enter-to-class="opacity-100 [clip-path:inset(0_0_0_0_round_0)]"
-      leave-active-class="transition duration-300 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
-      <div
-        v-if="isMenuOpen"
-        id="mobile-menu"
-        class="pointer-events-auto fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-paper lg:hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menú de navegación"
-      >
-        <div class="shell flex items-center justify-between pt-3 sm:pt-4">
-          <RouterLink to="/" class="glass-light flex h-14 items-center gap-2 rounded-full pl-2.5 pr-4" aria-label="DASTI — Ir al inicio">
-            <img src="/img/favicon.png" alt="" class="h-9 w-9 object-contain" width="36" height="36" />
-            <img src="/img/logo.png" alt="DASTI" class="h-[22px] w-auto object-contain max-[359px]:hidden" height="22" />
-          </RouterLink>
-          <button
-            ref="closeBtnRef"
-            type="button"
-            class="icon-btn h-14 w-14"
-            aria-label="Cerrar menú"
-            @click="closeMenu(true)"
-          >
-            <X :size="20" />
-          </button>
-        </div>
-
-        <nav class="shell mt-8 flex-1" aria-label="Navegación móvil">
-          <ul class="border-t border-line">
+        <!-- Escritorio -->
+        <nav class="ml-6 hidden lg:block xl:ml-10" aria-label="Navegación principal">
+          <ul class="flex items-center">
             <li
-              v-for="(item, i) in mainNav"
+              v-for="item in mainNav"
               :key="item.name"
-              class="animate-rise border-b border-line"
-              :style="{ '--d': `${80 + i * 45}ms` }"
+              class="relative"
+              @pointerenter="item.children && onItemPointerEnter($event, item.name)"
+              @pointerleave="item.children && onItemPointerLeave($event)"
+              @focusout="item.children && onItemFocusOut($event, item.name)"
             >
               <RouterLink
                 v-if="!item.children"
                 :to="item.href"
-                class="flex items-center justify-between py-4 text-[1.65rem] font-semibold tracking-tight"
-                :class="isItemActive(item) ? 'text-accent' : 'text-fg'"
-                :aria-current="isItemActive(item) ? 'page' : undefined"
+                class="nav-link"
+                :class="{ 'is-active': isItemActive(item) }"
+                :aria-current="currentFor(item.href)"
               >
-                {{ item.name }}
-                <ArrowUpRight :size="20" class="text-fg-3" />
+                <span class="nav-label">{{ item.name }}</span>
               </RouterLink>
+
               <template v-else>
                 <button
+                  :ref="setTrigger(item.name)"
                   type="button"
-                  class="flex w-full items-center justify-between py-4 text-left text-[1.65rem] font-semibold tracking-tight"
-                  :class="isItemActive(item) ? 'text-accent' : 'text-fg'"
-                  :aria-expanded="mobileExpanded === item.name"
-                  :aria-controls="`m-sub-${item.name}`"
-                  @click="mobileExpanded = mobileExpanded === item.name ? null : item.name"
+                  class="nav-link"
+                  :class="{ 'is-active': isItemActive(item), 'is-open': openDropdown === item.name }"
+                  :aria-expanded="openDropdown === item.name"
+                  :aria-controls="`nav-panel-${item.href.replace(/\W+/g, '')}`"
+                  @click="toggleDropdown(item.name)"
+                  @keydown="onTriggerKeydown($event, item.name)"
                 >
-                  {{ item.name }}
-                  <ChevronDown
-                    :size="22"
-                    class="text-fg-3 transition-transform duration-300"
-                    :class="mobileExpanded === item.name ? 'rotate-180' : ''"
-                  />
+                  <span class="nav-label">{{ item.name }}</span>
+                  <ChevronDown :size="13" :stroke-width="2" class="chev" aria-hidden="true" />
                 </button>
-                <div
-                  :id="`m-sub-${item.name}`"
-                  class="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  :style="{ gridTemplateRows: mobileExpanded === item.name ? '1fr' : '0fr' }"
+
+                <Transition
+                  enter-active-class="transition duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  enter-from-class="opacity-0 -translate-y-1"
+                  leave-active-class="transition duration-100 ease-in"
+                  leave-to-class="opacity-0"
                 >
-                  <div class="overflow-hidden">
-                    <div class="flex flex-col gap-2 pb-5">
-                      <RouterLink
-                        v-for="child in item.children"
-                        :key="child.href + child.name"
-                        :to="child.href"
-                        :tabindex="mobileExpanded === item.name ? 0 : -1"
-                        class="rounded-2xl border border-line bg-surface p-4"
-                      >
-                        <span class="flex items-center gap-2 font-semibold text-fg">
-                          {{ child.name }}
-                          <span
-                            v-if="child.badge"
-                            class="rounded-full bg-accent-soft px-2 py-0.5 text-[0.66rem] font-semibold uppercase tracking-wider text-accent"
-                          >
-                            {{ child.badge }}
+                  <div
+                    v-show="openDropdown === item.name"
+                    :id="`nav-panel-${item.href.replace(/\W+/g, '')}`"
+                    :ref="setPanel(item.name)"
+                    class="absolute left-0 top-full z-10 w-[340px] pt-2"
+                    @keydown="onPanelKeydown($event, item.name)"
+                  >
+                    <ul class="nav-panel">
+                      <li v-for="child in item.children" :key="child.href + child.name">
+                        <RouterLink :to="child.href" class="nav-panel-link group" :aria-current="currentFor(child.href)">
+                          <span class="min-w-0">
+                            <span class="flex items-center gap-2 text-[0.9rem] font-medium text-fg">
+                              {{ child.name }}
+                              <span v-if="child.badge" class="text-[0.72rem] font-medium text-accent">{{ child.badge }}</span>
+                            </span>
+                            <span class="mt-0.5 block text-[0.8rem] leading-snug text-fg-3">{{ child.description }}</span>
                           </span>
-                        </span>
-                        <span class="mt-1 block text-sm text-fg-3">{{ child.description }}</span>
-                      </RouterLink>
-                    </div>
+                          <ArrowUpRight
+                            :size="15"
+                            class="mt-0.5 shrink-0 text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                            aria-hidden="true"
+                          />
+                        </RouterLink>
+                      </li>
+                    </ul>
                   </div>
-                </div>
+                </Transition>
               </template>
             </li>
           </ul>
         </nav>
 
-        <div class="shell animate-rise pb-8 pt-8" style="--d: 420ms">
-          <div class="flex flex-col gap-3 sm:flex-row">
-            <RouterLink :to="quoterCta.href" class="btn btn-accent btn-block sm:flex-1">
+        <!-- Acciones -->
+        <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <span class="hidden sm:contents"><ThemeSelector /></span>
+          <CartButton />
+          <RouterLink :to="quoterCta.href" class="btn btn-accent btn-sm hidden min-h-[40px] sm:inline-flex">
+            Cotizar
+            <span class="btn-orb"><ArrowUpRight :size="15" /></span>
+          </RouterLink>
+          <button
+            ref="menuBtnRef"
+            type="button"
+            class="menu-btn menu-btn-open"
+            :aria-expanded="isMenuOpen"
+            aria-controls="mobile-menu"
+            aria-label="Abrir menú"
+            @click="openMenu"
+          >
+            <span class="text-[0.84rem] font-medium">Menú</span>
+            <span class="burger" aria-hidden="true"><span /><span /></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <Transition name="sheet">
+      <div
+        v-if="isMenuOpen"
+        id="mobile-menu"
+        ref="sheetRef"
+        class="fixed inset-0 z-[60] flex flex-col overflow-y-auto overscroll-contain bg-paper lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menú de navegación"
+        @keydown="trapFocus"
+      >
+        <div class="shell flex h-16 shrink-0 items-center justify-between border-b border-line">
+          <RouterLink to="/" class="brand" aria-label="DASTI — Ir al inicio">
+            <img src="/img/favicon.png" alt="" class="h-[26px] w-auto" width="24" height="26" />
+            <img src="/img/logo.png" alt="DASTI" class="h-[19px] w-auto" width="50" height="19" />
+          </RouterLink>
+          <button ref="closeBtnRef" type="button" class="menu-btn" aria-label="Cerrar menú" @click="closeMenu(true)">
+            <span class="text-[0.84rem] font-medium">Cerrar</span>
+            <X :size="18" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav class="shell flex-1 pt-4" aria-label="Navegación móvil">
+          <ul>
+            <li
+              v-for="(item, i) in sheetItems"
+              :key="item.name"
+              class="sheet-item border-b border-line"
+              :style="{ '--i': i }"
+            >
+              <RouterLink
+                :to="item.href"
+                class="flex min-h-[56px] items-center justify-between gap-4 py-2 text-[1.6rem] font-semibold tracking-[-0.03em]"
+                :class="isItemActive(item) ? 'text-fg' : 'text-fg-2'"
+                :aria-current="currentFor(item.href)"
+              >
+                <span class="flex items-center gap-3">
+                  <span v-if="isItemActive(item)" class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  {{ item.name }}
+                </span>
+                <ArrowUpRight :size="18" class="text-fg-3" aria-hidden="true" />
+              </RouterLink>
+              <ul v-if="item.children" class="-mt-1 flex flex-col pb-3 pl-0.5">
+                <li v-for="child in item.children" :key="child.href + child.name">
+                  <RouterLink
+                    v-if="child.href !== item.href"
+                    :to="child.href"
+                    class="flex min-h-[44px] items-center gap-2 text-[0.95rem] text-fg-2"
+                    :aria-current="currentFor(child.href)"
+                  >
+                    <span class="h-px w-3 bg-line-2" aria-hidden="true" />
+                    {{ child.name }}
+                    <span v-if="child.badge" class="text-[0.75rem] font-medium text-accent">{{ child.badge }}</span>
+                  </RouterLink>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="shell sheet-item shrink-0 pb-[calc(24px+env(safe-area-inset-bottom))] pt-8" :style="{ '--i': sheetItems.length }">
+          <div class="grid gap-2.5 min-[420px]:grid-cols-2">
+            <RouterLink :to="quoterCta.href" class="btn btn-accent">
               {{ quoterCta.name }}
               <span class="btn-orb"><ArrowUpRight :size="16" /></span>
             </RouterLink>
-            <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-line btn-block sm:flex-1">
-              WhatsApp DASTI
-              <span class="btn-orb text-[#128C4A]"><WhatsAppIcon :size="16" /></span>
+            <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-line">
+              <span class="text-[#128C4A]"><WhatsAppIcon :size="16" /></span>
+              WhatsApp
             </a>
           </div>
-          <div class="mt-6 flex items-center justify-between text-sm text-fg-3">
-            <span>Tema de color</span>
-            <ThemeSelector variant="plain" />
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+            <a :href="`mailto:${CONTACT_CONFIG.displayEmail}`" class="text-[0.85rem] text-fg-2 break-all">{{ CONTACT_CONFIG.displayEmail }}</a>
+            <ThemeSelector variant="field" />
           </div>
         </div>
       </div>
     </Transition>
   </header>
 </template>
+
+<style scoped>
+.nav-bar {
+  border-bottom: 1px solid transparent;
+  transition:
+    transform 0.35s var(--ease-out),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.nav-bar.is-scrolled {
+  background: color-mix(in srgb, var(--c-paper) 90%, transparent);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
+  backdrop-filter: saturate(1.3) blur(14px);
+  border-bottom-color: var(--c-line);
+}
+.nav-bar.is-hidden { transform: translate3d(0, -100%, 0); }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+/* El logotipo es azul marino: en tema oscuro se apoya en una placa clara */
+:root[data-theme='dark'] .brand {
+  background: #F2F6FC;
+  padding: 0 10px 0 8px;
+  min-height: 38px;
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-fg-2);
+  transition: color 0.2s ease;
+  cursor: pointer;
+}
+.nav-link:hover,
+.nav-link.is-open { color: var(--c-fg); }
+.nav-link.is-active { color: var(--c-fg); }
+
+/* Indicador de sección activa: hairline bajo la etiqueta */
+.nav-label { position: relative; }
+.nav-label::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.35s var(--ease-out);
+}
+.nav-link:hover .nav-label::after { transform: scaleX(1); transform-origin: left; opacity: 0.35; }
+.nav-link.is-active .nav-label::after { transform: scaleX(1); opacity: 1; background: var(--c-accent); }
+
+.chev { color: var(--c-fg-3); transition: transform 0.25s var(--ease-out); }
+.nav-link.is-open .chev { transform: rotate(180deg); }
+
+.nav-panel {
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--c-line-2);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-float);
+}
+.nav-panel-link {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 13px;
+  border-radius: 9px;
+  transition: background-color 0.15s ease;
+}
+.nav-panel-link:hover,
+.nav-panel-link:focus-visible { background: var(--c-paper); }
+.nav-panel-link:focus-visible { outline-offset: -2px; }
+
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-right: -8px;
+  border-radius: 10px;
+  color: var(--c-fg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 1024px) {
+  .menu-btn-open { display: none; }
+}
+.burger { display: grid; gap: 5px; width: 18px; }
+.burger span { display: block; height: 1.5px; background: currentColor; border-radius: 2px; }
+.burger span:last-child { width: 12px; justify-self: end; }
+
+/* Hoja móvil */
+.sheet-enter-active { transition: opacity 0.25s ease; }
+.sheet-leave-active { transition: opacity 0.18s ease; }
+.sheet-enter-from,
+.sheet-leave-to { opacity: 0; }
+.sheet-enter-active .sheet-item {
+  animation: sheet-in 0.5s var(--ease-out) both;
+  animation-delay: calc(60ms + var(--i, 0) * 35ms);
+}
+@keyframes sheet-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: none; }
+}
+</style>

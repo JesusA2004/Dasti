@@ -13,6 +13,9 @@ app.use(cors({
   allowedHeaders: ['Content-Type'],
 }))
 
+// Tienda en línea (catálogo, Mercado Pago y panel). Módulo aislado: no afecta /api/contact.
+app.use('/api/store', require('./store/routes'))
+
 app.use(express.json({ limit: '10kb' }))
 
 const limiter = rateLimit({

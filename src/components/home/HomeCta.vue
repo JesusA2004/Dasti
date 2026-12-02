@@ -1,49 +1,91 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
+import { useGsap } from '@/composables/useGsap'
+import '@/components/home/visuals/visuals.css'
+import { useAmbient } from '@/components/home/visuals/useAmbient'
 
 const whatsappUrl = buildWhatsAppUrl('Hola, me interesa recibir asesoría de DASTI para una solución en TI.')
+
+/**
+ * Cierre. Bloque oscuro de alto contraste: las líneas del fondo fluyen con
+ * calma hacia las acciones (ambiente) y se desplazan un poco con el scroll.
+ */
+const root = ref<HTMLElement>()
+const lines = ref<HTMLElement>()
+const { el: ambientEl, paused } = useAmbient()
+
+useGsap(root, ({ gsap }) => {
+  if (!lines.value) return
+  gsap.fromTo(
+    lines.value,
+    { y: 60 },
+    { y: -30, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top bottom', end: 'bottom top', scrub: 0.5 } },
+  )
+})
+
+const paths = [
+  'M-20 120 C 300 120, 520 340, 900 330 S 1300 300, 1480 300',
+  'M-20 300 C 260 300, 600 360, 900 350 S 1300 330, 1480 340',
+  'M-20 520 C 340 520, 560 380, 900 370 S 1300 390, 1480 380',
+]
 </script>
 
 <template>
-  <section class="pb-6" aria-labelledby="cta-home-title">
-    <div class="stage cta-stage">
-      <div class="paper-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
-      <div class="shell section relative text-center">
-        <p v-reveal="'fade'" class="eyebrow no-rule justify-center">Siguiente paso</p>
-        <h2 id="cta-home-title" v-reveal="'clip'" class="display-1 mx-auto mt-6 max-w-4xl text-balance text-fg">
-          ¿Qué necesita <span class="serif text-accent">tu empresa</span> hoy?
-        </h2>
-        <p v-reveal="{ variant: 'up', delay: 120 }" class="lead mx-auto mt-7 max-w-xl">
-          Cuéntanos qué necesita tu operación y te orientamos con una solución en TI clara, funcional y escalable.
-        </p>
-        <div v-reveal="{ variant: 'up', delay: 200 }" class="mt-10 flex flex-wrap justify-center gap-3">
-          <RouterLink to="/cotizador" class="btn btn-accent">
-            Cotizar solución
-            <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-          </RouterLink>
-          <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-ink">
-            Hablar por WhatsApp
-            <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
-          </a>
-          <RouterLink to="/contacto" class="btn btn-line">
-            Formulario de contacto
-            <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-          </RouterLink>
+  <section ref="root" class="pb-6" aria-labelledby="cta-home-title">
+    <div class="stage on-ink">
+      <div ref="lines" class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <svg ref="ambientEl" class="vz w-full" style="height: 100%" :data-paused="paused" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke-width="1.2">
+            <path v-for="(d, i) in paths" :key="`b${i}`" :d="d" stroke="rgba(255,255,255,0.08)" />
+            <path
+              v-for="(d, i) in paths"
+              :key="`f${i}`"
+              :d="d"
+              class="flow flow-slow"
+              stroke="var(--c-signal)"
+              stroke-opacity="0.45"
+              :style="{ animationDelay: `${i * -0.9}s` }"
+            />
+          </g>
+        </svg>
+      </div>
+
+      <div class="shell section relative">
+        <div class="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16">
+          <div class="lg:col-span-7">
+            <h2 id="cta-home-title" v-reveal="'clip'" class="display-1 text-balance text-on-ink">
+              ¿Qué necesita <span class="serif">tu empresa hoy?</span>
+            </h2>
+            <p v-reveal="{ variant: 'up', delay: 120 }" class="mt-7 max-w-xl text-[clamp(1.03rem,1.35vw,1.22rem)] leading-relaxed text-on-ink-2">
+              Cuéntanos qué necesita tu operación y te orientamos con una solución en TI clara, funcional y escalable.
+            </p>
+          </div>
+
+          <div v-reveal="{ variant: 'up', delay: 180 }" class="lg:col-span-5">
+            <div class="grid gap-3">
+              <RouterLink to="/cotizador" class="btn btn-accent btn-block min-h-14 text-base">
+                Cotizar solución
+                <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+              </RouterLink>
+              <a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-block min-h-14 text-base">
+                <span class="flex items-center gap-2.5"><WhatsAppIcon :size="17" /> Hablar por WhatsApp</span>
+                <span class="hidden text-sm font-medium opacity-80 min-[420px]:inline">{{ CONTACT_CONFIG.whatsappDisplay }}</span>
+              </a>
+              <RouterLink to="/contacto" class="btn btn-ghost-ink btn-block">
+                Formulario de contacto
+                <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+              </RouterLink>
+            </div>
+            <p class="mt-6 text-sm leading-relaxed text-on-ink-3">
+              {{ CONTACT_CONFIG.businessHours }}<br />
+              {{ CONTACT_CONFIG.location }}
+            </p>
+          </div>
         </div>
-        <p v-reveal="{ variant: 'fade', delay: 260 }" class="mt-10 text-sm text-fg-3">
-          {{ CONTACT_CONFIG.businessHours }} · {{ CONTACT_CONFIG.location }}
-        </p>
       </div>
     </div>
   </section>
 </template>
-
-<style scoped>
-.cta-stage {
-  background:
-    radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--c-accent) 18%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--c-sky) 0%, var(--c-paper-2) 100%);
-}
-</style>

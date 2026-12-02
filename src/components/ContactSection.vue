@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowUpRight, Send, MessageCircle, Mail, Phone, Clock, MapPin, Video, CalendarCheck, CreditCard } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
 import { PAYMENT_PAGE_ROUTE, PAYMENT_SUMMARY } from '@/data/payments'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
+import { toneStyle, type AreaTone } from '@/components/services/areaTones'
+
+/* Sólo presentación: un color natural por modalidad de contacto */
+const modeTones: Record<string, AreaTone> = { whatsapp: 'leaf', video: 'sky', presencial: 'wood', form: 'coral' }
 
 /*
  * Contacto DASTI. La lógica del formulario (campos, honeypot, envío a
@@ -114,176 +119,179 @@ const selectMode = (mode: ContactMode) => {
 }
 
 const activeMode = () => contactModes.find(m => m.id === selectedMode.value)
+
+/* ── Sólo interfaz: validación en línea y foco (no cambia el envío ni el payload) ── */
+type FieldKey = 'name' | 'email' | 'message'
+const touched = ref<Record<FieldKey, boolean>>({ name: false, email: false, message: false })
+const attempted = ref(false)
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const fieldErrors = computed<Record<FieldKey, string>>(() => ({
+  name: form.value.name.trim() ? '' : 'Escribe tu nombre para saber cómo dirigirnos a ti.',
+  email: !form.value.email.trim()
+    ? 'Necesitamos tu correo para responderte.'
+    : EMAIL_RE.test(form.value.email.trim())
+      ? ''
+      : 'Revisa el correo: debe verse como nombre@empresa.com.',
+  message: form.value.message.trim() ? '' : 'Cuéntanos brevemente qué necesitas.',
+}))
+const showError = (k: FieldKey) => (touched.value[k] || attempted.value) && !!fieldErrors.value[k]
+const markTouched = (k: FieldKey) => {
+  touched.value[k] = true
+}
+
+const onSubmit = () => {
+  attempted.value = true
+  const order: FieldKey[] = ['name', 'email', 'message']
+  const firstInvalid = order.find((k) => fieldErrors.value[k])
+  if (firstInvalid) {
+    document.getElementById(`cf-${firstInvalid}`)?.focus()
+    return
+  }
+  handleSubmit()
+}
+
+const onReset = () => {
+  resetForm()
+  attempted.value = false
+  touched.value = { name: false, email: false, message: false }
+  nextTick(() => document.getElementById('cf-name')?.focus())
+}
+
+/* Al confirmar el servidor, el foco pasa al mensaje de éxito; ante un error, al aviso. */
+const successHeading = ref<HTMLElement>()
+const errorBox = ref<HTMLElement>()
+watch(submitted, (v) => {
+  if (v) nextTick(() => successHeading.value?.focus())
+})
+watch(sendError, (v) => {
+  if (v) nextTick(() => errorBox.value?.focus())
+})
+
 </script>
 
 <template>
   <section id="contacto" class="pb-24 pt-[96px]" aria-labelledby="contact-title">
-    <!-- ─── Encabezado ─── -->
-    <div class="shell grid gap-10 pb-12 pt-10 sm:pt-16 lg:grid-cols-12 lg:items-end lg:pb-16">
-      <div class="lg:col-span-7">
-        <p class="eyebrow animate-fade" style="--d: 80ms">Contacto</p>
-        <h1 id="contact-title" class="display-1 mt-6 text-fg">
-          <span class="line-mask"><span style="--d: 120ms">Hablemos de tu</span></span>
-          <span class="line-mask"><span style="--d: 220ms">solución <em class="serif font-normal text-accent">en TI.</em></span></span>
-        </h1>
-      </div>
-      <p class="lead animate-rise lg:col-span-5" style="--d: 360ms">
-        Elige cómo prefieres comunicarte. Escuchamos lo que necesitas y te orientamos sin compromiso.
-      </p>
-    </div>
-
-    <!-- ─── Imagen ─── -->
-    <div class="stage animate-fade relative h-56 sm:h-72 lg:h-80" style="--d: 300ms">
-      <img
-        src="https://images.unsplash.com/photo-1588702547919-26089e690ecc?w=1800&auto=format&fit=crop&q=75"
-        alt="Contacta a DASTI para asesoría en soluciones de Tecnologías de la Información en Morelos"
-        class="h-full w-full object-cover"
-        loading="eager"
-        decoding="async"
-        width="1800"
-        height="640"
-      />
-      <div class="absolute inset-0 bg-gradient-to-r from-[#071426]/70 via-[#071426]/20 to-transparent" />
-      <div class="glass-light absolute bottom-4 left-4 flex items-center gap-3 rounded-full py-2 pl-2 pr-5 sm:bottom-6 sm:left-6">
-        <span class="grid h-9 w-9 place-items-center rounded-full bg-[#071426] text-white"><Clock :size="15" /></span>
-        <span class="text-xs font-medium sm:text-sm">{{ BUSINESS_HOURS }}</span>
+    <!-- ─── Encabezado: banda cálida con foto ─── -->
+    <div class="shell pb-10 pt-6 sm:pt-10 lg:pb-14">
+      <div class="c-hero grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div class="lg:col-span-7">
+          <h1 id="contact-title" class="display-1 text-fg">
+            <span class="line-mask"><span style="--d: 120ms">Hablemos de tu</span></span>
+            <span class="line-mask"><span style="--d: 220ms">solución <span class="serif">en TI.</span></span></span>
+          </h1>
+          <div class="animate-rise mt-7 max-w-xl" style="--d: 360ms">
+            <p class="lead">
+              Elige cómo prefieres comunicarte. Escuchamos lo que necesitas y te orientamos sin compromiso.
+            </p>
+            <dl class="c-facts mt-7 grid grid-cols-1 gap-x-6 gap-y-3 pt-5 text-sm sm:grid-cols-2">
+              <div>
+                <dt class="text-fg-3">Horario</dt>
+                <dd class="mt-0.5 font-medium text-fg">{{ BUSINESS_HOURS }}</dd>
+              </div>
+              <div>
+                <dt class="text-fg-3">Teléfono y WhatsApp</dt>
+                <dd class="mt-0.5 font-medium text-fg">
+                  <a :href="`tel:${CONTACT_PHONE.replace(/\s/g, '')}`" class="link-u">{{ CONTACT_PHONE }}</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <div class="animate-rise lg:col-span-5" style="--d: 260ms">
+          <SitePhoto photo="planeacionManos" ratio="4/3" :eager="true" sizes="(min-width: 1024px) 38vw, 100vw" />
+        </div>
       </div>
     </div>
 
     <!-- ─── Modalidades ─── -->
-    <div class="shell mt-14">
-      <p class="mb-5 text-sm text-fg-2">Selecciona cómo quieres contactarnos:</p>
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4" role="group" aria-label="Modalidad de contacto">
+    <div class="shell">
+      <p id="contact-modes-label" class="mb-4 text-sm font-medium text-fg-2">¿Cómo quieres contactarnos?</p>
+      <div class="relative grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-labelledby="contact-modes-label">
         <button
           v-for="mode in contactModes"
           :key="mode.id"
           type="button"
-          class="group relative flex flex-col items-start rounded-[24px] border p-5 text-left transition-all duration-300 sm:p-6"
-          :class="selectedMode === mode.id ? 'border-ink bg-ink text-on-ink shadow-[var(--shadow-float)] dark:border-on-ink dark:bg-on-ink dark:text-ink' : 'border-line bg-surface text-fg hover:border-line-2'"
-          :aria-label="`Contactar por ${mode.title}`"
+          class="c-mode group relative flex min-h-[96px] flex-col items-start justify-between gap-4 rounded-[var(--r-md)] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-300 sm:p-5"
+          :style="toneStyle(modeTones[mode.id] ?? 'neutral')"
+          :class="selectedMode === mode.id ? 'is-on border-accent shadow-[0_0_0_3px_var(--c-accent-soft)]' : 'border-transparent hover:border-line-2'"
+          :aria-label="`Contactar por ${mode.title}${mode.id !== 'form' ? ' (abre WhatsApp)' : ''}`"
           :aria-pressed="selectedMode === mode.id"
           @click="selectMode(mode.id)"
         >
-          <span
-            class="grid h-11 w-11 place-items-center rounded-full transition-colors duration-300"
-            :class="selectedMode === mode.id ? 'bg-white/15 dark:bg-ink/10' : 'bg-accent-soft text-accent'"
-          >
-            <component :is="mode.icon" :size="19" />
+          <span class="flex w-full items-center justify-between">
+            <component :is="mode.icon" :size="19" class="c-mode-icon" aria-hidden="true" />
+            <ArrowUpRight
+              v-if="mode.id !== 'form'"
+              :size="15"
+              class="text-fg-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </span>
-          <span class="mt-8 font-display text-lg font-semibold tracking-tight">{{ mode.title }}</span>
-          <span class="mt-0.5 text-xs opacity-70">{{ mode.sub }}</span>
-          <ArrowUpRight
-            v-if="mode.id !== 'form'"
-            :size="16"
-            class="absolute right-5 top-5 opacity-40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100"
-          />
+          <span>
+            <span class="block font-display text-[1.05rem] font-semibold tracking-tight text-fg">{{ mode.title }}</span>
+            <span class="mt-0.5 block text-xs text-fg-3">{{ mode.sub }}</span>
+          </span>
         </button>
       </div>
     </div>
 
     <!-- ─── Detalle / formulario ─── -->
-    <div class="shell mt-10">
+    <div class="shell mt-8">
       <Transition
         mode="out-in"
         enter-active-class="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        enter-from-class="opacity-0 translate-y-5"
-        leave-active-class="transition duration-200 ease-in"
+        enter-from-class="opacity-0 translate-y-3"
+        leave-active-class="transition duration-150 ease-in"
         leave-to-class="opacity-0"
       >
         <!-- Modalidades que abren WhatsApp -->
-        <div v-if="selectedMode && selectedMode !== 'form'" :key="selectedMode" class="card mx-auto max-w-3xl p-8 text-center sm:p-12">
-          <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-accent-soft text-accent">
-            <component :is="activeMode()?.icon" :size="24" />
-          </span>
-          <h2 class="display-3 mt-6 text-fg">{{ activeMode()?.title }}</h2>
-          <p class="lead mx-auto mt-3 max-w-lg">{{ activeMode()?.desc }}</p>
-          <button type="button" class="btn btn-wa mt-8" @click="activeMode()?.action()">
-            Contactar por {{ activeMode()?.title }}
-            <span class="btn-orb"><WhatsAppIcon :size="16" /></span>
-          </button>
+        <div
+          v-if="selectedMode && selectedMode !== 'form'"
+          :key="selectedMode"
+          class="panel grid gap-6 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center"
+        >
+          <div>
+            <h2 class="display-3 text-fg">{{ activeMode()?.title }}</h2>
+            <p class="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-fg-2">{{ activeMode()?.desc }}</p>
+            <p class="mt-3 text-sm text-fg-3">Se abre WhatsApp en una pestaña nueva. Si no se abrió, usa el botón.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" class="btn btn-wa" @click="activeMode()?.action()">
+              Contactar por {{ activeMode()?.title }}
+              <span class="btn-orb"><WhatsAppIcon :size="16" /></span>
+            </button>
+            <button type="button" class="btn btn-line btn-plain" @click="selectMode('form')">Prefiero el formulario</button>
+          </div>
         </div>
 
         <!-- Formulario -->
         <div v-else-if="selectedMode === 'form'" key="form" class="grid gap-6 lg:grid-cols-12">
-          <!-- Información -->
-          <div class="on-ink grain relative overflow-hidden rounded-[30px] p-7 sm:p-9 lg:col-span-5">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_100%_0%,rgba(37,99,235,0.35),transparent_70%)]" aria-hidden="true" />
-            <div class="relative flex h-full flex-col">
-              <p class="font-display text-2xl font-semibold">DASTI</p>
-              <p class="mt-1 text-sm text-on-ink-2">Desarrollo y Aplicación de Soluciones en TI.</p>
-
-              <ul class="mt-10 space-y-5">
-                <li>
-                  <a :href="`mailto:${CONTACT_EMAIL}`" class="group flex items-start gap-4">
-                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line"><Mail :size="16" /></span>
-                    <span class="min-w-0">
-                      <span class="block text-xs text-on-ink-3">Correo</span>
-                      <span class="link-u block break-all text-sm text-on-ink">{{ CONTACT_EMAIL }}</span>
-                    </span>
-                  </a>
-                </li>
-                <li class="flex items-start gap-4">
-                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line"><Phone :size="16" /></span>
-                  <span>
-                    <span class="block text-xs text-on-ink-3">Teléfono</span>
-                    <span class="block text-sm text-on-ink">{{ CONTACT_PHONE }}</span>
-                  </span>
-                </li>
-                <li class="flex items-start gap-4">
-                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line"><Clock :size="16" /></span>
-                  <span>
-                    <span class="block text-xs text-on-ink-3">Horario</span>
-                    <span class="block text-sm text-on-ink">{{ BUSINESS_HOURS }}</span>
-                  </span>
-                </li>
-                <li class="flex items-start gap-4">
-                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line"><MapPin :size="16" /></span>
-                  <span>
-                    <span class="block text-xs text-on-ink-3">Ubicación</span>
-                    <span class="block text-sm text-on-ink">Morelos · Cuernavaca, México</span>
-                  </span>
-                </li>
-                <li>
-                  <RouterLink :to="PAYMENT_PAGE_ROUTE" class="group flex items-start gap-4">
-                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink-line"><CreditCard :size="16" /></span>
-                    <span class="min-w-0">
-                      <span class="block text-xs text-on-ink-3">Métodos de pago</span>
-                      <span class="link-u block text-sm text-on-ink">{{ PAYMENT_SUMMARY }}</span>
-                    </span>
-                  </RouterLink>
-                </li>
-              </ul>
-
-              <div class="mt-auto pt-10">
-                <p class="text-sm leading-relaxed text-on-ink-2">
-                  ¿Proyecto grande o complejo? Podemos coordinar una videollamada o junta presencial para revisar
-                  necesidades, alcance y tiempos.
-                </p>
-                <button type="button" class="btn btn-ghost-ink btn-sm mt-5" @click="openWhatsApp">
-                  WhatsApp
-                  <span class="btn-orb"><WhatsAppIcon :size="14" /></span>
+          <!-- Formulario -->
+          <div class="panel p-6 sm:p-9 lg:col-span-7 lg:order-1">
+            <!-- Éxito: sólo tras la confirmación del servidor -->
+            <div v-if="submitted" class="py-8" role="status">
+              <span class="grid h-12 w-12 place-items-center rounded-[12px] bg-accent-soft text-accent" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                  <path class="c-check" d="M5 14L11 20L23 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <h2 ref="successHeading" tabindex="-1" class="display-3 mt-6 text-fg outline-none">Mensaje enviado</h2>
+              <p class="mt-3 max-w-md text-[0.97rem] leading-relaxed text-fg-2">
+                Gracias por contactarnos. Recibimos tu mensaje y te responderemos
+                <template v-if="form.email"> en <strong class="font-medium text-fg">{{ form.email }}</strong></template>
+                dentro de nuestro horario: {{ BUSINESS_HOURS }}.
+              </p>
+              <div class="mt-8 flex flex-wrap gap-2.5">
+                <button type="button" class="btn btn-line btn-plain" @click="onReset">Enviar otro mensaje</button>
+                <button type="button" class="btn btn-wa" @click="openWhatsApp">
+                  Escribir por WhatsApp
+                  <span class="btn-orb"><WhatsAppIcon :size="16" /></span>
                 </button>
               </div>
             </div>
-          </div>
 
-          <!-- Formulario -->
-          <div class="card p-6 sm:p-9 lg:col-span-7">
-            <!-- Éxito -->
-            <div v-if="submitted" class="py-10 text-center" role="status">
-              <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-500/10">
-                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <path d="M5 14L11 20L23 8" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-              <h2 class="display-3 mt-6 text-fg">Mensaje enviado</h2>
-              <p class="mx-auto mt-3 max-w-md text-sm text-fg-2">
-                Gracias por contactarnos. Te responderemos a la brevedad a <strong>{{ form.email || 'la brevedad' }}</strong>.
-              </p>
-              <button type="button" class="btn btn-line btn-plain mt-8" @click="resetForm">Enviar otro mensaje</button>
-            </div>
-
-            <form v-else class="space-y-5" @submit.prevent="handleSubmit">
+            <form v-else novalidate class="space-y-5" :aria-busy="sending" @submit.prevent="onSubmit">
               <!-- Honeypot: oculto para personas; si un bot lo llena, el servidor lo rechaza -->
               <input
                 v-model="form.website_url"
@@ -300,84 +308,216 @@ const activeMode = () => contactModes.find(m => m.id === selectedMode.value)
                 <p class="mt-1 text-sm text-fg-3">Los campos marcados con * son obligatorios.</p>
               </div>
 
-              <div class="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label for="cf-name" class="field-label">Nombre *</label>
-                  <input id="cf-name" v-model="form.name" type="text" required autocomplete="name" placeholder="Tu nombre" class="field" />
+              <fieldset :disabled="sending" class="m-0 min-w-0 space-y-5 border-0 p-0">
+                <legend class="sr-only">Datos de contacto</legend>
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="cf-name" class="field-label">Nombre *</label>
+                    <input
+                      id="cf-name"
+                      v-model="form.name"
+                      type="text"
+                      required
+                      autocomplete="name"
+                      placeholder="Tu nombre"
+                      class="field"
+                      :class="showError('name') ? 'is-invalid' : ''"
+                      :aria-invalid="showError('name') || undefined"
+                      :aria-describedby="showError('name') ? 'cf-name-err' : undefined"
+                      @blur="markTouched('name')"
+                    />
+                    <p v-if="showError('name')" id="cf-name-err" class="c-err text-red-700 dark:text-red-300">{{ fieldErrors.name }}</p>
+                  </div>
+                  <div>
+                    <label for="cf-company" class="field-label">Empresa</label>
+                    <input id="cf-company" v-model="form.company" type="text" autocomplete="organization" placeholder="Nombre de tu empresa" class="field" />
+                  </div>
                 </div>
-                <div>
-                  <label for="cf-company" class="field-label">Empresa</label>
-                  <input id="cf-company" v-model="form.company" type="text" autocomplete="organization" placeholder="Nombre de tu empresa" class="field" />
+
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label for="cf-phone" class="field-label">Teléfono</label>
+                    <input id="cf-phone" v-model="form.phone" type="tel" autocomplete="tel" placeholder="+52 (XXX) XXX XXXX" class="field" />
+                  </div>
+                  <div>
+                    <label for="cf-email" class="field-label">Correo *</label>
+                    <input
+                      id="cf-email"
+                      v-model="form.email"
+                      type="email"
+                      required
+                      autocomplete="email"
+                      inputmode="email"
+                      placeholder="tu@empresa.com"
+                      class="field"
+                      :class="showError('email') ? 'is-invalid' : ''"
+                      :aria-invalid="showError('email') || undefined"
+                      :aria-describedby="showError('email') ? 'cf-email-err' : undefined"
+                      @blur="markTouched('email')"
+                    />
+                    <p v-if="showError('email')" id="cf-email-err" class="c-err text-red-700 dark:text-red-300">{{ fieldErrors.email }}</p>
+                  </div>
                 </div>
-              </div>
 
-              <div class="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label for="cf-phone" class="field-label">Teléfono</label>
-                  <input id="cf-phone" v-model="form.phone" type="tel" autocomplete="tel" placeholder="+52 (XXX) XXX XXXX" class="field" />
+                  <label for="cf-service" class="field-label">Servicio de interés</label>
+                  <select id="cf-service" v-model="form.service" class="field cursor-pointer">
+                    <option value="" disabled>Selecciona un servicio</option>
+                    <option v-for="svc in services" :key="svc" :value="svc">{{ svc }}</option>
+                  </select>
                 </div>
+
                 <div>
-                  <label for="cf-email" class="field-label">Correo *</label>
-                  <input id="cf-email" v-model="form.email" type="email" required autocomplete="email" placeholder="tu@empresa.com" class="field" />
+                  <label for="cf-message" class="field-label">Mensaje *</label>
+                  <textarea
+                    id="cf-message"
+                    v-model="form.message"
+                    required
+                    rows="5"
+                    placeholder="Cuéntanos brevemente qué necesita tu empresa..."
+                    class="field resize-y"
+                    :class="showError('message') ? 'is-invalid' : ''"
+                    :aria-invalid="showError('message') || undefined"
+                    :aria-describedby="showError('message') ? 'cf-message-err' : undefined"
+                    @blur="markTouched('message')"
+                  />
+                  <p v-if="showError('message')" id="cf-message-err" class="c-err text-red-700 dark:text-red-300">{{ fieldErrors.message }}</p>
                 </div>
-              </div>
+              </fieldset>
 
-              <div>
-                <label for="cf-service" class="field-label">Servicio de interés</label>
-                <select id="cf-service" v-model="form.service" class="field cursor-pointer">
-                  <option value="" disabled>Selecciona un servicio</option>
-                  <option v-for="svc in services" :key="svc" :value="svc">{{ svc }}</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="cf-message" class="field-label">Mensaje *</label>
-                <textarea
-                  id="cf-message"
-                  v-model="form.message"
-                  required
-                  rows="5"
-                  placeholder="Cuéntanos brevemente qué necesita tu empresa..."
-                  class="field resize-none"
-                />
-              </div>
-
-              <!-- Error -->
+              <!-- Error del servidor o de conexión -->
               <div
                 v-if="sendError"
-                class="flex items-start gap-2.5 rounded-2xl border border-red-500/25 bg-red-500/[0.07] p-3.5 text-sm text-red-600 dark:text-red-400"
+                ref="errorBox"
+                tabindex="-1"
+                class="flex items-start gap-2.5 rounded-[10px] border border-red-500/30 bg-red-500/[0.06] p-3.5 text-sm text-red-700 outline-none dark:text-red-300"
                 role="alert"
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="mt-0.5 shrink-0" aria-hidden="true">
                   <path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 5zm0 7.5a.875.875 0 1 1 0-1.75.875.875 0 0 1 0 1.75z" />
                 </svg>
-                <span>{{ sendError }}</span>
+                <span>
+                  {{ sendError }}
+                  <span class="mt-1 block text-fg-2">Tus datos siguen en el formulario; puedes intentar de nuevo.</span>
+                </span>
               </div>
 
-              <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+              <div class="flex flex-col gap-2.5 pt-1 sm:flex-row">
                 <button type="submit" :disabled="sending" class="btn btn-accent btn-block sm:flex-1">
                   <span v-if="sending" class="flex items-center gap-2">
                     <svg class="animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12" />
                     </svg>
-                    Enviando...
+                    Enviando…
                   </span>
                   <span v-else>Enviar mensaje</span>
                   <span class="btn-orb"><Send :size="15" /></span>
                 </button>
-                <button type="button" class="btn btn-line btn-block sm:w-auto" @click="openWhatsApp">
+                <button type="button" class="btn btn-wa btn-block sm:w-auto" @click="openWhatsApp">
                   WhatsApp
-                  <span class="btn-orb text-[#128C4A]"><MessageCircle :size="15" /></span>
+                  <span class="btn-orb"><WhatsAppIcon :size="15" /></span>
                 </button>
               </div>
+              <p class="sr-only" aria-live="polite">{{ sending ? 'Enviando mensaje…' : '' }}</p>
 
-              <p class="text-center text-xs text-fg-3">
-                También puedes contactarnos directamente por WhatsApp si prefieres atención inmediata.
+              <p class="text-xs text-fg-3">
+                También puedes escribirnos directamente por WhatsApp si prefieres atención inmediata.
               </p>
             </form>
           </div>
+
+          <!-- Información de contacto -->
+          <aside class="c-aside flex flex-col p-7 sm:p-9 lg:order-2 lg:col-span-5" aria-label="Datos de contacto de DASTI">
+            <p class="font-display text-2xl font-semibold">DASTI</p>
+            <p class="mt-1 text-sm text-fg-2">Desarrollo y Aplicación de Soluciones en TI.</p>
+
+            <ul class="mt-8 divide-y divide-line border-y border-line">
+              <li>
+                <a :href="`mailto:${CONTACT_EMAIL}`" class="group flex min-h-[56px] items-center gap-4 py-3">
+                  <Mail :size="17" class="shrink-0 text-fg-3" aria-hidden="true" />
+                  <span class="min-w-0">
+                    <span class="block text-xs text-fg-3">Correo</span>
+                    <span class="link-u block break-all text-sm text-fg">{{ CONTACT_EMAIL }}</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a :href="`tel:${CONTACT_PHONE.replace(/\s/g, '')}`" class="flex min-h-[56px] items-center gap-4 py-3">
+                  <Phone :size="17" class="shrink-0 text-fg-3" aria-hidden="true" />
+                  <span>
+                    <span class="block text-xs text-fg-3">Teléfono</span>
+                    <span class="link-u block text-sm text-fg">{{ CONTACT_PHONE }}</span>
+                  </span>
+                </a>
+              </li>
+              <li class="flex min-h-[56px] items-center gap-4 py-3">
+                <Clock :size="17" class="shrink-0 text-fg-3" aria-hidden="true" />
+                <span>
+                  <span class="block text-xs text-fg-3">Horario</span>
+                  <span class="block text-sm text-fg">{{ BUSINESS_HOURS }}</span>
+                </span>
+              </li>
+              <li class="flex min-h-[56px] items-center gap-4 py-3">
+                <MapPin :size="17" class="shrink-0 text-fg-3" aria-hidden="true" />
+                <span>
+                  <span class="block text-xs text-fg-3">Ubicación</span>
+                  <span class="block text-sm text-fg">{{ CONTACT_CONFIG.location }}</span>
+                </span>
+              </li>
+              <li>
+                <RouterLink :to="PAYMENT_PAGE_ROUTE" class="flex min-h-[56px] items-center gap-4 py-3">
+                  <CreditCard :size="17" class="shrink-0 text-fg-3" aria-hidden="true" />
+                  <span class="min-w-0">
+                    <span class="block text-xs text-fg-3">Métodos de pago</span>
+                    <span class="link-u block text-sm text-fg">{{ PAYMENT_SUMMARY }}</span>
+                  </span>
+                </RouterLink>
+              </li>
+            </ul>
+
+            <div class="mt-auto pt-8">
+              <SitePhoto photo="videollamada" ratio="16/10" class="mb-6" sizes="(min-width: 1024px) 34vw, 100vw" />
+              <p class="text-sm leading-relaxed text-fg-2">
+                ¿Proyecto grande o complejo? Podemos coordinar una videollamada o junta presencial para revisar
+                necesidades, alcance y tiempos.
+              </p>
+              <button type="button" class="btn btn-line btn-sm mt-5 min-h-[44px]" @click="openWhatsApp">
+                Coordinar por WhatsApp
+                <span class="btn-orb"><WhatsAppIcon :size="14" /></span>
+              </button>
+            </div>
+          </aside>
         </div>
       </Transition>
     </div>
   </section>
 </template>
+
+<style scoped>
+.c-aside {
+  background: var(--c-sky-soft);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  color: var(--c-fg);
+}
+/* Banda cálida del encabezado */
+.c-hero {
+  border-radius: var(--r-xl);
+  background: var(--c-coral-soft);
+  padding: clamp(22px, 4vw, 52px);
+}
+@media (max-width: 639px) {
+  .c-hero { margin-inline: -16px; border-radius: 0; padding: 32px 16px; }
+}
+.c-facts { border-top: 1px solid color-mix(in srgb, var(--c-coral) 25%, var(--c-line)); }
+/* Modalidades: cada una con su color suave */
+.c-mode { background: var(--area-soft); }
+.c-mode.is-on { background: var(--c-surface); }
+.c-mode-icon { color: var(--area); }
+.field.is-invalid { border-color: rgb(220 38 38 / 0.7); }
+.field.is-invalid:focus { box-shadow: 0 0 0 4px rgb(220 38 38 / 0.12); }
+.c-err { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.35; }
+fieldset:disabled .field { opacity: 0.7; }
+.c-check { stroke-dasharray: 30; stroke-dashoffset: 0; animation: c-draw 0.6s var(--ease-out) both 0.1s; }
+@keyframes c-draw { from { stroke-dashoffset: 30; } }
+</style>

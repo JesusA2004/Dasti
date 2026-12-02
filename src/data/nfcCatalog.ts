@@ -84,6 +84,8 @@ export interface NfcCatalogModel {
    * sin definir y la interfaz muestra la explicación del reverso personalizado.
    */
   back?: NfcCatalogImage
+  /** Textura WebP comprimida del frente para el visor 3D (public/img/products/nfc/3d). */
+  texture: string
   /** Orden dentro de su categoría. */
   order: number
   /** `false` oculta el modelo del catálogo sin borrarlo. */
@@ -95,6 +97,13 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /** Ruta convencional del diseño frontal de un modelo. */
 export function catalogImagePath(categoryId: NfcCatalogCategoryId, model: number): string {
   return `${NFC_CATALOG_BASE}/${categoryId}/modelo-${pad(model)}-frente.png`
+}
+
+export const NFC_TEXTURE_BASE = `${NFC_IMAGE_BASE}/3d`
+
+/** Textura 3D convencional de un diseño frontal: `<categoria>-modelo-0N.webp`. */
+export function catalogTexturePath(categoryId: NfcCatalogCategoryId, model: number): string {
+  return `${NFC_TEXTURE_BASE}/${categoryId}-modelo-${pad(model)}.webp`
 }
 
 /** Ruta convencional de un reverso de ejemplo (opcional, para uso futuro). */
@@ -130,6 +139,7 @@ function catalogModel(categoryId: NfcCatalogCategoryId, model: number, options: 
     back: options.withBack
       ? { src: catalogBackImagePath(categoryId, model), alt: `Reverso de ejemplo de la tarjeta NFC para ${categoryName}, ${name}` }
       : undefined,
+    texture: catalogTexturePath(categoryId, model),
     order: model,
     available: options.available ?? true,
   }

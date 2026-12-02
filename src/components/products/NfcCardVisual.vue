@@ -102,7 +102,7 @@ const qr = Array.from({ length: SIZE * SIZE }, (_, i) => {
 
             <div>
               <p class="text-[0.5em] font-medium uppercase tracking-[0.22em] opacity-60">Acerca tu teléfono</p>
-              <p class="mt-[0.35em] font-serif text-[1.25em] italic leading-[1.05]">{{ label }}</p>
+              <p class="mt-[0.35em] text-[1.15em] font-semibold tracking-[-0.02em] leading-[1.05]">{{ label }}</p>
             </div>
           </div>
         </div>

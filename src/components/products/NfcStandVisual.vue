@@ -1,20 +1,35 @@
 <script setup lang="ts">
 import NfcCardVisual from '@/components/products/NfcCardVisual.vue'
-import MediaFrame from '@/components/ui/MediaFrame.vue'
 import { nfcImages } from '@/data/nfc'
+import { photos } from '@/data/photos'
 
 /**
  * Tarjeta vertical sobre su soporte de madera.
- * Si existe la fotografía real (`nfcImages.stand.src`), se muestra la foto;
- * mientras tanto, una representación sobria e identificada como ilustrativa.
+ * Si existe la fotografía real (`nfcImages.stand.src`), se muestra la foto
+ * (encuadre de detalle sobre los soportes; rectángulo completo, radio suave);
+ * si no, una representación sobria e identificada como ilustrativa.
  */
 const photo = nfcImages.stand
+/** srcset de la foto real cuando coincide con el catálogo de fotos */
+const real = Object.values(photos).find((p) => p.src === photo.src)
 </script>
 
 <template>
-  <div v-if="photo.src" class="aspect-[4/5] overflow-hidden rounded-[28px]">
-    <MediaFrame :src="photo.src" :alt="photo.alt" />
-  </div>
+  <figure v-if="photo.src" class="m-0">
+    <div class="stand-photo">
+      <img
+        :src="photo.src"
+        :srcset="real?.srcset"
+        sizes="(min-width: 1024px) 30vw, 100vw"
+        :alt="photo.alt"
+        :width="real?.width"
+        :height="real?.height"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="mt-3 text-[0.8rem] text-fg-3">Foto real: soportes de madera hechos para cada tarjeta.</figcaption>
+  </figure>
   <figure v-else class="stand-wrap" role="img" aria-label="Ilustración de una tarjeta NFC vertical sobre su soporte de madera">
     <div class="stand-card">
       <NfcCardVisual label="Lista para exhibir" finish="midnight" :interactive="false" :waves="false" />
@@ -29,6 +44,13 @@ const photo = nfcImages.stand
 </template>
 
 <style scoped>
+.stand-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--c-wood-soft);
+}
+.stand-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 96%; }
 .stand-wrap {
   position: relative;
   margin: 0 auto;

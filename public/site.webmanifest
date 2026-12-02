@@ -1,11 +1,11 @@
 {
   "name": "DASTI - Desarrollo y Aplicación de Soluciones en TI",
   "short_name": "DASTI",
-  "description": "Tecnología aplicada a soluciones reales.",
+  "description": "Software, desarrollo web, correos corporativos, redes, soporte técnico y automatización para empresas.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#0F172A",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2563EB",
   "lang": "es-MX",
   "icons": [
     {
@@ -16,7 +16,8 @@
     {
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

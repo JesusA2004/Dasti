@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ArrowLeft, ArrowUpRight, FileCheck2, Landmark, Calculator, Phone } from '@lucide/vue'
+import AllyLedger from '@/components/alliances/AllyLedger.vue'
 import IndependenceNotice from '@/components/alliances/IndependenceNotice.vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
 import { formatMXN } from '@/utils/format'
 import { allianceWhatsAppUrl, getAlliance, type AllianceService } from '@/data/alliances'
 
@@ -54,29 +56,18 @@ const servicesBy = (group: string) => ally.value?.services.filter((s) => s.group
     <div class="nx stage">
       <!-- Hero -->
       <section class="relative isolate overflow-hidden" aria-labelledby="ally-title">
-        <img
-          :src="ally.heroImage"
-          :alt="`${ally.specialty} — imagen ilustrativa`"
-          class="absolute inset-0 -z-20 h-full w-full object-cover"
-          loading="eager"
-          decoding="async"
-        />
+        <div class="nx-hero-ledger pointer-events-none absolute inset-y-0 right-0 -z-20 w-full lg:w-[72%]" aria-hidden="true">
+          <AllyLedger :accent="ally.theme.accent" :rows="13" />
+        </div>
         <div class="nx-hero-overlay absolute inset-0 -z-10" aria-hidden="true" />
 
         <div class="shell grid gap-12 pb-14 pt-12 sm:pt-16 lg:grid-cols-12 lg:items-end lg:pb-20 lg:pt-24">
           <div class="lg:col-span-7">
-            <!-- Espacio para el logotipo oficial -->
             <div class="animate-fade flex items-center gap-4" style="--d: 80ms">
-              <div
-                class="grid h-16 min-w-16 place-items-center rounded-2xl border px-3"
-                :class="ally.logo ? 'border-transparent bg-white' : 'border-dashed border-[var(--nx-line)]'"
-              >
-                <img v-if="ally.logo" :src="ally.logo" :alt="`Logotipo de ${ally.name}`" class="h-10 w-auto object-contain" />
-                <span v-else class="text-[0.6rem] font-medium uppercase tracking-[0.16em] text-[var(--nx-muted)]">Logo</span>
-              </div>
+              <img v-if="ally.logo" :src="ally.logo" :alt="`Logotipo de ${ally.name}`" class="h-16 w-auto rounded-2xl bg-white object-contain p-3" />
               <div>
                 <p class="nx-wordmark font-serif text-3xl leading-none tracking-[0.12em]">{{ ally.name }}</p>
-                <p class="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[var(--nx-accent)]">{{ ally.specialty }}</p>
+                <p class="mt-1.5 text-sm text-[var(--nx-accent)]">{{ ally.specialty }}</p>
               </div>
             </div>
 
@@ -212,33 +203,27 @@ const servicesBy = (group: string) => ally.value?.services.filter((s) => s.group
         </div>
       </section>
 
-      <!-- Banda editorial -->
-      <section class="grid gap-3 px-3 pb-3 sm:grid-cols-2" aria-hidden="true">
-        <div
-          v-for="(img, i) in ally.supportImages"
-          :key="img"
-          v-reveal="{ variant: 'image', delay: i * 100 }"
-          class="relative aspect-[16/10] overflow-hidden rounded-[22px]"
-        >
-          <img :src="img" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[var(--nx-bg)]/70 to-transparent" />
-        </div>
-      </section>
-
       <!-- CTA final -->
-      <section class="shell py-16 text-center lg:py-24" aria-labelledby="ally-cta-title">
-        <p class="nx-eyebrow justify-center">{{ ally.name }} · {{ ally.specialty }}</p>
-        <h2 id="ally-cta-title" v-reveal="'clip'" class="nx-title mx-auto mt-5 max-w-3xl font-serif text-[clamp(2.1rem,5vw,4.2rem)] leading-none">
-          {{ ally.motto }}
-        </h2>
-        <div class="mt-10 flex flex-wrap justify-center gap-3">
-          <a :href="generalUrl" target="_blank" rel="noopener noreferrer" class="nx-btn">
-            Contactar a {{ ally.displayName }}
-            <span class="nx-btn-orb"><WhatsAppIcon :size="15" /></span>
-          </a>
+      <section class="shell py-16 lg:py-24" aria-labelledby="ally-cta-title">
+        <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          <div class="lg:col-span-6">
+            <SitePhoto v-reveal="'fade'" photo="planeacionManos" ratio="4/3" sizes="(min-width: 1024px) 44vw, 100vw" class="nx-photo" caption="Imagen ilustrativa." />
+          </div>
+          <div class="lg:col-span-6">
+            <p class="nx-eyebrow">{{ ally.name }} · {{ ally.specialty }}</p>
+            <h2 id="ally-cta-title" v-reveal="'clip'" class="nx-title mt-5 font-serif text-[clamp(2.1rem,4.6vw,3.8rem)] leading-none">
+              {{ ally.motto }}
+            </h2>
+            <div class="mt-10 flex flex-wrap gap-3">
+              <a :href="generalUrl" target="_blank" rel="noopener noreferrer" class="nx-btn">
+                Contactar a {{ ally.displayName }}
+                <span class="nx-btn-orb"><WhatsAppIcon :size="15" /></span>
+              </a>
+            </div>
+            <p class="mt-5 text-sm text-[var(--nx-muted)]">WhatsApp directo de {{ ally.displayName }}: {{ ally.whatsapp.display }}</p>
+          </div>
         </div>
-        <p class="mt-5 text-sm text-[var(--nx-muted)]">WhatsApp directo de {{ ally.displayName }}: {{ ally.whatsapp.display }}</p>
-        <div class="mx-auto mt-12 max-w-3xl text-left">
+        <div class="mt-14">
           <IndependenceNotice :text="ally.disclaimer" :accent="ally.theme.accent" compact />
         </div>
       </section>
@@ -270,8 +255,8 @@ const servicesBy = (group: string) => ally.value?.services.filter((s) => s.group
 
 .nx-hero-overlay {
   background:
-    linear-gradient(90deg, var(--nx-bg) 0%, color-mix(in srgb, var(--nx-bg) 88%, transparent) 45%, color-mix(in srgb, var(--nx-bg) 55%, transparent) 100%),
-    linear-gradient(0deg, var(--nx-bg) 0%, transparent 40%);
+    linear-gradient(90deg, var(--nx-bg) 0%, color-mix(in srgb, var(--nx-bg) 70%, transparent) 40%, transparent 100%),
+    linear-gradient(0deg, var(--nx-bg) 0%, transparent 45%);
 }
 
 .nx-title { color: var(--nx-text); }
@@ -347,6 +332,9 @@ const servicesBy = (group: string) => ally.value?.services.filter((s) => s.group
   background: linear-gradient(160deg, #FFFFFF 0%, #F6F0E2 100%);
   box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--nx-accent) 60%, transparent);
 }
+
+.nx-photo :deep(.site-photo__frame) { box-shadow: 0 0 0 1px var(--nx-line); }
+.nx-photo :deep(.site-photo__caption) { color: var(--nx-muted); }
 
 .nx-link { transition: gap 0.3s ease; }
 .nx-link:hover { gap: 0.75rem; }

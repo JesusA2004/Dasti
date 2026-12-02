@@ -43,9 +43,9 @@ function readStored(): string | null {
   }
 }
 
+/** El sitio abre siempre en claro; el oscuro sólo si el visitante lo elige. */
 function systemTheme(): ThemeId {
-  if (typeof window === 'undefined' || !window.matchMedia) return 'light'
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return 'light'
 }
 
 const currentThemeId = ref<ThemeId>(migrateThemeId(readStored()) ?? systemTheme())

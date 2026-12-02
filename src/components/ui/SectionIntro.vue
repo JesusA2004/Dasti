@@ -1,7 +1,10 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
+    /** Anotación opcional. Úsala con moderación (DESIGN.md: no en cada título). */
     eyebrow?: string
+    /** id del h2, para `aria-labelledby` de la sección. */
+    titleId?: string
     align?: 'left' | 'center'
     inverse?: boolean
   }>(),
@@ -14,7 +17,7 @@ withDefaults(
     <p v-if="eyebrow" v-reveal="'fade'" class="eyebrow mb-5" :class="inverse ? '!text-on-ink-3' : ''">
       {{ eyebrow }}
     </p>
-    <h2 v-reveal="'clip'" class="display-2 text-balance" :class="inverse ? 'text-on-ink' : 'text-fg'">
+    <h2 :id="titleId" v-reveal="'clip'" class="display-2 text-balance" :class="inverse ? 'text-on-ink' : 'text-fg'">
       <slot name="title" />
     </h2>
     <p

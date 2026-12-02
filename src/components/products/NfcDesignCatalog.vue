@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
-import { ChevronLeft, ChevronRight, Maximize2, QrCode, X } from '@lucide/vue'
+import { Box, ChevronLeft, ChevronRight, Maximize2, QrCode, X } from '@lucide/vue'
 import NfcCardVisual from '@/components/products/NfcCardVisual.vue'
 import NfcDesignImage from '@/components/products/NfcDesignImage.vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
@@ -22,6 +22,13 @@ import {
  * cada negocio y se explica en el bloque «El frente lo eliges tú…».
  * Todo el contenido proviene de src/data/nfcCatalog.ts.
  */
+
+/** «Ver en 3D»: la página lleva el diseño a la tarjeta 3D del hero. */
+const emit = defineEmits<{ preview: [model: NfcCatalogModel] }>()
+const previewModel = (m: NfcCatalogModel) => {
+  if (dialogRef.value?.open) dialogRef.value.close()
+  emit('preview', m)
+}
 
 type Filter = NfcCatalogCategoryId | 'all'
 const active = ref<Filter>('all')
@@ -131,7 +138,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
         <li
           v-for="(m, i) in models"
           :key="m.id"
-          class="card group flex flex-col rounded-[28px] p-4 transition-transform duration-500 hover:-translate-y-1"
+          class="card group flex flex-col rounded-[24px] p-4 transition-transform duration-500 hover:-translate-y-1"
         >
           <div class="relative rounded-[20px] bg-sky px-6 py-6 sm:px-8">
             <span class="absolute left-3 top-3 z-[1] rounded-full bg-surface/90 px-2.5 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.14em] text-fg shadow-[var(--shadow-float)]">
@@ -177,6 +184,15 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
                 <span class="btn-orb"><WhatsAppIcon :size="14" /></span>
               </a>
               <button type="button" class="btn btn-line btn-sm btn-plain" @click="openViewer(i, $event)">Ver en grande</button>
+              <button
+                type="button"
+                class="btn btn-line btn-sm btn-plain gap-1.5"
+                :aria-label="`Ver en 3D: ${modelLabel(m)}`"
+                @click="previewModel(m)"
+              >
+                <Box :size="14" aria-hidden="true" />
+                Ver en 3D
+              </button>
             </div>
           </div>
         </li>
@@ -184,7 +200,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
     </Transition>
 
     <!-- El reverso se personaliza -->
-    <div class="mt-12 grid items-center gap-8 overflow-hidden rounded-[30px] border border-line bg-surface p-6 sm:p-9 lg:grid-cols-12 lg:gap-12">
+    <div class="mt-12 grid items-center gap-8 overflow-hidden rounded-[24px] border border-line bg-surface p-6 sm:p-9 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-8">
         <p class="eyebrow">Reverso personalizado</p>
         <h3 class="display-3 mt-4 text-fg">
@@ -212,7 +228,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
     <!-- Vista ampliada -->
     <dialog
       ref="dialogRef"
-      class="m-auto max-h-[94svh] w-[min(880px,calc(100vw-24px))] overflow-y-auto rounded-[30px] bg-surface p-0 text-fg shadow-[var(--shadow-deep)] backdrop:bg-[#020812]/70 backdrop:backdrop-blur-sm"
+      class="m-auto max-h-[94svh] w-[min(880px,calc(100vw-24px))] overflow-y-auto rounded-[24px] bg-surface p-0 text-fg shadow-[var(--shadow-deep)] backdrop:bg-[#020812]/70 backdrop:backdrop-blur-sm"
       :aria-labelledby="openModel ? 'nfc-viewer-title' : undefined"
       @close="onDialogClose"
       @click="onDialogClick"
@@ -279,6 +295,10 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
                 Elegir este diseño
                 <span class="btn-orb"><WhatsAppIcon :size="14" /></span>
               </a>
+              <button type="button" class="btn btn-line btn-sm btn-plain gap-1.5" @click="previewModel(openModel)">
+                <Box :size="14" aria-hidden="true" />
+                Ver en 3D
+              </button>
               <template v-if="models.length > 1">
                 <button type="button" class="grid h-11 w-11 place-items-center rounded-full border border-line-2 transition-colors hover:bg-paper-2" aria-label="Diseño anterior" @click="step(-1)">
                   <ChevronLeft :size="18" />

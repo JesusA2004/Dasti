@@ -32,6 +32,7 @@ export const mainNav: NavItem[] = [
       },
     ],
   },
+  { name: 'Tienda', href: '/tienda' },
   { name: 'Proyectos', href: '/proyectos' },
   { name: 'Nosotros', href: '/nosotros' },
   {

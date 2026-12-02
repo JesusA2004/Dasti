@@ -4,8 +4,12 @@ import { onMounted, onUnmounted, type Ref } from 'vue'
  * Escribe la posición del puntero relativa al elemento como variables CSS
  * (--px y --py, de -0.5 a 0.5) sin provocar renders de Vue.
  * Sólo se activa con punteros finos (mouse/trackpad) y sin movimiento reducido.
+ * `query` permite restringirlo aún más (p. ej. sólo escritorio ≥ 1024px).
  */
-export function usePointerVars(target: Ref<HTMLElement | undefined>) {
+export function usePointerVars(
+  target: Ref<HTMLElement | undefined>,
+  { query = '(pointer: fine)' }: { query?: string } = {},
+) {
   let raf = 0
   let nx = 0
   let ny = 0
@@ -36,7 +40,7 @@ export function usePointerVars(target: Ref<HTMLElement | undefined>) {
   }
 
   onMounted(() => {
-    const fine = window.matchMedia?.('(pointer: fine)').matches
+    const fine = window.matchMedia?.(query).matches
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const el = target.value
     if (!el || !fine || reduced) return

@@ -49,12 +49,12 @@ watch(
       :aria-label="`${alt} (fotografía próximamente)`"
     >
       <slot name="placeholder">
-        <span class="relative flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em]">
-          <ImageIcon :size="13" />
+        <span class="relative flex items-center gap-2 text-[0.8rem] font-medium">
+          <ImageIcon :size="14" aria-hidden="true" />
           Fotografía oficial próximamente
         </span>
       </slot>
-      <span v-if="showCaption && caption" class="relative font-serif text-xl italic leading-tight sm:text-2xl">
+      <span v-if="showCaption && caption" class="relative font-display text-xl font-medium leading-tight tracking-[-0.02em] sm:text-2xl">
         {{ caption }}
       </span>
     </div>

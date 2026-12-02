@@ -8,39 +8,43 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="apple-touch-icon" href="/img/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Primary SEO -->
-    <title>DASTI | Soluciones en TI, Desarrollo Web, Software, Redes y Soporte en Morelos</title>
-    <meta name="description" content="DASTI desarrolla e implementa soluciones en Tecnologías de la Información para empresas: software a medida, desarrollo web, correos corporativos, redes, sistemas mesh, soporte técnico, equipos de cómputo, automatización e integración de sistemas en Morelos, Cuernavaca y zonas cercanas." />
+    <title>DASTI | Desarrollo y Aplicación de Soluciones en TI</title>
+    <meta name="description" content="Software a medida, desarrollo web, correos corporativos, redes y WiFi, soporte técnico, equipos de cómputo y automatización para empresas en Cuernavaca, Morelos y todo México." />
     <meta name="keywords" content="DASTI, soluciones TI Morelos, soluciones TI Cuernavaca, desarrollo web Morelos, desarrollo web Cuernavaca, software a medida Morelos, software empresarial, correos corporativos, correos empresariales, redes empresariales, sistemas mesh, soporte técnico Morelos, soporte técnico Cuernavaca, equipos de cómputo, automatización de procesos, integración de sistemas, chatbots empresariales, asesoramiento en TI" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="DASTI" />
-    <meta name="theme-color" content="#071426" />
-    <link rel="canonical" href="https://dasti.cloud" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="canonical" href="https://dasti.cloud/" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://dasti.cloud" />
-    <meta property="og:title" content="DASTI | Tecnología aplicada a soluciones reales" />
-    <meta property="og:description" content="Soluciones en Tecnologías de la Información para empresas: software a medida, desarrollo web, correos corporativos, redes, soporte técnico, equipos de cómputo, automatización e integración de sistemas." />
-    <meta property="og:image" content="https://dasti.cloud/img/favicon.png" />
+    <meta property="og:url" content="https://dasti.cloud/" />
+    <meta property="og:title" content="DASTI | Desarrollo y Aplicación de Soluciones en TI" />
+    <meta property="og:description" content="Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización. Cuernavaca, Morelos y remoto en todo México." />
+    <meta property="og:image" content="https://dasti.cloud/img/og/og-dasti.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="DASTI: Desarrollo y Aplicación de Soluciones en TI. Software, sitios web, correos, redes, soporte y automatización." />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="es_MX" />
     <meta property="og:site_name" content="DASTI" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DASTI | Soluciones en Tecnologías de la Información" />
-    <meta name="twitter:description" content="Desarrollo web, software a medida, correos corporativos, redes, soporte técnico, equipos de cómputo, automatización e integración de sistemas." />
-    <meta name="twitter:image" content="https://dasti.cloud/img/og-dasti.jpg" />
+    <meta name="twitter:title" content="DASTI | Desarrollo y Aplicación de Soluciones en TI" />
+    <meta name="twitter:description" content="Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización." />
+    <meta name="twitter:image" content="https://dasti.cloud/img/og/og-dasti.jpg" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
     <!-- Tema inicial (evita parpadeo). Migra los temas anteriores a claro/oscuro. -->
     <script>
@@ -48,7 +52,7 @@
         try {
           var map = { dark: 'dark', 'dark-tech': 'dark', graphite: 'dark', 'blue-premium': 'dark', indigo: 'dark', light: 'light', 'light-corporate': 'light' };
           var stored = localStorage.getItem('dasti-theme');
-          var theme = map[stored] || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          var theme = map[stored] || 'light';
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
@@ -66,9 +70,14 @@
       "legalName": "Desarrollo y Aplicación de Soluciones en TI",
       "url": "https://dasti.cloud",
       "logo": "https://dasti.cloud/img/logo.png",
-      "image": "https://dasti.cloud/img/og-dasti.jpg",
+      "image": "https://dasti.cloud/img/og/og-dasti.jpg",
       "description": "DASTI desarrolla e implementa soluciones en Tecnologías de la Información para empresas: software a medida, desarrollo web, correos corporativos, redes, sistemas mesh, soporte técnico, equipos de cómputo, automatización e integración de sistemas en Morelos, Cuernavaca y zonas cercanas.",
       "slogan": "Tecnología aplicada a soluciones reales.",
+      "sameAs": [
+        "https://www.facebook.com/people/DASTI/61590477301833/",
+        "https://www.instagram.com/grupodasti/",
+        "https://tiktok.com/@dasticloud"
+      ],
       "email": "contacto@dasti.cloud",
       "address": {
         "@type": "PostalAddress",

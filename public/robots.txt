@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /tienda/pedido/
+Disallow: /tienda/checkout
 
 Sitemap: https://dasti.cloud/sitemap.xml
