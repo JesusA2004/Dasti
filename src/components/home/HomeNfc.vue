@@ -1,20 +1,26 @@
 <script setup lang="ts">
+import { defineAsyncComponent, ref } from 'vue'
 import { ArrowUpRight, ShoppingBag } from '@lucide/vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
-import { ref } from 'vue'
 import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import { NFC_PRICING, nfcIndividual } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
 
 /**
  * Producto DASTI en la home: banda compacta y clara. La historia completa por
- * pasos (con la tarjeta 3D) vive en /productos/tarjetas-nfc; aquí sólo se
- * presenta el producto con fotos reales, el precio de entrada y dos accesos.
+ * pasos vive en /productos/tarjetas-nfc; aquí se presenta el producto con una
+ * vitrina en 3D (diseños reales del catálogo, cada uno en su soporte de madera;
+ * se gira con el dedo o el ratón), una foto real, el precio de entrada y dos accesos.
+ * three se carga sólo cuando la banda se acerca a la pantalla (NfcShowcase3D).
  * La home se centra en los servicios de TI; esto es un complemento.
  */
+const NfcShowcase3D = defineAsyncComponent(() => import('@/components/three/NfcShowcase3D.vue'))
 const fromPrice = `${formatMXN(nfcIndividual.fromPrice)} ${NFC_PRICING.currency}`
 
-/* Las dos fotos reales se desplazan a distinto ritmo con el scroll (sólo escritorio) */
+/* Diseños reales en la vitrina */
+const showcaseIds = ['whatsapp-01', 'wifi-01', 'google-maps-01', 'instagram-01', 'menu-digital-01']
+
+/* La foto real se desplaza a otro ritmo con el scroll (sólo escritorio) */
 const photosRef = ref<HTMLElement>()
 usePhotoParallax(photosRef, 14)
 </script>
@@ -46,24 +52,26 @@ usePhotoParallax(photosRef, 14)
               <span class="btn-orb"><ShoppingBag :size="16" /></span>
             </RouterLink>
           </div>
+          <a href="https://redirecciones.dasti.cloud" target="_blank" rel="noopener noreferrer" class="client-link mt-5">
+            ¿Ya eres cliente? <span class="font-medium text-fg">Entra a tu sistema de tarjetas</span>
+            <ArrowUpRight :size="14" aria-hidden="true" />
+            <span class="sr-only">(se abre en otra pestaña)</span>
+          </a>
         </div>
 
-        <!-- Fotos reales, completas: columnas proporcionales a cada foto (3:4 y 9:16) -->
-        <div ref="photosRef" class="real-photos lg:col-span-6 xl:col-span-6 xl:col-start-7">
-          <SitePhoto
-            v-reveal="'image'"
-            data-par="0.6"
-            photo="nfcSoportes"
-            sizes="(min-width: 1024px) 26vw, 56vw"
-            caption="Tarjetas NFC hechas por DASTI."
-          />
-          <SitePhoto
-            v-reveal="{ variant: 'image', delay: 120 }"
-            data-par="1.4"
-            photo="nfcRedes"
-            sizes="(min-width: 1024px) 20vw, 44vw"
-            caption="Una para cada red."
-          />
+        <!-- Vitrina 3D con diseños reales del catálogo + foto real del soporte -->
+        <div ref="photosRef" class="nfc-stage lg:col-span-6 xl:col-span-6 xl:col-start-7">
+          <div class="nfc-stage__card" v-reveal="'image'">
+            <NfcShowcase3D :ids="showcaseIds" />
+          </div>
+          <div class="nfc-stage__photo" data-par="1.4">
+            <SitePhoto
+              v-reveal="{ variant: 'image', delay: 160 }"
+              photo="nfcSoportes"
+              sizes="(min-width: 1024px) 16vw, 38vw"
+              caption="Con su soporte de madera."
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -71,16 +79,42 @@ usePhotoParallax(photosRef, 14)
 </template>
 
 <style scoped>
+.client-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+  color: var(--c-fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-2);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+.client-link:hover { text-decoration-color: var(--c-wood); }
+
 .nfc-band { background: var(--c-wood-soft); }
 
-.real-photos {
-  display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.5638fr);
-  gap: clamp(10px, 1.4vw, 18px);
-  align-items: start;
-  /* Alto máximo ~ 60vh en escritorio: el ancho se limita en proporción */
-  max-width: min(100%, calc(min(60vh, 35rem) * 1.3125));
+.nfc-stage {
+  position: relative;
+  max-width: 38rem;
   margin-inline: auto;
+  width: 100%;
 }
-.real-photos :deep(.site-photo__caption) { line-height: 1.4; }
+.nfc-stage__card { height: min(33rem, 104vw); }
+/* Foto real arriba a la izquierda: sobre el «cielo» vacío de la vitrina, sin tapar las tarjetas */
+.nfc-stage__photo {
+  position: absolute;
+  left: -0.75rem;
+  top: -0.5rem;
+  width: clamp(6rem, 20%, 8rem);
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 18px 30px rgba(18, 60, 143, 0.18));
+  pointer-events: none;
+}
+.nfc-stage__photo :deep(.site-photo__caption) { line-height: 1.35; font-size: 0.78rem; }
+@media (max-width: 639px) {
+  /* En el teléfono la foto va debajo de la vitrina, sin encimarse */
+  .nfc-stage__photo { position: static; width: 10rem; margin: 1.25rem auto 0; }
+}
 </style>

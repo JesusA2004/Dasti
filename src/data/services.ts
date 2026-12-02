@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { BarChart2, Bot, Code2, GitMerge, Globe, Lightbulb, Mail, Monitor, Network, Printer, ShoppingBag, Wifi, Wrench, Zap } from '@lucide/vue'
+import { BarChart2, Bot, Code2, GitMerge, Globe, Lightbulb, Mail, Monitor, Network, Printer, ShoppingBag, Store, Ticket, Wifi, Wrench, Zap } from '@lucide/vue'
 
 /**
  * Catálogo de servicios DASTI (contenido comercial existente, sin cambios).
@@ -10,11 +10,13 @@ import { BarChart2, Bot, Code2, GitMerge, Globe, Lightbulb, Mail, Monitor, Netwo
  *             (src/components/services/visuals). Sustituye a las fotos de stock.
  * - `slug`    ancla estable de cada servicio en /servicios (#svc-<slug>).
  * - `quoteId` servicio equivalente en el cotizador (ancla /cotizador#q-<id>).
+ * - `comingSoon` servicio anunciado que todavía no se vende (se muestra como
+ *             «Próximamente», sin botón de cotizar y fuera de los conteos).
  * (Las fotos de stock por categoría se eliminaron: cada área usa `visual`.)
  */
 
 export type ServiceLayout = 'feature' | 'statement' | 'split' | 'grid' | 'ink'
-export type ServiceVisual = 'interface' | 'mail' | 'network' | 'diagnostic' | 'flow' | 'advisory'
+export type ServiceVisual = 'interface' | 'mail' | 'network' | 'diagnostic' | 'flow' | 'advisory' | 'pos'
 
 export interface ServiceItem {
   icon: Component
@@ -25,6 +27,8 @@ export interface ServiceItem {
   desc: string
   included: string[]
   idealFor: string[]
+  /** Aún no disponible: se anuncia como «Próximamente». */
+  comingSoon?: boolean
 }
 
 export interface ServiceCategory {
@@ -221,6 +225,35 @@ export const serviceCategories: ServiceCategory[] = [
         desc: 'Estructura de comunicación digital, recursos para redes sociales y herramientas para mejorar la imagen en línea.',
         included: ['Revisión de presencia digital actual', 'Estructura básica de comunicación', 'Recursos y plantillas digitales', 'Orientación sobre plataformas', 'Herramientas de apoyo'],
         idealFor: ['Empresas sin estrategia digital', 'Negocios que quieren mejorar imagen online', 'Equipos que necesitan estructura de comunicación'],
+      },
+    ],
+  },
+  {
+    number: '07',
+    label: 'Punto de venta',
+    layout: 'split',
+    visual: 'pos',
+    title: 'Punto de venta y lealtad',
+    desc: 'Sistemas para cobrar, llevar tu inventario y cerrar caja sin cuentas a mano, adaptados al tipo de negocio.',
+    color: '#4D7C0F',
+    icon: Store,
+    services: [
+      {
+        icon: Store, color: '#4D7C0F',
+        slug: 'punto-de-venta', quoteId: 'software',
+        title: 'Sistemas de punto de venta',
+        desc: 'Un sistema para cobrar en mostrador o en mesa, imprimir el ticket y saber qué tienes en existencia. Lo configuramos según tu giro: comandas y mesas en un restaurante, catálogo con muchos artículos y códigos en una ferretería.',
+        included: ['Ventas y cobro con ticket', 'Inventario y existencias', 'Cortes de caja', 'Reportes de ventas', 'Usuarios por rol (cajero, encargado, dueño)', 'Configuración según tu giro'],
+        idealFor: ['Restaurantes y cafeterías', 'Ferreterías y tlapalerías', 'Tiendas y abarrotes', 'Papelerías, farmacias y otros negocios de mostrador'],
+      },
+      {
+        icon: Ticket, color: '#65A30D',
+        slug: 'programa-lealtad',
+        comingSoon: true,
+        title: 'Programa de lealtad para tus clientes',
+        desc: 'Estamos preparando un programa para que premies a los clientes que regresan: juntan puntos o beneficios con cada compra y los canjean en tu negocio. Está pensado para funcionar junto con tu punto de venta.',
+        included: ['Puntos o beneficios por cada compra', 'Recompensas que tú decides', 'Conectado con tu punto de venta'],
+        idealFor: ['Negocios con clientes que vuelven seguido', 'Restaurantes, cafeterías y tiendas de barrio', 'Empresas que quieren premiar a sus clientes'],
       },
     ],
   },

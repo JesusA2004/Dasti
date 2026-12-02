@@ -91,10 +91,9 @@ const paths = [
             </div>
           </div>
 
-          <!-- Tu empresa al centro y las seis áreas conectadas (3D en escritorio, esquema en móvil) -->
-          <div v-reveal="{ variant: 'fade', delay: 200 }" class="hidden md:block lg:col-span-6">
-            <ServicesOrbit3D on-ink />
-            <p class="mt-2 text-center text-[0.95rem] text-on-ink-3">Tu empresa al centro y un solo equipo para todo lo que conecta.</p>
+          <!-- Tu empresa al centro y sus áreas conectadas: se gira y se explora (esquema SVG sin WebGL) -->
+          <div v-reveal="{ variant: 'fade', delay: 200 }" class="lg:col-span-6">
+            <ServicesOrbit3D inverse />
           </div>
         </div>
       </div>

@@ -14,6 +14,7 @@ const byNumber: Record<string, AreaTone> = {
   '04': { text: 'text-wood', soft: 'bg-wood-soft' }, // Equipos y soporte
   '05': { text: 'text-sun', soft: 'bg-sun-soft' }, // Automatización e integración
   '06': { text: 'text-fg-2', soft: 'bg-paper-2' }, // Asesoramiento
+  '07': { text: 'text-basil', soft: 'bg-basil-soft' }, // Punto de venta y lealtad
 }
 
 /** Categorías de /proyectos → área de servicio */

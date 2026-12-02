@@ -34,7 +34,8 @@ const exploreLinks = computed(() => [
 
 const productLinks = computed(() => {
   const products = mainNav.find((i) => i.href === '/productos')
-  const children = (products?.children ?? []).map((c) => ({ name: c.name, href: c.href }))
+  // El portal NFC (externo) ya tiene su propio enlace abajo
+  const children = (products?.children ?? []).filter((c) => !/^https?:/.test(c.href)).map((c) => ({ name: c.name, href: c.href }))
   const hasStore = mainNav.some((i) => i.href === '/tienda')
   return hasStore ? [...children, { name: 'Tienda en línea', href: '/tienda' }] : children
 })
@@ -154,7 +155,7 @@ const toTop = () => {
               <li><RouterLink to="/rastreo" class="f-link">Rastrear pedido</RouterLink></li>
               <li>
                 <a href="https://redirecciones.dasti.cloud" target="_blank" rel="noopener noreferrer" class="f-link inline-flex items-center gap-1">
-                  Portal de tarjetas NFC <ArrowUpRight :size="13" aria-hidden="true" /><span class="sr-only">(sistema aparte, se abre en otra pestaña)</span>
+                  Ya soy cliente NFC <ArrowUpRight :size="13" aria-hidden="true" /><span class="sr-only">(sistema aparte, se abre en otra pestaña)</span>
                 </a>
               </li>
             </ul>

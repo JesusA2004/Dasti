@@ -91,6 +91,7 @@ poco (`brightness .88`). Contraste AA verificado para fg/fg-2/fg-3 y tonos.
 | `wood` / `wood-soft` | #E0661B / #FFF1E6 | Equipos y soporte; madera de los soportes NFC |
 | `sun` / `sun-soft` | #C98306 / #FFF5DA | Automatización e integración |
 | `fg-2` + `paper-2` | — | Asesoramiento y estrategia (neutro) |
+| `basil` / `basil-soft` | #3B7A1E / #EEF5E4 (oscuro #A3D977 / #172B33) | Punto de venta y lealtad |
 
 Cada área de servicio conserva **su color en todo el sitio** (pestañas, figuras,
 fondos suaves de sección, chips). Los fondos `*-soft` se usan como bandas de
@@ -100,6 +101,17 @@ sección para alternar ritmo; el texto siempre en `fg` sobre ellos. Nunca como
 Regla: el azul es **señal**, no decoración. Una sección nunca tiene más de dos
 elementos en `accent`. **No se usa verde** como indicador de estado (sólo el
 botón de WhatsApp conserva su verde de marca).
+
+**Área 07 · Punto de venta y lealtad.** Sistemas de punto de venta (servicio
+vigente) para restaurantes, ferreterías, tiendas y otros negocios de mostrador,
+más el programa de lealtad, que **todavía no existe**: siempre se rotula
+«Próximamente» (`comingSoon` en `services.ts`), con borde punteado, sin botón
+de cotizar y fuera de los conteos de servicios; su llamada a la acción es
+«Quiero saber cuando esté listo» (WhatsApp). Diagramas: `PosVisual.vue`
+(/servicios, restaurante: tableta, ticket que se imprime, corte de caja,
+tarjeta de sellos) y `home/visuals/VisualPos.vue` (inicio, ferretería: búsqueda
+por código, existencias, ticket). Sin precios, cifras ni integraciones
+inventadas. El verde albahaca es color de área, no indicador de estado.
 
 ## 4. Tipografía
 

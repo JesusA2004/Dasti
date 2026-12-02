@@ -8,6 +8,7 @@ import NetworkVisual from './NetworkVisual.vue'
 import DiagnosticVisual from './DiagnosticVisual.vue'
 import FlowVisual from './FlowVisual.vue'
 import AdvisoryVisual from './AdvisoryVisual.vue'
+import PosVisual from './PosVisual.vue'
 
 /**
  * Diagrama vivo de un área de servicio, dibujado en SVG (sin fotos de stock).
@@ -56,6 +57,11 @@ const registry: Record<ServiceVisual, { comp: Component; label: string; notes: s
     comp: AdvisoryVisual,
     label: 'Dibujo de una ruta: de una tecnología desordenada, pasando por revisar, detectar lo que falta, priorizar y orientar, hasta un plan ordenado.',
     notes: ['Vemos cómo está tu tecnología hoy', 'Detectamos lo que falta', 'Te decimos qué hacer primero'],
+  },
+  pos: {
+    comp: PosVisual,
+    label: 'Dibujo de un punto de venta: en una tableta se tocan los productos de la mesa 4, se arma el pedido y al cobrar sale el ticket de la impresora; abajo, el corte de caja del día y una tarjeta de cliente que junta sellos, marcada como próximamente.',
+    notes: ['Cobras rápido y el ticket sale al momento', 'El corte de caja del día, sin hacer cuentas a mano', 'Próximamente: tus clientes juntan puntos'],
   },
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowDownRight, ArrowUpRight, Check, Code2, Lightbulb, Mail, MessageCircle, Monitor, Wifi, Wrench, Zap } from '@lucide/vue'
+import { ArrowDownRight, ArrowUpRight, Check, Code2, Lightbulb, Mail, MessageCircle, Monitor, Store, Wifi, Wrench, Zap } from '@lucide/vue'
 import { serviceCategories } from '@/data/services'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import type { PhotoKey } from '@/data/photos'
@@ -8,7 +8,7 @@ import { toneStyle, type AreaTone } from '@/components/services/areaTones'
 
 /**
  * Configurador «¿Qué área necesitas mejorar?».
- * Contenido original conservado (7 áreas). Patrón de pestañas accesible:
+ * Contenido original conservado (7 áreas) más punto de venta (8). Patrón de pestañas accesible:
  * flechas / Inicio / Fin mueven el foco y seleccionan; el indicador se
  * desliza entre opciones (sólo transform). Cada área enlaza a su detalle
  * en /servicios y a su servicio equivalente en el cotizador (ancla #q-<id>).
@@ -22,7 +22,8 @@ const looks: Record<string, { tone: AreaTone; photo: PhotoKey }> = {
   redes: { tone: 'leaf', photo: 'redAccessPoint' },
   correos: { tone: 'coral', photo: 'planeacionManos' },
   equipos: { tone: 'wood', photo: 'escritorioLuz' },
-  automatizacion: { tone: 'sun', photo: 'puntoDeVenta' },
+  automatizacion: { tone: 'sun', photo: 'avisoTelefono' },
+  puntoventa: { tone: 'basil', photo: 'puntoDeVenta' },
   soporte: { tone: 'wood', photo: 'videollamada' },
   asesoria: { tone: 'neutral', photo: 'presentacion' },
 }
@@ -87,6 +88,18 @@ const categories = [
     to: '/servicios#cat-05',
     quote: 'automation',
     related: ['automatizacion-de-procesos', 'integracion-de-sistemas', 'chatbots'],
+  },
+  {
+    id: 'puntoventa',
+    icon: Store,
+    label: 'Punto de venta',
+    title: 'Sistemas de punto de venta',
+    desc: 'Cobro con ticket, inventario y cortes de caja en un sistema configurado para tu giro: restaurantes, ferreterías, tiendas y otros negocios de mostrador. Pronto, también un programa de lealtad para tus clientes.',
+    services: ['Ventas y cobro con ticket', 'Inventario y existencias', 'Cortes de caja y reportes', 'Programa de lealtad (próximamente)'],
+    cta: 'Ver punto de venta',
+    to: '/servicios#cat-07',
+    quote: 'software',
+    related: ['punto-de-venta', 'programa-lealtad'],
   },
   {
     id: 'soporte',

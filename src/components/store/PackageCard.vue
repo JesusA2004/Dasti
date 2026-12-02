@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { Check, ShoppingBag } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import QtyStepper from '@/components/store/QtyStepper.vue'
+import NfcCardLineup from '@/components/products/NfcCardLineup.vue'
 import { variantHint } from '@/components/store/variantHints'
 import { buildWhatsAppUrl } from '@/config/contact'
 import { price, type StoreProduct } from '@/services/storeApi'
@@ -60,11 +61,16 @@ onBeforeUnmount(() => window.clearTimeout(addedTimer))
 <template>
   <article class="pkg" :class="`tone-${tone}`" :aria-labelledby="`p-${product.id}`">
     <!-- Imagen del catálogo -->
-    <div class="pkg-media">
+    <div
+      class="pkg-media"
+      :role="cards ? 'img' : undefined"
+      :aria-label="cards ? `${cardsLabel} NFC con diseños del catálogo, cada una en su soporte de madera` : undefined"
+    >
+      <NfcCardLineup v-if="cards" :count="cards" :lead="product.image ?? undefined" />
       <img
-        v-if="product.image"
+        v-else-if="product.image"
         :src="product.image"
-        :alt="`Tarjeta NFC con diseño de catálogo, ejemplo del paquete ${product.name}`"
+        :alt="`Producto ${product.name}`"
         class="pkg-img"
         width="320"
         height="512"
@@ -144,6 +150,7 @@ onBeforeUnmount(() => window.clearTimeout(addedTimer))
   display: grid;
   place-items: center;
   height: 14.4rem;
+  padding-inline: 1rem;
   background: var(--tone-soft);
 }
 .pkg-img {

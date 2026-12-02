@@ -30,6 +30,11 @@ export const mainNav: NavItem[] = [
         href: '/productos',
         description: 'Líneas de producto desarrolladas por DASTI.',
       },
+      {
+        name: 'Ya soy cliente NFC',
+        href: 'https://redirecciones.dasti.cloud',
+        description: 'Entra a tu sistema de tarjetas con el usuario que te dimos al comprar.',
+      },
     ],
   },
   { name: 'Tienda', href: '/tienda' },
@@ -46,9 +51,15 @@ export const mainNav: NavItem[] = [
         badge: 'Aliado',
       },
       {
+        name: 'Krea Lab',
+        href: '/alianzas/krea-lab',
+        description: 'Impresión 3D y grabado láser · Empresa del grupo DASTI.',
+        badge: 'Grupo DASTI',
+      },
+      {
         name: 'Todas las alianzas',
         href: '/alianzas',
-        description: 'Especialistas independientes que complementan a tu empresa.',
+        description: 'Aliados y empresas del grupo que complementan a tu empresa.',
       },
     ],
   },

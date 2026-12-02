@@ -12,7 +12,7 @@ import { usePhotoParallax } from '@/composables/usePhotoParallax'
 
 /**
  * /servicios — catálogo comercial.
- * - Anclas estables: #cat-01 … #cat-06 (enlazadas desde inicio y pie) y
+ * - Anclas estables: #cat-01 … #cat-07 (enlazadas desde inicio y pie) y
  *   #svc-<slug> para cada servicio.
  * - Índice fijo en escritorio con estado activo por scroll; carril
  *   horizontal fijo en móvil/tableta.
@@ -23,7 +23,8 @@ import { usePhotoParallax } from '@/composables/usePhotoParallax'
  *   junto al diagrama (ilustrativa, no son clientes).
  */
 const total = serviceCategories.length
-const totalServices = serviceCategories.reduce((n, c) => n + c.services.length, 0)
+/* Los servicios anunciados como «Próximamente» no cuentan como contratables */
+const totalServices = serviceCategories.reduce((n, c) => n + c.services.filter((s) => !s.comingSoon).length, 0)
 
 const activeCat = ref(serviceCategories[0].number)
 const activeSvc = ref<string | null>(null)
@@ -95,7 +96,7 @@ onBeforeUnmount(() => io?.disconnect())
             <span class="line-mask"><span style="--d: 320ms" class="serif">Información.</span></span>
           </h1>
           <p class="lead animate-rise mt-6 max-w-xl" style="--d: 420ms">
-            Software, comunicación, infraestructura, equipos, automatización y asesoría. {{ total }} áreas y
+            Software, comunicación, infraestructura, equipos, automatización, asesoría y punto de venta. {{ total }} áreas y
             {{ totalServices }} servicios explicados en claro: qué resuelve cada uno y qué recibes.
           </p>
           <div class="animate-rise mt-7 flex flex-wrap gap-2.5" style="--d: 500ms">
@@ -118,7 +119,7 @@ onBeforeUnmount(() => io?.disconnect())
 
       <!-- Clave de color de las áreas (también es atajo a cada una) -->
       <nav class="mt-10 lg:mt-14" aria-label="Áreas de servicio">
-        <ul class="area-key grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        <ul class="area-key grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
           <li v-for="cat in serviceCategories" :key="cat.number" :style="areaStyle(cat.number)">
             <a :href="`#cat-${cat.number}`" class="area-key-link" @click.prevent="jumpTo(`cat-${cat.number}`)">
               <span class="area-key-bar" aria-hidden="true" />
@@ -191,7 +192,7 @@ onBeforeUnmount(() => io?.disconnect())
                         :class="activeSvc === svc.slug ? 'idx-svc-on' : 'text-fg-3 hover:text-fg'"
                         @click.prevent="jumpTo(`svc-${svc.slug}`)"
                       >
-                        {{ svc.title }}
+                        {{ svc.title }}<span v-if="svc.comingSoon" class="idx-soon"> (próximamente)</span>
                       </a>
                     </li>
                     <li class="h-2" aria-hidden="true" />
@@ -392,6 +393,8 @@ onBeforeUnmount(() => io?.disconnect())
   transition: transform 0.3s var(--ease-out);
 }
 .area-key-link:hover { transform: translateY(-2px); }
+.area-key > li:last-child:nth-child(odd) { grid-column: span 2; }
+@media (min-width: 640px) { .area-key > li:last-child:nth-child(odd) { grid-column: auto; } }
 .area-key-bar { width: 22px; height: 3px; border-radius: 2px; background: var(--area); margin-bottom: 0.25rem; }
 
 /* Banda de color del área */
@@ -439,6 +442,7 @@ onBeforeUnmount(() => io?.disconnect())
 .idx-bar.is-on { transform: scaleY(1); }
 .idx-num { color: var(--area); font-weight: 600; }
 .idx-svc-on { color: var(--c-fg); font-weight: 500; }
+.idx-soon { color: var(--c-fg-3); font-weight: 400; font-size: 0.82rem; }
 .rail-chip-bar { width: 12px; height: 3px; border-radius: 2px; background: var(--area); }
 .rail-chip.is-on { background: var(--area-soft); color: var(--c-fg); }
 

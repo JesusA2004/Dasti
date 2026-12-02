@@ -28,7 +28,7 @@ export const seoRoutes = {
     path: '/',
     title: 'DASTI | Desarrollo y Aplicación de Soluciones en TI',
     description:
-      'Software a medida, desarrollo web, correos corporativos, redes y WiFi, soporte técnico, equipos de cómputo y automatización para empresas en Cuernavaca, Morelos y todo México.',
+      'Software a medida, desarrollo web, correos corporativos, redes y WiFi, soporte técnico, equipos, automatización y sistemas de punto de venta para negocios en Cuernavaca, Morelos y todo México.',
     ogTitle: 'DASTI | Desarrollo y Aplicación de Soluciones en TI',
     ogDesc:
       'Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización. Cuernavaca, Morelos y remoto en todo México.',
@@ -37,7 +37,7 @@ export const seoRoutes = {
     path: '/servicios',
     title: 'Servicios de TI para empresas | DASTI',
     description:
-      'Desarrollo de software y sitios web, correos con tu dominio, redes y WiFi mesh, soporte técnico, equipos de cómputo, automatización e integración de sistemas en Morelos.',
+      'Desarrollo de software y sitios web, correos con tu dominio, redes y WiFi mesh, soporte técnico, equipos, automatización y punto de venta para restaurantes, ferreterías y tiendas en Morelos.',
     ogImage: `${SITE_URL}/img/og/og-servicios.jpg`,
   },
   proyectos: {

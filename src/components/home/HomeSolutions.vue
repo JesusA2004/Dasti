@@ -10,6 +10,7 @@ import VisualNetwork from '@/components/home/visuals/VisualNetwork.vue'
 import VisualDevices from '@/components/home/visuals/VisualDevices.vue'
 import VisualFlow from '@/components/home/visuals/VisualFlow.vue'
 import VisualAdvisory from '@/components/home/visuals/VisualAdvisory.vue'
+import VisualPos from '@/components/home/visuals/VisualPos.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import CountUp from '@/components/ui/CountUp.vue'
 import type { PhotoKey } from '@/data/photos'
@@ -36,6 +37,7 @@ const net = cat('03')
 const hw = cat('04')
 const auto = cat('05')
 const adv = cat('06')
+const pos = cat('07')
 
 interface Area {
   key: string
@@ -128,6 +130,19 @@ const areas: Area[] = [
     href: `/servicios#cat-${auto.number}`,
     visual: VisualFlow,
     tone: 'sun',
+    photo: 'avisoTelefono',
+  },
+  {
+    key: 'punto-de-venta',
+    tab: 'Punto de venta',
+    hint: 'Restaurantes, ferreterías y tiendas',
+    fig: 'Cobras, sale el ticket y el corte se hace solo',
+    title: pos.services[0].title,
+    desc: pos.services[0].desc,
+    points: pos.services[0].included.slice(0, 4),
+    href: `/servicios#cat-${pos.number}`,
+    visual: VisualPos,
+    tone: 'basil',
     photo: 'puntoDeVenta',
   },
   {
@@ -145,20 +160,33 @@ const areas: Area[] = [
   },
 ]
 
-/* Vista general: las seis áreas del catálogo (src/data/services.ts) */
-const overview: { number: string; title: string; line: string; tone: Tone; icon: Component; services: string[]; tab: number }[] = [
+/* Vista general: las siete áreas del catálogo (src/data/services.ts).
+   Punto de venta ocupa una fila completa (`wide`) para que la cuadrícula cierre
+   pareja y para anunciar ahí el programa de lealtad (`soon`). */
+const overview: { number: string; title: string; line: string; tone: Tone; icon: Component; services: string[]; tab: number; wide?: boolean; soon?: string }[] = [
   { number: dev.number, title: 'Software a medida y desarrollo web', line: dev.desc, tone: 'sky', icon: dev.icon, services: ['Sistemas a la medida', 'Sitios web', 'Paneles y reportes'], tab: 0 },
   { number: mail.number, title: 'Correos corporativos', line: mail.desc, tone: 'coral', icon: mail.icon, services: ['Correo con tu dominio', 'Cuentas por área', 'Protección contra suplantación'], tab: 2 },
   { number: net.number, title: 'Redes y WiFi', line: net.desc, tone: 'leaf', icon: net.icon, services: ['Red cableada', 'WiFi en todo el espacio', 'Red aparte para visitas'], tab: 3 },
   { number: hw.number, title: 'Equipos y soporte técnico', line: hw.desc, tone: 'wood', icon: hw.icon, services: hw.services.map((x) => x.title), tab: 4 },
   { number: auto.number, title: 'Automatización de procesos', line: auto.desc, tone: 'sun', icon: auto.icon, services: auto.services.map((x) => x.title), tab: 5 },
-  { number: adv.number, title: 'Asesoría en TI', line: adv.desc, tone: 'neutral', icon: adv.icon, services: adv.services.map((x) => x.title), tab: 6 },
+  { number: adv.number, title: 'Asesoría en TI', line: adv.desc, tone: 'neutral', icon: adv.icon, services: adv.services.map((x) => x.title), tab: 7 },
+  {
+    number: pos.number,
+    title: 'Punto de venta para tu negocio',
+    line: pos.desc,
+    tone: 'basil',
+    icon: pos.icon,
+    services: pos.services[0].idealFor.slice(0, 3),
+    tab: 6,
+    wide: true,
+    soon: 'Programa de lealtad para tus clientes',
+  },
 ]
 
 /* Datos reales del catálogo, contados al entrar en pantalla */
 const facts = [
-  { n: serviceCategories.length, label: 'áreas de servicio', sub: 'Software, correo, redes, equipos, automatización y asesoría' },
-  { n: serviceCategories.reduce((t, c) => t + c.services.length, 0), label: 'servicios', sub: 'Que puedes contratar por separado o juntos' },
+  { n: serviceCategories.length, label: 'áreas de servicio', sub: 'Software, correo, redes, equipos, automatización, asesoría y punto de venta' },
+  { n: serviceCategories.reduce((t, c) => t + c.services.filter((x) => !x.comingSoon).length, 0), label: 'servicios', sub: 'Que puedes contratar por separado o juntos' },
   { n: 3, label: 'formas de atenderte', sub: 'A distancia, por videollamada o en persona' },
 ]
 
@@ -246,16 +274,17 @@ function onKey(e: KeyboardEvent) {
         </div>
       </dl>
 
-      <!-- Las seis áreas a la vista: color, icono, una línea y sus servicios -->
+      <!-- Las siete áreas a la vista: color, icono, una línea y sus servicios -->
       <ul class="overview mt-4 grid gap-3 sm:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-4" aria-label="Áreas de servicio de DASTI">
         <li
           v-for="(o, i) in overview"
           :key="o.number"
           v-reveal="{ variant: 'up', delay: (i % 3) * 80 }"
           class="area"
+          :class="{ 'area-wide sm:col-span-2 lg:col-span-3': o.wide }"
           :style="toneStyle(o.tone)"
         >
-          <div class="flex items-start gap-4">
+          <div class="area-main flex items-start gap-4">
             <span class="area-icon" aria-hidden="true"><component :is="o.icon" :size="20" :stroke-width="1.8" /></span>
             <div class="min-w-0">
               <h3 class="text-[1.12rem] font-semibold leading-snug tracking-[-0.015em] text-fg">
@@ -264,13 +293,19 @@ function onKey(e: KeyboardEvent) {
               <p class="mt-1.5 text-[0.98rem] leading-relaxed text-fg-2">{{ o.line }}</p>
             </div>
           </div>
-          <ul class="mt-4 flex flex-wrap gap-1.5">
-            <li v-for="sv in o.services" :key="sv" class="area-chip">{{ sv }}</li>
-          </ul>
-          <button type="button" class="area-demo" @click="showDemo(o.tab)">
-            Verlo funcionando
-            <ArrowDown :size="14" aria-hidden="true" />
-          </button>
+          <div class="area-side">
+            <ul class="mt-4 flex flex-wrap gap-1.5" :aria-label="o.wide ? 'Para negocios como' : undefined">
+              <li v-for="sv in o.services" :key="sv" class="area-chip">{{ sv }}</li>
+            </ul>
+            <p v-if="o.soon" class="area-soon">
+              <span class="area-soon-tag">Próximamente</span>
+              <span>{{ o.soon }}: tus clientes juntan puntos con cada compra.</span>
+            </p>
+            <button type="button" class="area-demo" @click="showDemo(o.tab)">
+              Verlo funcionando
+              <ArrowDown :size="14" aria-hidden="true" />
+            </button>
+          </div>
         </li>
       </ul>
 
@@ -403,6 +438,33 @@ function onKey(e: KeyboardEvent) {
   font-size: 0.86rem;
   line-height: 1.35;
   color: var(--c-fg-2);
+}
+.area-side { display: flex; flex-direction: column; flex: 1; }
+.area-soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  border: 1px dashed color-mix(in srgb, var(--tone) 55%, transparent);
+  font-size: 0.93rem;
+  line-height: 1.4;
+  color: var(--c-fg-2);
+}
+.area-soon-tag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--tone);
+  color: var(--c-paper);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  /* Punto de venta: fila completa, texto a la izquierda y giros a la derecha */
+  .area-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  .area-wide .area-side > ul { margin-top: 0.2rem; }
 }
 .area-demo {
   display: inline-flex;

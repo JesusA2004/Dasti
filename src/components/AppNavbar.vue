@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { ArrowUpRight, ChevronDown, PackageSearch, UserRound, X } from '@lucide/vue'
 import ThemeSelector from '@/components/ThemeSelector.vue'
 import CartButton from '@/components/store/CartButton.vue'
@@ -38,6 +38,10 @@ const panelRefs = new Map<string, HTMLElement>()
 const whatsappUrl = buildWhatsAppUrl('Hola, me interesa recibir asesoría de DASTI para una solución en TI.')
 
 const isActive = (href: string) => (href === '/' ? route.path === '/' : route.path === href || route.path.startsWith(`${href}/`))
+/** Enlaces del menú hacia otros sistemas (p. ej. el portal NFC) abren en otra pestaña. */
+const isExternal = (href: string) => /^https?:\/\//.test(href)
+const linkAttrs = (href: string) =>
+  isExternal(href) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { to: href }
 const isItemActive = (item: NavItem) => isActive(item.href) || !!item.children?.some((c) => isActive(c.href))
 /** aria-current sólo en la coincidencia exacta; el padre activo se marca visualmente. */
 const currentFor = (href: string) => (route.path === href ? 'page' : undefined)
@@ -253,7 +257,12 @@ onUnmounted(() => {
                   >
                     <ul class="nav-panel">
                       <li v-for="child in item.children" :key="child.href + child.name">
-                        <RouterLink :to="child.href" class="nav-panel-link group" :aria-current="currentFor(child.href)">
+                        <component
+                          :is="isExternal(child.href) ? 'a' : RouterLink"
+                          v-bind="linkAttrs(child.href)"
+                          class="nav-panel-link group"
+                          :aria-current="isExternal(child.href) ? undefined : currentFor(child.href)"
+                        >
                           <span class="min-w-0">
                             <span class="flex items-center gap-2 text-[0.9rem] font-medium text-fg">
                               {{ child.name }}
@@ -266,7 +275,8 @@ onUnmounted(() => {
                             class="mt-0.5 shrink-0 text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
                             aria-hidden="true"
                           />
-                        </RouterLink>
+                          <span v-if="isExternal(child.href)" class="sr-only">(se abre en otra pestaña)</span>
+                        </component>
                       </li>
                     </ul>
                   </div>
@@ -355,16 +365,18 @@ onUnmounted(() => {
               </RouterLink>
               <ul v-if="item.children" class="-mt-1 flex flex-col pb-3 pl-0.5">
                 <li v-for="child in item.children" :key="child.href + child.name">
-                  <RouterLink
+                  <component
+                    :is="isExternal(child.href) ? 'a' : RouterLink"
                     v-if="child.href !== item.href"
-                    :to="child.href"
+                    v-bind="linkAttrs(child.href)"
                     class="flex min-h-[44px] items-center gap-2 text-[0.95rem] text-fg-2"
-                    :aria-current="currentFor(child.href)"
+                    :aria-current="isExternal(child.href) ? undefined : currentFor(child.href)"
                   >
                     <span class="h-px w-3 bg-line-2" aria-hidden="true" />
                     {{ child.name }}
                     <span v-if="child.badge" class="text-[0.75rem] font-medium text-accent">{{ child.badge }}</span>
-                  </RouterLink>
+                    <span v-if="isExternal(child.href)" class="sr-only">(se abre en otra pestaña)</span>
+                  </component>
                 </li>
               </ul>
             </li>

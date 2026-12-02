@@ -3,7 +3,7 @@
  * toda la home: pestañas, figuras, nodos del diagrama y bandas suaves.
  * Los valores son variables del tema, así que funcionan en claro y oscuro.
  */
-export type Tone = 'sky' | 'coral' | 'leaf' | 'wood' | 'sun' | 'neutral'
+export type Tone = 'sky' | 'coral' | 'leaf' | 'wood' | 'sun' | 'basil' | 'neutral'
 
 export const toneVars: Record<Tone, { c: string; soft: string }> = {
   sky: { c: 'var(--c-accent)', soft: 'var(--c-sky-soft)' },
@@ -11,6 +11,7 @@ export const toneVars: Record<Tone, { c: string; soft: string }> = {
   leaf: { c: 'var(--c-leaf)', soft: 'var(--c-leaf-soft)' },
   wood: { c: 'var(--c-wood)', soft: 'var(--c-wood-soft)' },
   sun: { c: 'var(--c-sun)', soft: 'var(--c-sun-soft)' },
+  basil: { c: 'var(--c-basil)', soft: 'var(--c-basil-soft)' },
   neutral: { c: 'var(--c-fg-2)', soft: 'var(--c-paper-2)' },
 }
 

@@ -95,12 +95,19 @@ onMounted(() => {
   // Entrada escalonada tras cargar
   window.setTimeout(() => (ready.value = true), 600)
   if (BOT.enabled && BOT.greeting && !sessionStorage.getItem('dasti-bot-greeted')) {
-    greetTimer = window.setTimeout(() => {
-      if (chatOpen.value) return
+    // Aparece tras 6 s y sólo cuando ya se bajó de la primera pantalla,
+    // para no tapar los controles del encabezado (p. ej. el visor 3D).
+    const tryGreet = () => {
+      if (chatOpen.value || sessionStorage.getItem('dasti-bot-greeted')) return
+      if (window.scrollY < window.innerHeight * 0.9) {
+        greetTimer = window.setTimeout(tryGreet, 1500)
+        return
+      }
       greet.value = true
       sessionStorage.setItem('dasti-bot-greeted', '1')
       greetHide = window.setTimeout(() => (greet.value = false), 7000)
-    }, 6000)
+    }
+    greetTimer = window.setTimeout(tryGreet, 6000)
   }
 })
 onUnmounted(() => {

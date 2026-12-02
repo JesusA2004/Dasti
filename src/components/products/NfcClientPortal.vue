@@ -21,12 +21,13 @@ const PORTAL_URL = 'https://redirecciones.dasti.cloud'
     <span class="nfc-portal__icon" aria-hidden="true"><Nfc :size="20" :stroke-width="1.8" /></span>
     <div class="min-w-0">
       <component :is="headingLevel" class="font-semibold text-fg" :class="variant === 'block' ? 'text-[1.05rem]' : 'text-[0.95rem]'">
-        ¿Ya tienes tarjetas NFC de DASTI?
+        ¿Ya eres cliente de tarjetas NFC?
       </component>
       <p class="mt-1.5 text-sm leading-relaxed text-fg-2">
-        Cambia a dónde lleva cada tarjeta —tu WhatsApp, tus reseñas, tu menú— en
-        <span class="whitespace-nowrap font-medium text-fg">redirecciones.dasti.cloud</span>.
-        Es un sistema aparte, con su propio usuario y contraseña; no es tu cuenta de la tienda.
+        Entra a tu sistema en
+        <span class="whitespace-nowrap font-medium text-fg">redirecciones.dasti.cloud</span>
+        con el usuario y la contraseña que te entregamos al comprar tus tarjetas. Ahí cambias a dónde lleva
+        cada una: tu WhatsApp, tus reseñas, tu menú. Es aparte de tu cuenta de la tienda.
       </p>
       <a
         :href="PORTAL_URL"
@@ -34,7 +35,7 @@ const PORTAL_URL = 'https://redirecciones.dasti.cloud'
         rel="noopener noreferrer"
         class="btn btn-line btn-sm btn-plain mt-4"
       >
-        Administra tus tarjetas NFC
+        Entrar a mi sistema de tarjetas
         <ArrowUpRight :size="15" aria-hidden="true" />
         <span class="sr-only">(se abre en otra pestaña)</span>
       </a>

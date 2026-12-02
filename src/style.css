@@ -45,6 +45,8 @@
   --color-coral: var(--c-coral);
   --color-coral-soft: var(--c-coral-soft);
   --color-sky-soft: var(--c-sky-soft);
+  --color-basil: var(--c-basil);
+  --color-basil-soft: var(--c-basil-soft);
 
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -87,6 +89,9 @@
   --c-coral: #DB3F67;
   --c-coral-soft: #FFEAF0;
   --c-sky-soft: #EAF2FF;
+  /* Punto de venta: verde albahaca (mercado, cocina, caja) */
+  --c-basil: #3B7A1E;
+  --c-basil-soft: #EEF5E4;
 
   --shadow-soft: 0 1px 2px rgba(18, 60, 143, 0.05), 0 8px 24px -12px rgba(18, 60, 143, 0.14);
   --shadow-float: 0 2px 6px rgba(18, 60, 143, 0.06), 0 24px 60px -24px rgba(18, 60, 143, 0.26);
@@ -131,6 +136,8 @@
   --c-coral: #FF8AA8;
   --c-coral-soft: #271C3D;
   --c-sky-soft: #12264D;
+  --c-basil: #A3D977;
+  --c-basil-soft: #172B33;
 
   --shadow-soft: 0 1px 2px rgba(2, 8, 24, 0.4), 0 10px 28px -14px rgba(2, 8, 24, 0.7);
   --shadow-float: 0 2px 6px rgba(2, 8, 24, 0.4), 0 28px 70px -28px rgba(2, 8, 24, 0.85), 0 0 0 1px rgba(148, 178, 255, 0.06);

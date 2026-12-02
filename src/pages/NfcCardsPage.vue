@@ -10,6 +10,7 @@ import {
   CreditCard,
   Gift,
   Info,
+  KeyRound,
   MapPin,
   QrCode,
   ReceiptText,
@@ -27,6 +28,7 @@ import NfcPackageCard from '@/components/products/NfcPackageCard.vue'
 import EnterpriseCard from '@/components/store/EnterpriseCard.vue'
 import NfcPhoneMock from '@/components/products/NfcPhoneMock.vue'
 import NfcCard3D from '@/components/three/NfcCard3D.vue'
+import NfcShowcase3D from '@/components/three/NfcShowcase3D.vue'
 import type { NfcCardMode } from '@/components/three/nfcCardTypes'
 import NfcStandVisual from '@/components/products/NfcStandVisual.vue'
 import FaqList from '@/components/ui/FaqList.vue'
@@ -128,7 +130,7 @@ const faces = [
 
 const catalogFunctions = nfcCatalogCategories.map((c) => c.name).join(', ')
 
-/* ── Visor 3D del hero: recorre los diseños reales del catálogo ── */
+/* ── Visor 3D de una tarjeta («Mírala de cerca»): recorre los diseños reales del catálogo ── */
 const heroModels = catalogModelsFor('all')
 const heroIndex = ref(Math.max(0, heroModels.findIndex((m) => m.id === 'google-maps-01')))
 const heroModel = computed(() => heroModels[heroIndex.value]!)
@@ -139,7 +141,7 @@ const stepHero = (dir: 1 | -1) => {
   heroIndex.value = (heroIndex.value + dir + n) % n
   if (heroMode.value === 'back' || heroMode.value === 'layers') heroMode.value = 'front'
 }
-/** «Ver en 3D» desde el catálogo: lleva el diseño elegido a la tarjeta del hero. */
+/** «Ver en 3D» desde el catálogo: lleva el diseño elegido al visor de una tarjeta. */
 const previewIn3D = (model: NfcCatalogModel) => {
   const i = heroModels.findIndex((m) => m.id === model.id)
   if (i >= 0) heroIndex.value = i
@@ -153,16 +155,30 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 
 <template>
   <div ref="pageRoot" class="pt-[84px] sm:pt-[92px]">
-    <!-- ─── Hero de producto: la tarjeta real en 3D ─── -->
+    <!-- ─── Hero de producto: las tarjetas reales en 3D, con su soporte de madera ─── -->
     <section class="stage nfc-hero" aria-labelledby="nfc-title">
       <AmbientField tones="accent,wood,sun,leaf" :density="1.6" :links="false" />
       <div class="shell relative grid items-center gap-10 pb-10 pt-10 lg:min-h-[calc(100svh-110px)] lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div class="lg:col-span-6">
-          <p class="animate-fade flex items-center gap-2 text-sm text-fg-2" style="--d: 80ms">
-            <RouterLink to="/productos" class="link-u hover:text-fg">Productos</RouterLink>
-            <span class="text-fg-3">/</span>
-            <span class="text-fg">Tarjetas NFC</span>
-          </p>
+          <div class="animate-fade flex flex-wrap items-center justify-between gap-x-4 gap-y-3" style="--d: 80ms">
+            <p class="flex items-center gap-2 text-sm text-fg-2">
+              <RouterLink to="/productos" class="link-u hover:text-fg">Productos</RouterLink>
+              <span class="text-fg-3">/</span>
+              <span class="text-fg">Tarjetas NFC</span>
+            </p>
+            <!-- Acceso para quien ya compró: su sistema de tarjetas (aparte de la tienda) -->
+            <a
+              href="https://redirecciones.dasti.cloud"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="client-pill"
+            >
+              <span class="client-pill__icon" aria-hidden="true"><KeyRound :size="14" /></span>
+              <span>¿Ya eres cliente? <span class="font-semibold text-fg">Entra a tu sistema</span></span>
+              <ArrowUpRight :size="14" class="client-pill__arrow" aria-hidden="true" />
+              <span class="sr-only">(redirecciones.dasti.cloud, se abre en otra pestaña)</span>
+            </a>
+          </div>
           <h1 id="nfc-title" class="display-1 mt-8 text-fg">
             <span class="h1-kw">Tarjetas NFC para negocios</span>
             <span class="line-mask"><span style="--d: 140ms">Una tarjeta.</span></span>
@@ -189,29 +205,10 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
           </div>
         </div>
 
-        <!-- Visor 3D: el diseño real del catálogo sobre la tarjeta física -->
-        <div id="visor-3d" class="animate-fade scroll-mt-28 lg:col-span-6" style="--d: 200ms">
-          <div class="h-[min(35rem,120vw)] lg:h-[min(72vh,42.5rem)]">
-            <NfcCard3D
-              v-model:mode="heroMode"
-              :design="heroModel.texture"
-              :fallback-src="heroModel.front.src"
-              :design-name="`diseño ${heroModelLabel}`"
-              scroll-spin
-              eager
-            />
-          </div>
-          <div class="mt-4 flex items-center justify-center gap-3" role="group" aria-label="Diseño mostrado en la tarjeta">
-            <button type="button" class="hero-arrow" aria-label="Diseño anterior" @click="stepHero(-1)">
-              <ChevronLeft :size="18" />
-            </button>
-            <p class="min-w-[13rem] text-center text-sm text-fg-2" aria-live="polite">
-              <span class="font-medium text-fg">{{ heroModelLabel }}</span>
-              <span class="mono ml-2 text-fg-3">{{ heroIndex + 1 }}/{{ heroModels.length }}</span>
-            </p>
-            <button type="button" class="hero-arrow" aria-label="Diseño siguiente" @click="stepHero(1)">
-              <ChevronRight :size="18" />
-            </button>
+        <!-- Vitrina 3D: varias tarjetas reales, cada una en su soporte de madera -->
+        <div class="animate-fade lg:col-span-6" style="--d: 200ms">
+          <div class="h-[min(34rem,104vw)] lg:h-[min(74vh,44rem)]">
+            <NfcShowcase3D start="whatsapp-01" eager />
           </div>
         </div>
       </div>
@@ -275,6 +272,44 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
               sizes="(min-width: 1024px) 28vw, (min-width: 520px) 46vw, 100vw"
               caption="WhatsApp, WiFi, TikTok y más, listas para escanear."
             />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Una tarjeta de cerca: frente, reverso, capas y toque ─── -->
+    <section class="section border-t border-line" aria-labelledby="inside-title">
+      <div class="shell grid items-center gap-10 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-5">
+          <h2 id="inside-title" v-reveal="'clip'" class="display-2 text-balance text-fg">Mírala de cerca.</h2>
+          <p v-reveal="{ variant: 'up', delay: 80 }" class="lead mt-6 max-w-lg">
+            Elige un diseño y gíralo. Ve el reverso con tu código QR, ábrela por capas para ver el chip y su antena, o
+            mira cómo la lee un teléfono.
+          </p>
+        </div>
+        <!-- Visor 3D: el diseño real del catálogo sobre la tarjeta física -->
+        <div id="visor-3d" class="scroll-mt-28 lg:col-span-7">
+          <div class="h-[min(35rem,120vw)] lg:h-[min(72vh,42.5rem)]">
+            <NfcCard3D
+              v-model:mode="heroMode"
+              :design="heroModel.texture"
+              :fallback-src="heroModel.front.src"
+              :design-name="`diseño ${heroModelLabel}`"
+              tone="paper"
+              scroll-spin
+            />
+          </div>
+          <div class="mt-4 flex items-center justify-center gap-3" role="group" aria-label="Diseño mostrado en la tarjeta">
+            <button type="button" class="hero-arrow" aria-label="Diseño anterior" @click="stepHero(-1)">
+              <ChevronLeft :size="18" />
+            </button>
+            <p class="min-w-[13rem] text-center text-sm text-fg-2" aria-live="polite">
+              <span class="font-medium text-fg">{{ heroModelLabel }}</span>
+              <span class="mono ml-2 text-fg-3">{{ heroIndex + 1 }}/{{ heroModels.length }}</span>
+            </p>
+            <button type="button" class="hero-arrow" aria-label="Diseño siguiente" @click="stepHero(1)">
+              <ChevronRight :size="18" />
+            </button>
           </div>
         </div>
       </div>
@@ -418,6 +453,13 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             </Transition>
           </div>
         </div>
+
+        <!-- Aviso discreto: programa de lealtad en preparación (área 07 de /servicios) -->
+        <p class="nfc-soon mt-12 max-w-3xl text-[0.96rem] leading-relaxed text-fg-2 lg:mt-16">
+          <span class="nfc-soon-tag">Próximamente</span>
+          Un programa de lealtad para que tus clientes junten puntos con cada compra en tu negocio.
+          <RouterLink to="/servicios#cat-07" class="u-line font-medium text-fg">Ver punto de venta</RouterLink>
+        </p>
       </div>
     </section>
 
@@ -675,6 +717,36 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 </template>
 
 <style scoped>
+/* «¿Ya eres cliente?» → sistema de tarjetas (redirecciones.dasti.cloud) */
+.client-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--c-line-2);
+  background: color-mix(in srgb, var(--c-surface) 80%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 0.88rem;
+  color: var(--c-fg-2);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.client-pill:hover { border-color: var(--c-wood); box-shadow: 0 8px 22px -12px var(--c-wood); transform: translateY(-1px); }
+.client-pill:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+.client-pill__icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--c-wood-soft);
+  color: var(--c-wood);
+}
+.client-pill__arrow { color: var(--c-fg-3); transition: transform 0.2s ease; }
+.client-pill:hover .client-pill__arrow { transform: translate(2px, -2px); color: var(--c-fg); }
+@media (prefers-reduced-motion: reduce) { .client-pill, .client-pill__arrow { transition: none; } .client-pill:hover { transform: none; } }
+
 /* Banda con las fotos reales: tono madera */
 .real-band { background: var(--c-wood-soft); }
 .wood-note {
@@ -696,6 +768,16 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 .tone-sky { --tone: var(--c-accent); --tone-soft: var(--c-sky-soft); }
 .tone-sun { --tone: var(--c-sun); --tone-soft: var(--c-sun-soft); }
 .tone-coral { --tone: var(--c-coral); --tone-soft: var(--c-coral-soft); }
+.nfc-soon-tag {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 1px 9px;
+  border-radius: 999px;
+  border: 1px dashed var(--c-basil);
+  color: var(--c-fg);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 
 /* Distintivo del soporte de madera incluido (beneficio permanente, no promoción) */
 .stand-pill {

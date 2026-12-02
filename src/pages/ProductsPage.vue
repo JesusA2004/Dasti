@@ -99,6 +99,11 @@ useGsap(photos, ({ gsap, isDesktop }) => {
               <span class="btn-orb"><ShoppingBag :size="16" /></span>
             </RouterLink>
           </div>
+          <a href="https://redirecciones.dasti.cloud" target="_blank" rel="noopener noreferrer" class="client-link mt-5">
+            ¿Ya eres cliente? <span class="font-medium text-fg">Entra a tu sistema de tarjetas</span>
+            <ArrowUpRight :size="14" aria-hidden="true" />
+            <span class="sr-only">(se abre en otra pestaña)</span>
+          </a>
         </div>
 
         <div ref="photos" class="grid grid-cols-2 items-start gap-3 sm:gap-5 lg:col-span-7">
@@ -187,6 +192,20 @@ useGsap(photos, ({ gsap, isDesktop }) => {
 </template>
 
 <style scoped>
+.client-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-size: 0.92rem;
+  color: var(--c-fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-2);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s ease;
+}
+.client-link:hover { text-decoration-color: var(--c-wood); }
+
 .design-img {
   display: block;
   width: 100%;

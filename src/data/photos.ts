@@ -91,6 +91,10 @@ export const photos = {
   /* Piezas impresas en 3D (Krea Lab) — Unsplash, licencia libre (ids ICfKwi-47tE, RNi-41epEh4) */
   piezasFuncionales3d: stock('piezas-funcionales-3d', 2000, 1123, 'Engranes y piezas funcionales impresas en 3D sobre fondo claro'),
   piezas3dColores: stock('piezas-3d-colores', 2000, 1123, 'Mesa con figuras y objetos de colores impresos en 3D', '50% 55%'),
+  // Unsplash · Artem Korolev (UHXBNCK7Hu4) — recortada a 3:2
+  ferreteriaEstantes: stock('ferreteria-estantes', 2000, 1333, 'Estantes de madera de una ferretería llenos de cajas de tornillos y artículos', '50% 45%'),
+  // Unsplash · Swello (6iYtb6X1qfA)
+  avisoTelefono: stock('aviso-telefono-laptop', 2000, 1333, 'Persona atiende una llamada junto a su laptop en un escritorio de madera', '45% 45%'),
   // Unsplash · seojin lim (elzG-eRItgQ)
   grabadoLaser: stock('grabado-laser', 2400, 1600, 'Grabadora láser marcando un diseño sobre un bloque de madera', '50% 50%'),
 } satisfies Record<string, Photo>

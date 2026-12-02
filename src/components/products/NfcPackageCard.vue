@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { Check, Gift, ShoppingBag } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
+import NfcCardLineup from '@/components/products/NfcCardLineup.vue'
 import { nfcDesignModes, nfcStandLabel, NFC_STAND, type NfcDesignMode, type NfcModePrices } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
 
@@ -35,8 +36,8 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
 
 <template>
   <article class="pkg" :class="`tone-${tone}`" :aria-labelledby="`${uid}-t`">
-    <div class="pkg-media">
-      <img :src="image" :alt="`Tarjeta NFC con diseño de catálogo, ejemplo del paquete ${name}`" class="pkg-img" width="320" height="512" loading="lazy" decoding="async" />
+    <div class="pkg-media" role="img" :aria-label="`${cards} ${cards === 1 ? 'tarjeta NFC' : 'tarjetas NFC'} con diseños del catálogo, cada una en su soporte de madera`">
+      <NfcCardLineup :count="cards" :lead="image" />
       <span class="pkg-count">{{ cards }} {{ cards === 1 ? 'tarjeta' : 'tarjetas' }}</span>
     </div>
 
@@ -110,19 +111,9 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
   display: grid;
   place-items: center;
   height: 13.75rem;
+  padding-inline: 1rem;
   background: var(--tone-soft);
 }
-.pkg-img {
-  height: 11.1rem;
-  width: auto;
-  aspect-ratio: 5 / 8;
-  object-fit: cover;
-  border-radius: 10px;
-  box-shadow: var(--shadow-float);
-  transform: rotate(-3deg);
-  transition: transform 0.5s var(--ease-out);
-}
-.pkg:hover .pkg-img { transform: rotate(0deg) translateY(-3px); }
 .pkg-count {
   position: absolute;
   left: 14px;
@@ -165,6 +156,5 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
 }
 .pkg-stand :deep(svg) { color: var(--c-wood); }
 @media (prefers-reduced-motion: reduce) {
-  .pkg-img { transition: none; }
 }
 </style>

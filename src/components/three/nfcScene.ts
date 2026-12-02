@@ -30,6 +30,18 @@ import {
   Object3D,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import {
+  CARD_BEVEL,
+  CARD_EPS,
+  CARD_H,
+  CARD_LAMINATE,
+  CARD_R,
+  CARD_T,
+  CARD_W,
+  createCardGeometries,
+  planarUV,
+  roundedRect,
+} from './nfcCardMesh'
 import { drawCardBack, drawPhoneScreen, drawShadow } from './nfcCanvas'
 import type { NfcCardMode, NfcSceneController, NfcSceneOptions } from './nfcCardTypes'
 
@@ -38,12 +50,12 @@ import type { NfcCardMode, NfcSceneController, NfcSceneOptions } from './nfcCard
  * Unidad: 1 = 10 mm. Este módulo (y three) se cargan sólo con import() dinámico.
  */
 
-const W = 5.4
-const H = 8.56
-const T = 0.08
-const R = 0.32
-const BEVEL = 0.012
-const EPS = 0.0035
+const W = CARD_W
+const H = CARD_H
+const T = CARD_T
+const R = CARD_R
+const BEVEL = CARD_BEVEL
+const EPS = CARD_EPS
 const TAU = Math.PI * 2
 
 /** Centro de la antena dentro de la tarjeta (zona superior). */
@@ -70,21 +82,6 @@ const POSES: Record<NfcCardMode, Pose> = {
 const damp = (cur: number, target: number, lambda: number, dt: number) => cur + (target - cur) * (1 - Math.exp(-lambda * dt))
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
-function roundedRect(w: number, h: number, r: number, path: Shape | Path = new Shape()) {
-  const x = -w / 2
-  const y = -h / 2
-  path.moveTo(x + r, y)
-  path.lineTo(x + w - r, y)
-  path.quadraticCurveTo(x + w, y, x + w, y + r)
-  path.lineTo(x + w, y + h - r)
-  path.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
-  path.lineTo(x + r, y + h)
-  path.quadraticCurveTo(x, y + h, x, y + h - r)
-  path.lineTo(x, y + r)
-  path.quadraticCurveTo(x, y, x + r, y)
-  return path
-}
-
 /** Rectángulo redondeado centrado en (cx, cy) con hueco: un anillo de la bobina. */
 function ringShape(w: number, h: number, r: number, t: number, cx: number, cy: number) {
   const s = roundedRect(w, h, r) as Shape
@@ -92,18 +89,6 @@ function ringShape(w: number, h: number, r: number, t: number, cx: number, cy: n
   const g = new ShapeGeometry(s, 8)
   g.translate(cx, cy, 0)
   return g
-}
-
-/** UV 0..1 sobre la caja de la tarjeta, con un pequeño recorte para ocultar el borde de la imagen. */
-function planarUV(geo: BufferGeometry, w: number, h: number, crop = 0.012) {
-  const pos = geo.attributes.position!
-  const uv = geo.attributes.uv!
-  for (let i = 0; i < pos.count; i++) {
-    const u = pos.getX(i) / w + 0.5
-    const v = pos.getY(i) / h + 0.5
-    uv.setXY(i, crop + u * (1 - 2 * crop), crop + v * (1 - 2 * crop))
-  }
-  uv.needsUpdate = true
 }
 
 export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneController> {
@@ -182,16 +167,8 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
   stage.add(rig)
   scene.add(stage)
 
-  const coreShape = roundedRect(W - 2 * BEVEL, H - 2 * BEVEL, R - BEVEL) as Shape
-  const coreGeo = new ExtrudeGeometry(coreShape, {
-    depth: T - 2 * BEVEL,
-    bevelEnabled: true,
-    bevelThickness: BEVEL,
-    bevelSize: BEVEL,
-    bevelSegments: 3,
-    curveSegments: seg,
-  })
-  coreGeo.translate(0, 0, -(T - 2 * BEVEL) / 2)
+  const cardGeos = createCardGeometries(seg)
+  const coreGeo = cardGeos.core
   const coreMat = new MeshPhysicalMaterial({
     color: '#eef0f2',
     roughness: 0.38,
@@ -201,27 +178,9 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
   const core = new Mesh(coreGeo, coreMat)
   rig.add(core)
 
-  const printShape = roundedRect(W - 2 * BEVEL, H - 2 * BEVEL, R - BEVEL) as Shape
-  const frontGeo = new ShapeGeometry(printShape, seg)
-  planarUV(frontGeo, W - 2 * BEVEL, H - 2 * BEVEL)
-  const backGeo = frontGeo.clone()
-  planarUV(backGeo, W - 2 * BEVEL, H - 2 * BEVEL, 0)
-
-  const laminate = {
-    roughness: 0.34,
-    metalness: 0,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.1,
-    iridescence: 0.2,
-    iridescenceIOR: 1.35,
-    iridescenceThicknessMinimum: 180,
-    iridescenceThicknessMaximum: 460,
-    specularIntensity: 0.5,
-    envMapIntensity: 0.5,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
-  }
+  const frontGeo = cardGeos.front
+  const backGeo = cardGeos.back
+  const laminate = CARD_LAMINATE
   const frontMat = new MeshPhysicalMaterial({ ...laminate, map: frontTex })
   const backMat = new MeshPhysicalMaterial({ ...laminate, map: backTex, iridescence: 0.12, roughness: 0.4 })
 
