@@ -6,6 +6,8 @@ import AdminProductsTab from '@/components/store/admin/AdminProductsTab.vue'
 import AdminPaymentsTab from '@/components/store/admin/AdminPaymentsTab.vue'
 import AdminShippingTab from '@/components/store/admin/AdminShippingTab.vue'
 import AdminOrdersTab from '@/components/store/admin/AdminOrdersTab.vue'
+import AdminCouponsTab from '@/components/store/admin/AdminCouponsTab.vue'
+import AdminCustomersTab from '@/components/store/admin/AdminCustomersTab.vue'
 import { storeApi, StoreApiError, type AdminStoreConfig } from '@/services/storeApi'
 
 const TOKEN_KEY = 'dasti-admin-token'
@@ -76,6 +78,8 @@ async function loadConfig() {
   loadError.value = ''
   try {
     const res = await storeApi.getAdminConfig(token.value)
+    // Configuraciones guardadas antes de los cupones no traen la lista
+    if (!Array.isArray(res.config.coupons)) res.config.coupons = []
     original.value = clone(res.config)
     draft.value = clone(res.config)
     mpConfigured.value = res.mpConfigured
@@ -145,7 +149,9 @@ const tabs = [
   { id: 'productos', label: 'Productos' },
   { id: 'pagos', label: 'Pagos' },
   { id: 'envios', label: 'Envíos' },
+  { id: 'cupones', label: 'Cupones' },
   { id: 'pedidos', label: 'Pedidos' },
+  { id: 'clientes', label: 'Clientes' },
 ] as const
 type TabId = (typeof tabs)[number]['id']
 const tab = ref<TabId>('productos')
@@ -190,7 +196,7 @@ onBeforeUnmount(() => {
     <div v-if="!token" class="shell grid min-h-[70vh] place-items-center py-16">
       <form class="panel w-full max-w-[400px] p-6 sm:p-8" novalidate @submit.prevent="login">
         <h1 class="title-4 text-fg">Panel de la tienda</h1>
-        <p class="mt-2 text-sm text-fg-3">Precios, pagos, envíos y pedidos de la tienda en línea.</p>
+        <p class="mt-2 text-sm text-fg-3">Precios, pagos, envíos, cupones y pedidos de la tienda en línea.</p>
         <div class="mt-6">
           <label for="adm-pass" class="field-label">Contraseña</label>
           <input
@@ -268,7 +274,9 @@ onBeforeUnmount(() => {
           <AdminProductsTab v-if="tab === 'productos'" :config="draft" />
           <AdminPaymentsTab v-else-if="tab === 'pagos'" :config="draft" :mp-configured="mpConfigured" :webhook-signed="webhookSigned" />
           <AdminShippingTab v-else-if="tab === 'envios'" :config="draft" />
-          <AdminOrdersTab v-else :token="token" @unauthorized="(m: string) => handleAuthError(new StoreApiError(m, 401))" />
+          <AdminCouponsTab v-else-if="tab === 'cupones'" :config="draft" />
+          <AdminOrdersTab v-else-if="tab === 'pedidos'" :token="token" @unauthorized="(m: string) => handleAuthError(new StoreApiError(m, 401))" />
+          <AdminCustomersTab v-else :token="token" @unauthorized="(m: string) => handleAuthError(new StoreApiError(m, 401))" />
         </div>
       </template>
     </div>

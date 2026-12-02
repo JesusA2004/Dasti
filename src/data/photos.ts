@@ -81,6 +81,16 @@ export const photos = {
   equipoTrabajando: stock('equipo-trabajando', 2000, 1334, 'Equipo trabajando con laptops alrededor de una mesa de madera'),
   videollamada: stock('videollamada', 2000, 1500, 'Videollamada en laptop junto a una taza, atención remota'),
   escritorioLuz: stock('escritorio-luz', 2000, 1335, 'Escritorio iluminado con laptop, monitor y plantas junto a la ventana'),
+  /* Impresión 3D (Krea Lab) — Unsplash, licencia libre (Jakub Żerdzicki) */
+  impresora3dTaller: stock('impresora-3d-taller', 2000, 1334, 'Impresora 3D imprimiendo una pieza naranja en un taller con luz natural', '45% 45%'),
+  impresora3dBoquilla: stock('impresora-3d-boquilla', 2000, 1334, 'Cabezal de una impresora 3D sobre la cama de impresión', '55% 40%'),
+  /* Contabilidad y fiscal (Nexora) — Unsplash, licencia libre (ids HJckKnwCXxQ, JhevWHCbVyw, 3-Tc_5LROrM) */
+  firmaDocumentos: stock('firma-documentos', 2000, 1333, 'Dos personas revisan y firman documentos sobre una mesa con luz natural', '55% 50%'),
+  contabilidadCalculadora: stock('contabilidad-calculadora', 2000, 1333, 'Persona usando una calculadora en su escritorio junto a una taza', '60% 55%'),
+  calculoDeclaraciones: stock('calculo-declaraciones', 2000, 1333, 'Mano con un teléfono en modo calculadora sobre una carpeta de documentos', '50% 45%'),
+  /* Piezas impresas en 3D (Krea Lab) — Unsplash, licencia libre (ids ICfKwi-47tE, RNi-41epEh4) */
+  piezasFuncionales3d: stock('piezas-funcionales-3d', 2000, 1123, 'Engranes y piezas funcionales impresas en 3D sobre fondo claro'),
+  piezas3dColores: stock('piezas-3d-colores', 2000, 1123, 'Mesa con figuras y objetos de colores impresos en 3D', '50% 55%'),
 } satisfies Record<string, Photo>
 
 export type PhotoKey = keyof typeof photos

@@ -66,7 +66,7 @@ onUnmounted(() => {
       <div class="core-wrap" :style="pos(CX, CY)">
         <div class="core js-core diagram-fade" style="--d: 380ms">
           <span class="block font-display text-[1.2rem] font-semibold tracking-[-0.02em]">Tu empresa</span>
-          <span class="core-sub mt-1 block text-[0.78rem] leading-snug">Tu equipo, tus clientes y tu día a día</span>
+          <span class="core-sub mt-1 block text-[0.85rem] leading-snug">Tu equipo, tus clientes y tu día a día</span>
         </div>
       </div>
 
@@ -107,12 +107,12 @@ onUnmounted(() => {
         leave-active-class="transition duration-100"
         leave-to-class="opacity-0"
       >
-        <p v-if="current" :key="current.id" class="flex min-w-0 items-baseline gap-2 text-[0.88rem] leading-snug">
+        <p v-if="current" :key="current.id" class="flex min-w-0 items-baseline gap-2 text-[0.94rem] leading-snug">
           <span class="shrink-0 font-medium text-fg">{{ current.label }}.</span>
           <span class="text-fg-2">{{ current.desc }}</span>
           <ArrowUpRight :size="14" class="shrink-0 self-center text-fg-3" />
         </p>
-        <p v-else key="none" class="text-[0.88rem] leading-snug text-fg-3">
+        <p v-else key="none" class="text-[0.94rem] leading-snug text-fg-3">
           Pasa el cursor por cada parte para ver cómo te ayudamos.
         </p>
       </Transition>
@@ -199,7 +199,7 @@ onUnmounted(() => {
   border: 1px solid var(--c-line);
   background: var(--c-surface);
   color: var(--c-fg);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 500;
   line-height: 1.25;
   letter-spacing: -0.01em;

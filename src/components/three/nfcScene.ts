@@ -129,7 +129,7 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
     ;(m.material as Material | undefined)?.dispose?.()
   })
   scene.environment = envRT.texture
-  scene.environmentIntensity = 0.85
+  scene.environmentIntensity = 0.95
   scene.environmentRotation.set(0, 0.6, 0)
 
   const camera = new PerspectiveCamera(30, 1, 0.5, 120)
@@ -139,7 +139,15 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
   key.position.set(5, 7, 9)
   const rim = new DirectionalLight(new Color('#cfe2ff'), 1.4)
   rim.position.set(-7, 3, -6)
-  scene.add(key, rim)
+  // Relleno cálido desde abajo (como la luz que rebota en una mesa de madera)
+  const warm = new DirectionalLight(new Color('#ffd9b0'), 0.35)
+  warm.position.set(-4, -6, 6)
+  // Luz de estudio que recorre la tarjeta muy despacio: un brillo que se desliza
+  // sobre el laminado (sólo escritorio; en «lite» queda fija)
+  const sweep = new DirectionalLight(new Color('#e4eeff'), 0.75)
+  sweep.position.set(6, 2, 8)
+  scene.add(key, rim, warm, sweep)
+  const floating = !lite
 
   /* ── Texturas ── */
   const owned: Texture[] = []
@@ -523,8 +531,13 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
       }
     }
 
-    rig.rotation.set(s.pitch + s.pitchOff, s.yaw + s.spinAdd, 0, 'YXZ')
+    // Flotación suave (ingravidez) y luz que se desliza: sólo escritorio
+    const bob = floating && !dragging ? Math.sin(clock * 1.05) * 0.13 : 0
+    const roll = floating && !dragging ? Math.sin(clock * 0.62) * 0.022 : 0
+    if (floating) sweep.position.set(Math.cos(clock * 0.35) * 9, 2.5 + Math.sin(clock * 0.5) * 2, 7 + Math.sin(clock * 0.35) * 3)
+    rig.rotation.set(s.pitch + s.pitchOff + bob * 0.12, s.yaw + s.spinAdd, roll, 'YXZ')
     stage.position.x = s.x
+    stage.position.y = bob
 
     // Capas
     const e = easeInOut(Math.min(1, Math.max(0, s.explode)))
@@ -575,11 +588,11 @@ export async function createNfcScene(opts: NfcSceneOptions): Promise<NfcSceneCon
 
     // Sombra: se estrecha cuando la tarjeta está de canto
     const proj = Math.abs(Math.cos(s.yaw + s.spinAdd)) * W + 0.9 + e * 2.2
-    shadow.scale.set(proj * 1.15, 1.5 + e * 1.4, 1)
+    shadow.scale.set(proj * 1.15 * (1 - bob * 0.35), (1.5 + e * 1.4) * (1 - bob * 0.35), 1)
     shadow.position.x = s.x
 
     const after = s.yaw + s.pitch + s.x + s.explode + s.phone + s.dist + s.spinAdd + s.reserve
-    const moving = Math.abs(after - before) > 1e-5 || dragging || mode === 'spin' || waves.visible || s.swapT >= 0
+    const moving = Math.abs(after - before) > 1e-5 || dragging || floating || mode === 'spin' || waves.visible || s.swapT >= 0
     idleFrames = moving ? 0 : idleFrames + 1
 
     if (idleFrames < 3) {

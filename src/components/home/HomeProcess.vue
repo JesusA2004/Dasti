@@ -283,14 +283,14 @@ useGsap(root, ({ gsap, isDesktop }) => {
                 </div>
                 <div class="relative">
                   <span
-                    class="step-marker absolute left-[-60px] top-0 z-[1] grid h-10 w-10 place-items-center rounded-full border font-mono text-[0.78rem] font-medium tabular sm:left-[-68px]"
+                    class="step-marker absolute left-[-60px] top-0 z-[1] grid h-10 w-10 place-items-center rounded-full border font-mono text-[0.85rem] font-medium tabular sm:left-[-68px]"
                     :style="{ '--tone': toneVars[step.tone].c }"
                   >
                     {{ step.number }}
                   </span>
                   <h3 class="display-3 text-fg">{{ step.title }}</h3>
                 </div>
-                <p class="mt-4 max-w-md text-[0.98rem] leading-relaxed text-fg-2">{{ step.desc }}</p>
+                <p class="mt-4 max-w-md text-[1.04rem] leading-relaxed text-fg-2">{{ step.desc }}</p>
                 <p class="mt-6 text-sm font-medium text-fg-3">Lo que obtienes</p>
                 <ul class="mt-2.5 flex flex-wrap gap-2">
                   <li v-for="t in step.tags" :key="t" class="chip">{{ t }}</li>

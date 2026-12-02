@@ -109,9 +109,9 @@ onBeforeUnmount(() => window.clearTimeout(addedTimer))
       <div class="mt-auto pt-6">
         <div v-if="sellsOnline" class="flex flex-wrap items-center gap-2.5">
           <QtyStepper v-model="qty" :max="product.maxQty || 20" :label="`Cantidad de ${product.name}`" size="sm" />
-          <button type="button" class="btn btn-ink btn-plain btn-sm min-h-[44px] min-w-0 flex-1" @click="add">
+          <button type="button" class="btn btn-ink btn-plain btn-sm min-h-[44px] min-w-0 flex-1 whitespace-normal text-center leading-tight" @click="add">
             <component :is="added ? Check : ShoppingBag" :size="16" aria-hidden="true" />
-            {{ added ? 'Agregado al carrito' : 'Agregar al carrito' }}
+            {{ added ? 'Agregado' : 'Agregar' }}<span class="max-[400px]:hidden">&nbsp;al carrito</span>
           </button>
         </div>
         <a v-else :href="waUrl" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-plain w-full">

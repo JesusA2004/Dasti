@@ -49,7 +49,7 @@ const isLg = () => props.size === 'lg'
         </span>
         <span
           class="tabular shrink-0 font-display font-semibold tracking-tight text-fg"
-          :class="isLg() ? 'text-xl' : 'text-[0.95rem]'"
+          :class="isLg() ? 'text-xl' : 'text-[1.01rem]'"
         >
           {{ formatMXN(prices[m.id]) }}
         </span>

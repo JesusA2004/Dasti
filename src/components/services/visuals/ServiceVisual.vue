@@ -215,7 +215,7 @@ useGsap(root, ({ gsap, isDesktop }) => {
   flex-wrap: wrap;
   gap: 0.5rem 1.4rem;
   margin-top: 1.1rem;
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   line-height: 1.35;
   color: var(--sv-fg-2);
 }
@@ -229,7 +229,7 @@ useGsap(root, ({ gsap, isDesktop }) => {
   border-radius: 5px;
   background: var(--sv-accent);
   color: var(--sv-on-accent);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 

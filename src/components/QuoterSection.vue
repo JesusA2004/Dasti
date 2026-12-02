@@ -623,7 +623,7 @@ const onRadioKey = (e: KeyboardEvent) => {
       <div v-if="selectedCount > 0" class="fixed inset-x-3 bottom-3 z-40 lg:hidden">
         <div class="q-bar flex items-center justify-between gap-3 rounded-[var(--r-lg)] border border-transparent py-2 pl-4 pr-2 shadow-[var(--shadow-deep)] ">
           <div class="min-w-0">
-            <p class="text-[0.7rem] text-fg-3">{{ selectedCount }} {{ selectedCount === 1 ? 'servicio' : 'servicios' }}</p>
+            <p class="text-[0.8rem] text-fg-3">{{ selectedCount }} {{ selectedCount === 1 ? 'servicio' : 'servicios' }}</p>
             <p class="tabular truncate text-sm font-semibold">
               <template v-if="oneTimeTotal > 0">{{ formatMXN(oneTimeTotal) }}</template>
               <template v-if="monthlyTotal > 0">{{ oneTimeTotal > 0 ? ' + ' : '' }}{{ formatMXN(monthlyTotal) }}/mes</template>
@@ -655,10 +655,10 @@ const onRadioKey = (e: KeyboardEvent) => {
 .q-cat-head { border-bottom: 2px solid color-mix(in srgb, var(--area) 35%, var(--c-line)); }
 .q-cat-bar { width: 16px; height: 3px; border-radius: 2px; background: var(--area); flex-shrink: 0; }
 .q-tile { background: var(--area-soft); color: var(--area); }
-.q-label { margin-bottom: 0.75rem; font-size: 0.82rem; font-weight: 500; color: var(--c-fg-2); }
+.q-label { margin-bottom: 0.75rem; font-size: 0.88rem; font-weight: 500; color: var(--c-fg-2); }
 .q-summary { background: var(--c-sky-soft); }
 .q-bar { background: var(--c-surface); border-color: var(--c-line); }
-.q-label-ink { margin-bottom: 0.6rem; font-size: 0.75rem; color: var(--c-fg-3); }
+.q-label-ink { margin-bottom: 0.6rem; font-size: 0.82rem; color: var(--c-fg-3); }
 
 .q-steps {
   display: grid;
@@ -684,13 +684,13 @@ const onRadioKey = (e: KeyboardEvent) => {
   height: 26px;
   border-radius: 7px;
   border: 1px solid var(--c-line-2);
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--c-fg-3);
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 .q-step.is-done .q-step-dot, .q-step.is-current .q-step-dot { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
-.q-step-label { font-size: 0.82rem; font-weight: 500; line-height: 1.25; color: var(--c-fg-3); }
+.q-step-label { font-size: 0.88rem; font-weight: 500; line-height: 1.25; color: var(--c-fg-3); }
 .q-step.is-done .q-step-label, .q-step.is-current .q-step-label { color: var(--c-fg); }
 
 .q-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }

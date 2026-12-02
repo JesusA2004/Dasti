@@ -92,7 +92,7 @@ const modes = [
             </template>
           </svg>
           <h3 class="title-4 mt-7 text-fg">{{ m.title }}</h3>
-          <p class="mt-2 text-[0.94rem] leading-relaxed text-fg-2">{{ m.desc }}</p>
+          <p class="mt-2 text-[1rem] leading-relaxed text-fg-2">{{ m.desc }}</p>
         </li>
       </ul>
 
@@ -110,7 +110,7 @@ const modes = [
         </svg>
         <div>
           <h3 class="title-4 text-fg">¿Necesitas factura?</h3>
-          <p class="mt-2 max-w-[62ch] text-[0.97rem] leading-relaxed text-fg-2">
+          <p class="mt-2 max-w-[62ch] text-[1.03rem] leading-relaxed text-fg-2">
             DASTI puede emitir CFDI (Comprobante Fiscal Digital por Internet) cuando tú o tu empresa lo requieran.
             Solicita factura al comprar o te damos tu ticket de compra.
           </p>

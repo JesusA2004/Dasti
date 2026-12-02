@@ -3,13 +3,17 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { AlertCircle, CircleCheck, CircleX, Clock, FileText, LoaderCircle, Printer, RefreshCw, SearchX } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
+import OrderTimeline from '@/components/store/OrderTimeline.vue'
+import NfcClientPortal from '@/components/products/NfcClientPortal.vue'
 import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
 import { money, storeApi, StoreApiError, type PublicOrder } from '@/services/storeApi'
 import { useCartStore } from '@/stores/cart'
+import { useAccountStore } from '@/stores/account'
 
 const props = defineProps<{ id: string }>()
 const route = useRoute()
 const cart = useCartStore()
+const account = useAccountStore()
 
 const key = computed(() => (typeof route.query.k === 'string' ? route.query.k : ''))
 const order = ref<PublicOrder | null>(null)
@@ -78,6 +82,15 @@ const paymentText = computed(() => {
   const months = p.installments && p.installments > 1 ? ` · ${p.installments} meses` : ''
   return `${type}${brand ? ` ${brand}` : ''}${months}`
 })
+const fstatus = computed(() => order.value?.fulfillment?.status || 'recibido')
+const view2 = computed(() => {
+  // Cuando el pedido ya avanzó, el encabezado lo dice en vez de «Pago confirmado»
+  const f = order.value?.fulfillment
+  if (kind.value !== 'approved' || !f || f.status === 'recibido') return view.value
+  if (f.status === 'cancelado') return { icon: CircleX, title: 'Pedido cancelado', tone: 'text-fg-2', text: 'Este pedido se canceló. Abajo tienes el detalle; si tienes dudas, escríbenos.' }
+  if (f.status === 'entregado') return { icon: CircleCheck, title: 'Pedido entregado', tone: 'text-accent', text: `Gracias${order.value?.customerName ? `, ${order.value.customerName}` : ''}. Esperamos que tus tarjetas ya estén trabajando para tu negocio.` }
+  return { icon: CircleCheck, title: f.label || 'Tu pedido va avanzando', tone: 'text-accent', text: 'Aquí puedes ver en qué paso va tu pedido. Te avisamos cuando cambie.' }
+})
 const deliveryText = computed(() => order.value?.delivery || order.value?.breakdown?.shipping.label || '')
 const invoiceRequested = computed(() => order.value?.billing?.mode === 'invoice')
 const printTicket = () => window.print()
@@ -119,6 +132,7 @@ function refresh() {
 }
 
 onMounted(() => {
+  void account.init()
   if (!key.value) {
     notFound.value = true
     loading.value = false
@@ -158,9 +172,9 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
       <template v-else>
         <section class="no-print" aria-labelledby="order-title" aria-live="polite">
-          <component :is="view.icon" :size="34" :class="view.tone" aria-hidden="true" :stroke-width="1.6" />
-          <h1 id="order-title" class="display-3 mt-6 max-w-[22ch] text-fg">{{ view.title }}</h1>
-          <p class="lead mt-4 max-w-[56ch]">{{ view.text }}</p>
+          <component :is="view2.icon" :size="34" :class="view2.tone" aria-hidden="true" :stroke-width="1.6" />
+          <h1 id="order-title" class="display-3 mt-6 max-w-[22ch] text-fg">{{ view2.title }}</h1>
+          <p class="lead mt-4 max-w-[56ch]">{{ view2.text }}</p>
           <p class="mt-5 text-sm text-fg-3">
             Pedido <span class="mono tabular text-fg-2">{{ order.id }}</span>
             · {{ new Date(order.createdAt).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' }) }}
@@ -184,16 +198,45 @@ onBeforeUnmount(() => window.clearTimeout(timer))
         </section>
 
         <div class="mt-14 grid gap-8 md:grid-cols-12">
-          <!-- Próximos pasos (sólo si el pago está confirmado) -->
-          <section v-if="kind === 'approved'" class="no-print md:col-span-5" aria-labelledby="next-title">
-            <h2 id="next-title" class="text-lg font-semibold text-fg">Lo que sigue</h2>
-            <ol class="mt-5 space-y-4">
-              <li v-for="(s, i) in nextSteps" :key="i" class="flex gap-4 text-sm leading-relaxed text-fg-2">
-                <span class="mono tabular mt-px text-fg-3" aria-hidden="true">{{ i + 1 }}</span>
-                <span>{{ s }}</span>
-              </li>
-            </ol>
-          </section>
+          <!-- Seguimiento (sólo si el pago está confirmado) -->
+          <div v-if="kind === 'approved'" class="no-print space-y-10 md:col-span-5">
+            <section class="track-card" aria-labelledby="track-title">
+              <h2 id="track-title" class="text-lg font-semibold text-fg">¿Cómo va tu pedido?</h2>
+              <OrderTimeline
+                class="mt-6"
+                heading-id="track-title"
+                :fulfillment="order.fulfillment"
+                :method="order.breakdown?.shipping.method"
+                :received-at="order.payment?.approvedAt || order.createdAt"
+              />
+            </section>
+            <section v-if="fstatus === 'recibido'" aria-labelledby="next-title">
+              <h2 id="next-title" class="text-lg font-semibold text-fg">Lo que sigue</h2>
+              <ol class="mt-5 space-y-4">
+                <li v-for="(s, i) in nextSteps" :key="i" class="flex gap-4 text-sm leading-relaxed text-fg-2">
+                  <span class="mono tabular mt-px text-fg-3" aria-hidden="true">{{ i + 1 }}</span>
+                  <span>{{ s }}</span>
+                </li>
+              </ol>
+            </section>
+            <div class="acct-hint">
+              <template v-if="account.loggedIn">
+                <p class="text-sm leading-relaxed text-fg-2">Este y tus demás pedidos están en tu cuenta.</p>
+                <RouterLink to="/cuenta/pedidos" class="btn btn-line btn-sm btn-plain mt-3">Ver todos mis pedidos</RouterLink>
+              </template>
+              <template v-else>
+                <p class="text-sm leading-relaxed text-fg-2">
+                  Guarda este enlace para volver a consultar tu pedido, o búscalo en
+                  <RouterLink to="/rastreo" class="link-u text-fg">Rastrear pedido</RouterLink>
+                  con tu número de pedido y tu correo.
+                </p>
+                <RouterLink :to="{ path: '/cuenta', query: { modo: 'registro' } }" class="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                  Crea tu cuenta para tener tus pedidos en un solo lugar
+                </RouterLink>
+              </template>
+            </div>
+            <NfcClientPortal v-if="fstatus !== 'cancelado'" variant="compact" heading-level="h2" />
+          </div>
 
           <!-- Pago confirmado: ticket de compra imprimible -->
           <section v-if="kind === 'approved' && order.breakdown" class="md:col-span-7" aria-labelledby="ticket-title">
@@ -253,6 +296,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
                     <td class="tabular py-2 text-center text-fg">{{ l.qty }}</td>
                     <td class="tabular py-2 text-right text-fg">{{ money(l.total) }}</td>
                   </tr>
+                  <tr v-if="order.breakdown.discount">
+                    <td class="py-2 pr-3 text-fg-2" colspan="2">Descuento · {{ order.breakdown.discount.label }}</td>
+                    <td class="tabular py-2 text-right text-fg">−{{ money(order.breakdown.discount.amount) }}</td>
+                  </tr>
                   <tr>
                     <td class="pb-4 pt-2 pr-3 text-fg-2" colspan="2">Envío<template v-if="shippingText"> · {{ shippingText }}</template></td>
                     <td class="tabular pb-4 pt-2 text-right text-fg">{{ order.breakdown.shipping.cost === 0 ? 'Sin costo' : money(order.breakdown.shipping.cost) }}</td>
@@ -295,6 +342,10 @@ onBeforeUnmount(() => window.clearTimeout(timer))
             </ul>
             <dl class="mt-4 space-y-2 text-sm">
               <div class="flex justify-between gap-4"><dt class="text-fg-2">Subtotal</dt><dd class="tabular text-fg">{{ money(order.breakdown.subtotal) }}</dd></div>
+              <div v-if="order.breakdown.discount" class="flex justify-between gap-4">
+                <dt class="text-fg-2">Descuento · {{ order.breakdown.discount.label }}</dt>
+                <dd class="tabular shrink-0 text-fg">−{{ money(order.breakdown.discount.amount) }}</dd>
+              </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-fg-2">Entrega <span class="text-fg-3">{{ shippingText }}</span></dt>
                 <dd class="tabular text-fg">{{ order.breakdown.shipping.cost === 0 ? 'Sin costo' : money(order.breakdown.shipping.cost) }}</dd>
@@ -312,6 +363,18 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 </template>
 
 <style scoped>
+.track-card {
+  border-radius: var(--r-xl);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(18px, 3vw, 28px);
+}
+.acct-hint {
+  border-radius: var(--r-lg);
+  background: var(--c-sky-soft);
+  padding: 16px 18px;
+}
 .ticket {
   border-radius: var(--r-lg);
   border: 1px solid var(--c-line-2);
@@ -326,7 +389,19 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 @media print {
   body * { visibility: hidden !important; }
   .ticket, .ticket * { visibility: visible !important; }
-  .ticket {
+  .track-card {
+  border-radius: var(--r-xl);
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  box-shadow: var(--shadow-soft);
+  padding: clamp(18px, 3vw, 28px);
+}
+.acct-hint {
+  border-radius: var(--r-lg);
+  background: var(--c-sky-soft);
+  padding: 16px 18px;
+}
+.ticket {
     position: absolute;
     left: 0;
     top: 0;

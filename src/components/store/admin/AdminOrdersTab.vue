@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { ChevronDown, LoaderCircle, RefreshCw } from '@lucide/vue'
+import AdminFulfillmentEditor from '@/components/store/admin/AdminFulfillmentEditor.vue'
 import {
+  FULFILLMENT_LABEL,
   money,
   ORDER_STATUS_LABEL,
   SAT_REGIMENES,
@@ -10,6 +12,7 @@ import {
   storeApi,
   StoreApiError,
   type AdminOrder,
+  type FulfillmentStatus,
 } from '@/services/storeApi'
 
 const props = defineProps<{ token: string }>()
@@ -39,6 +42,12 @@ const usoLabel = (c?: string) => (c ? `${c} ${SAT_USOS_CFDI.find((u) => u.code =
 const billingShort = (o: AdminOrder) => (o.billing?.mode === 'invoice' ? 'Factura' : o.billing?.mode === 'ticket' ? 'Ticket' : o.customer.invoice ? 'Factura' : '')
 const fmtDate = (iso: string) => new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
 const statusLabel = (s: string) => ORDER_STATUS_LABEL[s] ?? s
+const canTrack = (o: AdminOrder) => o.status === 'approved' || o.status === 'review' || !!o.fulfillment
+const fulfillmentLabel = (o: AdminOrder) => (o.fulfillment ? FULFILLMENT_LABEL[o.fulfillment.status as FulfillmentStatus] ?? o.fulfillment.status : '')
+function onSaved(o: AdminOrder) {
+  const i = orders.value.findIndex((x) => x.id === o.id)
+  if (i >= 0) orders.value[i] = o
+}
 const statusClass = (s: string) => (s === 'approved' ? '!border-accent/40 !text-accent' : s === 'rejected' || s === 'cancelled' ? '!text-fg-3' : '')
 
 onMounted(load)
@@ -84,6 +93,8 @@ onMounted(load)
             <span class="tabular hidden text-right font-semibold text-fg lg:block">{{ money(o.breakdown.total) }}</span>
             <span class="flex flex-wrap gap-1.5 max-lg:col-span-2">
               <span class="chip !py-0.5" :class="statusClass(o.status)">{{ statusLabel(o.status) }}</span>
+              <span v-if="fulfillmentLabel(o)" class="chip !py-0.5">{{ fulfillmentLabel(o) }}</span>
+              <span v-if="o.breakdown.discount" class="chip !py-0.5" :title="o.breakdown.discount.label">Descuento</span>
               <span v-if="billingShort(o)" class="chip !py-0.5">{{ billingShort(o) }}</span>
             </span>
             <ChevronDown :size="16" class="hidden text-fg-3 transition-transform lg:block" :class="openId === o.id ? 'rotate-180' : ''" aria-hidden="true" />
@@ -116,6 +127,10 @@ onMounted(load)
                 <li v-for="l in o.breakdown.lines" :key="`${l.productId}:${l.variantId}`" class="flex justify-between gap-3">
                   <span>{{ l.qty }} × {{ l.name }} ({{ l.variant }})</span><span class="tabular">{{ money(l.total) }}</span>
                 </li>
+                <li v-if="o.breakdown.discount" class="flex justify-between gap-3">
+                  <span>Descuento · {{ o.breakdown.discount.label }} <span class="mono text-fg-3">{{ o.breakdown.discount.code }}</span></span>
+                  <span class="tabular">−{{ money(o.breakdown.discount.amount) }}</span>
+                </li>
                 <li class="flex justify-between gap-3">
                   <span>{{ o.breakdown.shipping.label || 'Entrega' }}<template v-if="o.breakdown.shipping.distanceKm"> · ~{{ Math.round(o.breakdown.shipping.distanceKm) }} km</template></span>
                   <span class="tabular">{{ money(o.breakdown.shipping.cost) }}</span>
@@ -125,11 +140,16 @@ onMounted(load)
                   <span>DASTI recibe (estimado)</span><span class="tabular">{{ money(o.breakdown.estimatedNet) }}</span>
                 </li>
               </ul>
+              <p v-if="o.accountId" class="mt-3 text-fg-3">Compró con su cuenta de cliente.</p>
               <p v-if="o.payment" class="mt-3 text-fg-3">
                 Pago Mercado Pago <span class="mono tabular">{{ o.payment.id }}</span>
                 <template v-if="o.payment.method"> · {{ o.payment.method }}</template>
                 <template v-if="o.payment.installments && o.payment.installments > 1"> · {{ o.payment.installments }} meses</template>
               </p>
+            </div>
+            <div class="md:col-span-2">
+              <AdminFulfillmentEditor v-if="canTrack(o)" :order="o" :token="token" @saved="onSaved" @unauthorized="(m: string) => emit('unauthorized', m)" />
+              <p v-else class="text-fg-3">El seguimiento se activa cuando el pago está confirmado.</p>
             </div>
           </div>
         </li>

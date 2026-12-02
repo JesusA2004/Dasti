@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ArrowUpRight, ShoppingBag } from '@lucide/vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import { ref } from 'vue'
+import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import { NFC_PRICING, nfcIndividual } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
 
@@ -11,6 +13,10 @@ import { formatMXN } from '@/utils/format'
  * La home se centra en los servicios de TI; esto es un complemento.
  */
 const fromPrice = `${formatMXN(nfcIndividual.fromPrice)} ${NFC_PRICING.currency}`
+
+/* Las dos fotos reales se desplazan a distinto ritmo con el scroll (sólo escritorio) */
+const photosRef = ref<HTMLElement>()
+usePhotoParallax(photosRef, 14)
 </script>
 
 <template>
@@ -43,13 +49,17 @@ const fromPrice = `${formatMXN(nfcIndividual.fromPrice)} ${NFC_PRICING.currency}
         </div>
 
         <!-- Fotos reales, completas: columnas proporcionales a cada foto (3:4 y 9:16) -->
-        <div class="real-photos lg:col-span-6 xl:col-span-6 xl:col-start-7">
+        <div ref="photosRef" class="real-photos lg:col-span-6 xl:col-span-6 xl:col-start-7">
           <SitePhoto
+            v-reveal="'image'"
+            data-par="0.6"
             photo="nfcSoportes"
             sizes="(min-width: 1024px) 26vw, 56vw"
             caption="Tarjetas NFC hechas por DASTI."
           />
           <SitePhoto
+            v-reveal="{ variant: 'image', delay: 120 }"
+            data-par="1.4"
             photo="nfcRedes"
             sizes="(min-width: 1024px) 20vw, 44vw"
             caption="Una para cada red."

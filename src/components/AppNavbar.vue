@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowUpRight, ChevronDown, X } from '@lucide/vue'
+import { ArrowUpRight, ChevronDown, PackageSearch, UserRound, X } from '@lucide/vue'
 import ThemeSelector from '@/components/ThemeSelector.vue'
 import CartButton from '@/components/store/CartButton.vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { mainNav, quoterCta, type NavItem } from '@/data/navigation'
 import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
+import { useAccountStore } from '@/stores/account'
 
 /**
  * Navegación principal.
@@ -16,6 +17,11 @@ import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
  * - Todo se genera desde src/data/navigation.ts (nuevos elementos aparecen solos).
  */
 const route = useRoute()
+const account = useAccountStore()
+/** «Mi cuenta»: con sesión lleva directo a los pedidos */
+const accountHref = computed(() => (account.loggedIn ? '/cuenta/pedidos' : '/cuenta'))
+const accountLabel = computed(() => (account.loggedIn && account.firstName ? account.firstName : 'Mi cuenta'))
+const accountAria = computed(() => (account.loggedIn ? `Mi cuenta, sesión de ${account.firstName}` : 'Mi cuenta: iniciar sesión o crear cuenta'))
 
 const isScrolled = ref(false)
 const isHidden = ref(false)
@@ -164,6 +170,7 @@ watch(
 const sheetItems = computed(() => mainNav)
 
 onMounted(() => {
+  void account.init()
   lastY = window.scrollY
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeydown)
@@ -196,7 +203,7 @@ onUnmounted(() => {
         </RouterLink>
 
         <!-- Escritorio -->
-        <nav class="ml-6 hidden lg:block xl:ml-10" aria-label="Navegación principal">
+        <nav class="ml-2 hidden min-w-0 lg:block xl:ml-10" aria-label="Navegación principal">
           <ul class="flex items-center">
             <li
               v-for="item in mainNav"
@@ -272,10 +279,20 @@ onUnmounted(() => {
         <!-- Acciones -->
         <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
           <span class="hidden sm:contents"><ThemeSelector /></span>
+          <RouterLink
+            :to="accountHref"
+            class="acct-btn"
+            :class="{ 'is-active': route.path.startsWith('/cuenta') }"
+            :aria-label="accountAria"
+            :aria-current="route.path.startsWith('/cuenta') ? 'page' : undefined"
+          >
+            <UserRound :size="18" aria-hidden="true" />
+            <span class="acct-label">{{ accountLabel }}</span>
+          </RouterLink>
           <CartButton />
-          <RouterLink :to="quoterCta.href" class="btn btn-accent btn-sm hidden min-h-[40px] sm:inline-flex">
+          <RouterLink :to="quoterCta.href" class="btn btn-accent btn-sm cta-btn hidden min-h-[40px] sm:inline-flex">
             Cotizar
-            <span class="btn-orb"><ArrowUpRight :size="15" /></span>
+            <span class="btn-orb cta-orb"><ArrowUpRight :size="15" /></span>
           </RouterLink>
           <button
             ref="menuBtnRef"
@@ -355,6 +372,22 @@ onUnmounted(() => {
         </nav>
 
         <div class="shell sheet-item shrink-0 pb-[calc(24px+env(safe-area-inset-bottom))] pt-8" :style="{ '--i': sheetItems.length }">
+          <div class="mb-5 grid gap-2 min-[420px]:grid-cols-2">
+            <RouterLink :to="accountHref" class="sheet-acct" :aria-current="route.path.startsWith('/cuenta') ? 'page' : undefined">
+              <UserRound :size="18" class="shrink-0 text-accent" aria-hidden="true" />
+              <span class="min-w-0">
+                <span class="block truncate font-medium text-fg">{{ account.loggedIn ? `Hola, ${account.firstName}` : 'Mi cuenta' }}</span>
+                <span class="block text-[0.8rem] text-fg-3">{{ account.loggedIn ? 'Mis pedidos y datos' : 'Inicia sesión o crea tu cuenta' }}</span>
+              </span>
+            </RouterLink>
+            <RouterLink to="/rastreo" class="sheet-acct" :aria-current="route.path === '/rastreo' ? 'page' : undefined">
+              <PackageSearch :size="18" class="shrink-0 text-coral" aria-hidden="true" />
+              <span class="min-w-0">
+                <span class="block font-medium text-fg">Rastrear pedido</span>
+                <span class="block text-[0.8rem] text-fg-3">Con tu número y correo</span>
+              </span>
+            </RouterLink>
+          </div>
           <div class="grid gap-2.5 min-[420px]:grid-cols-2">
             <RouterLink :to="quoterCta.href" class="btn btn-accent">
               {{ quoterCta.name }}
@@ -480,6 +513,47 @@ onUnmounted(() => {
 }
 @media (min-width: 1024px) {
   .menu-btn-open { display: none; }
+}
+
+/* Mi cuenta: icono solo; con nombre desde 1280px */
+.acct-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--c-line-2);
+  background: var(--c-surface);
+  color: var(--c-fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease;
+}
+.acct-btn:hover { border-color: var(--c-fg-3); }
+.acct-btn.is-active { border-color: var(--c-accent); }
+.acct-label { display: none; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 1280px) {
+  .acct-label { display: inline; }
+}
+.sheet-acct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-line-2);
+  background: var(--c-surface);
+}
+.sheet-acct[aria-current='page'] { border-color: var(--c-accent); }
+
+/* 1024–1279px: la barra completa cabe sin desbordar */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .nav-link { padding: 0 8px; }
+  .cta-orb { display: none; }
 }
 .burger { display: grid; gap: 5px; width: 18px; }
 .burger span { display: block; height: 1.5px; background: currentColor; border-radius: 2px; }

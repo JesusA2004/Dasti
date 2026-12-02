@@ -105,9 +105,9 @@ useGsap(root, ({ gsap }) => {
               <path data-draw pathLength="1" d="M26 32l4 4 8-8" />
             </template>
           </svg>
-          <p class="mono tabular mt-6 text-[0.8rem] text-fg-3">{{ s.n }}</p>
+          <p class="mono tabular mt-6 text-[0.86rem] text-fg-3">{{ s.n }}</p>
           <h3 class="title-4 mt-2 text-fg">{{ s.title }}</h3>
-          <p class="mt-2 max-w-[34ch] text-[0.94rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+          <p class="mt-2 max-w-[34ch] text-[1rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
         </li>
       </ol>
     </div>

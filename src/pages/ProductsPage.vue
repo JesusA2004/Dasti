@@ -5,6 +5,7 @@ import '@/components/home/visuals/visuals.css'
 import { useAmbient } from '@/components/home/visuals/useAmbient'
 import { useGsap } from '@/composables/useGsap'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 import { NFC_PRICING, NFC_STAND, nfcCardTypes, nfcIndividual } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
 
@@ -52,7 +53,9 @@ useGsap(photos, ({ gsap, isDesktop }) => {
 <template>
   <div class="pt-[96px]">
     <!-- ─── Encabezado ─── -->
-    <section class="shell pb-12 pt-10 sm:pt-16" aria-labelledby="products-title">
+    <section class="relative" aria-labelledby="products-title">
+      <AmbientField tones="wood,accent,sun" :density="1.8" />
+    <div class="shell relative pb-12 pt-10 sm:pt-16">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 id="products-title" class="display-1 text-fg lg:col-span-7">
           <span class="sr-only">Productos DASTI, tarjetas NFC y tienda en línea: </span>
@@ -64,6 +67,7 @@ useGsap(photos, ({ gsap, isDesktop }) => {
           inteligentes NFC, que ya puedes comprar en línea.
         </p>
       </div>
+    </div>
     </section>
 
     <!-- ─── Tarjetas NFC ─── -->
@@ -144,9 +148,9 @@ useGsap(photos, ({ gsap, isDesktop }) => {
           </svg></div>
           <ol class="grid gap-8 md:mt-6 md:grid-cols-4 md:gap-6">
             <li v-for="(s, i) in storeSteps" :key="s.title" v-reveal="{ variant: 'fade', delay: i * 90 }" class="border-l border-line-2 pl-5 md:border-l-0 md:pl-0">
-              <p class="mono tabular text-[0.8rem]" :class="i === 2 ? 'text-accent' : 'text-fg-3'">0{{ i + 1 }}</p>
+              <p class="mono tabular text-[0.86rem]" :class="i === 2 ? 'text-accent' : 'text-fg-3'">0{{ i + 1 }}</p>
               <h3 class="title-4 mt-2 text-fg">{{ s.title }}</h3>
-              <p class="mt-1.5 text-[0.94rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+              <p class="mt-1.5 text-[1rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
             </li>
           </ol>
           <div class="mt-10 flex flex-col gap-5 border-t border-line pt-7 sm:flex-row sm:items-center sm:justify-between">
@@ -169,7 +173,7 @@ useGsap(photos, ({ gsap, isDesktop }) => {
       <div class="grid gap-6 border-t border-line pt-10 lg:grid-cols-12 lg:items-center">
         <div class="lg:col-span-8">
           <h2 id="products-next-title" class="title-4 text-fg">Nuevas líneas de producto se publicarán aquí.</h2>
-          <p class="mt-2 text-[0.97rem] text-fg-2">¿Buscas una solución tecnológica específica? Escríbenos y la revisamos contigo.</p>
+          <p class="mt-2 text-[1.03rem] text-fg-2">¿Buscas una solución tecnológica específica? Escríbenos y la revisamos contigo.</p>
         </div>
         <div class="lg:col-span-4 lg:text-right">
           <RouterLink to="/contacto" class="btn btn-line">

@@ -80,6 +80,25 @@ module.exports = {
       { id: 'jojutla', name: 'Jojutla', lat: 18.6153, lng: -99.18 },
     ],
   },
+  /** Cupones y promociones (se administran en /admin/tienda). Ejemplo apagado. */
+  coupons: [
+    {
+      code: 'BIENVENIDA10',
+      label: '10% en tu primera compra',
+      type: 'percent',
+      value: 10,
+      auto: false,
+      minSubtotal: 0,
+      productIds: [],
+      startsAt: '',
+      endsAt: '',
+      maxUses: 0,
+      perCustomer: 1,
+      accountOnly: true,
+      firstOrderOnly: true,
+      active: false,
+    },
+  ],
   products: [
     {
       id: 'nfc-individual',

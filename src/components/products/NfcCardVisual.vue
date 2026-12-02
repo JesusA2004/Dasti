@@ -248,7 +248,7 @@ const qr = Array.from({ length: SIZE * SIZE }, (_, i) => {
   padding: 0.4rem 1rem;
   border-radius: 999px;
   border: 1px solid currentColor;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 600;
   opacity: 0.85;
   transition: opacity 0.25s ease, transform 0.25s ease;

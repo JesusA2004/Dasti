@@ -90,7 +90,7 @@ const scrollToPrices = () => {
           <li v-for="b in lm.benefits" :key="b.id" class="bg-[#071426] p-5">
             <component :is="benefitIcons[b.id]" :size="18" class="text-signal" aria-hidden="true" />
             <p class="mt-4 text-sm font-semibold text-on-ink">{{ b.title }}</p>
-            <p class="mt-1 text-[0.82rem] leading-snug text-on-ink-3">{{ b.desc }}</p>
+            <p class="mt-1 text-[0.88rem] leading-snug text-on-ink-3">{{ b.desc }}</p>
           </li>
         </ul>
 

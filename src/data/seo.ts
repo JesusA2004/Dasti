@@ -87,7 +87,7 @@ export const seoRoutes = {
     path: '/alianzas',
     title: 'Alianzas estratégicas | DASTI',
     description:
-      'Especialistas independientes que complementan los servicios de TI de DASTI para empresas, como consultoría contable y fiscal.',
+      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D con envíos a todo México (Krea Lab) y, muy pronto, eventos.',
   },
   tienda: {
     path: '/tienda',
@@ -98,6 +98,9 @@ export const seoRoutes = {
   },
   checkout: { path: '/tienda/checkout', title: 'Finalizar compra | DASTI', description: 'Finaliza tu compra en la tienda DASTI.', noindex: true },
   pedido: { path: '/tienda/pedido', title: 'Estado de tu pedido | DASTI', description: 'Consulta el estado de tu pedido en DASTI.', noindex: true },
+  cuenta: { path: '/cuenta', title: 'Mi cuenta | DASTI', description: 'Inicia sesión o crea tu cuenta para seguir tus pedidos de la tienda DASTI.', noindex: true },
+  cuentaPedidos: { path: '/cuenta/pedidos', title: 'Mis pedidos | DASTI', description: 'Tus pedidos de la tienda DASTI y su seguimiento.', noindex: true },
+  rastreo: { path: '/rastreo', title: 'Rastrea tu pedido | DASTI', description: 'Consulta cómo va tu pedido de la tienda DASTI con tu número de pedido y tu correo.', noindex: true },
   admin: { path: '/admin/tienda', title: 'Panel de la tienda | DASTI', description: 'Panel privado.', noindex: true },
 } satisfies Record<string, RouteSEO>
 

@@ -45,3 +45,10 @@ server/.env
 
 # Datos de la tienda (configuración y pedidos)
 server/data/
+
+# API Laravel (api/) — además de api/.gitignore (vendor, .env, storage)
+api/.env
+api/vendor/
+api/storage/logs/*.log
+api/.phpunit.result.cache
+api/.phpunit.cache/

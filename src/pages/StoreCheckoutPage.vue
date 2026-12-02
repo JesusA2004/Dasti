@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { ArrowLeft, CreditCard, FileText, Info, LoaderCircle, LocateFixed, MapPin, ReceiptText, ShoppingBag, Store, Truck } from '@lucide/vue'
+import { ArrowLeft, CreditCard, FileText, Info, LoaderCircle, LocateFixed, MapPin, ReceiptText, ShoppingBag, Store, Truck, UserRound } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
+import CouponField from '@/components/store/CouponField.vue'
 import { buildWhatsAppUrl } from '@/config/contact'
 import {
   money,
@@ -17,8 +18,10 @@ import {
   type ShippingRequest,
 } from '@/services/storeApi'
 import { useCartStore } from '@/stores/cart'
+import { useAccountStore } from '@/stores/account'
 
 const cart = useCartStore()
+const account = useAccountStore()
 const cfg = computed(() => cart.config)
 const mp = computed(() => cfg.value?.payments.mercadoPago)
 const onlinePayment = computed(() => !!mp.value?.enabled)
@@ -116,8 +119,18 @@ function requestQuote() {
     const ctrl = new AbortController()
     controller = ctrl
     try {
-      quote.value = await storeApi.quote(cart.items, ship, ctrl.signal)
+      const email = form.email.trim()
+      const b = await storeApi.quote(cart.items, ship, ctrl.signal, {
+        couponCode: cart.couponCode,
+        email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : undefined,
+        token: account.token,
+      })
+      quote.value = b
       quoteError.value = ''
+      if (b.couponError && cart.couponCode) {
+        couponError.value = b.couponError
+        cart.setCoupon('')
+      }
     } catch (e) {
       if ((e as Error).name === 'AbortError') return
       quote.value = null
@@ -128,7 +141,18 @@ function requestQuote() {
   }, 280)
 }
 
-watch([() => JSON.stringify(cart.items), () => JSON.stringify(shippingRequest.value), cfg], requestQuote, { immediate: true })
+/* ── Código de descuento ───────────────────────────────────────────── */
+const couponError = ref('')
+function applyCoupon(code: string) {
+  couponError.value = ''
+  if (code.toUpperCase() === cart.couponCode) return requestQuote()
+  cart.setCoupon(code)
+}
+function removeCoupon() {
+  couponError.value = ''
+  cart.setCoupon('')
+}
+const discount = computed(() => quote.value?.discount ?? null)
 onBeforeUnmount(() => {
   window.clearTimeout(quoteTimer)
   controller?.abort()
@@ -164,6 +188,30 @@ watch([form, billing], () => {
     /* almacenamiento no disponible */
   }
 })
+/* Con la sesión iniciada, llenamos lo que falte con los datos de la cuenta */
+function prefillFromAccount() {
+  const c = account.customer
+  if (!c) return
+  if (!form.name.trim()) form.name = c.name
+  if (!form.email.trim()) form.email = c.email
+  if (!form.phone.trim() && c.phone) form.phone = c.phone
+}
+watch(() => account.customer, prefillFromAccount, { immediate: true })
+
+/* Cotiza al cambiar carrito, entrega, código, sesión o correo (algunos códigos dependen del correo) */
+watch(
+  [
+    () => JSON.stringify(cart.items),
+    () => JSON.stringify(shippingRequest.value),
+    cfg,
+    () => cart.couponCode,
+    () => account.token,
+    () => (cfg.value?.couponsEnabled || cfg.value?.promotions?.length ? form.email.trim().toLowerCase() : ''),
+  ],
+  requestQuote,
+  { immediate: true },
+)
+
 /* El correo para la factura se llena con el del cliente mientras no lo cambie */
 watch(
   () => form.email,
@@ -252,7 +300,8 @@ const whatsappOrderUrl = computed(() => {
     ...lines,
     '',
     `Entrega: ${shipText}${zone ? ` — ${zone}` : ''}`,
-    q ? `Productos + envío: ${money(q.subtotal + q.shipping.cost)}` : `Productos: ${money(cart.catalogSubtotal)}`,
+    q?.discount ? `Descuento (${q.discount.label}${q.discount.auto ? '' : `, código ${q.discount.code}`}): −${money(q.discount.amount)}` : '',
+    q ? `Total: ${money(q.total)}` : `Productos: ${money(cart.catalogSubtotal)}`,
     '',
     form.name.trim() ? `Nombre: ${form.name.trim()}` : '',
     phoneDigits.value.length === 10 ? `Teléfono: ${phoneDigits.value}` : '',
@@ -293,13 +342,14 @@ async function pay() {
       phone: phoneDigits.value,
       address: needsAddress.value ? form.address.trim() : '',
       notes: form.notes.trim(),
-    }, billingRequest())
+    }, billingRequest(), { couponCode: cart.couponCode, token: account.token })
     window.location.assign(res.initPoint)
     // Se queda en estado "enviando" mientras el navegador sale de la página
   } catch (e) {
     submitting.value = false
     const err = e as StoreApiError
     payError.value = err.message
+    if (err.status === 401) account.logout()
     if (err.status === 503 || err.status === 502 || (err.status === 400 && /no está disponible/i.test(err.message))) {
       fallbackToWhatsApp.value = true
     }
@@ -310,6 +360,7 @@ async function pay() {
 
 onMounted(() => {
   void cart.loadConfig(true)
+  void account.init()
 })
 </script>
 
@@ -449,6 +500,18 @@ onMounted(() => {
               Tus datos
             </h2>
             <p class="mt-2 text-sm text-fg-3">Los usamos para confirmar tu pedido y coordinar la entrega.</p>
+            <p v-if="account.loggedIn" class="mt-3 flex items-center gap-2 text-sm text-fg-2">
+              <UserRound :size="16" class="shrink-0 text-fg-3" aria-hidden="true" />
+              Compras con tu cuenta ({{ account.customer?.email }}). Verás este pedido en
+              <RouterLink to="/cuenta/pedidos" class="link-u text-fg">Mis pedidos</RouterLink>.
+            </p>
+            <p v-else-if="account.ready" class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-2">
+              <UserRound :size="16" class="shrink-0 text-fg-3" aria-hidden="true" />
+              <RouterLink :to="{ path: '/cuenta', query: { modo: 'registro', volver: '/tienda/checkout' } }" class="link-u font-medium text-fg">Crea tu cuenta para seguir tu pedido</RouterLink>
+              <span class="text-fg-3">o</span>
+              <RouterLink :to="{ path: '/cuenta', query: { volver: '/tienda/checkout' } }" class="link-u text-fg">inicia sesión</RouterLink>
+              <span class="w-full text-fg-3">Es opcional: también puedes comprar sin cuenta.</span>
+            </p>
 
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
               <div class="sm:col-span-2">
@@ -705,11 +768,26 @@ onMounted(() => {
             <RouterLink to="/tienda?carrito=1" class="mt-3 inline-flex min-h-10 items-center text-sm text-fg-2 underline-offset-4 hover:text-fg hover:underline">
               Cambiar productos
             </RouterLink>
+            <CouponField
+              v-if="cfg.couponsEnabled"
+              id="co-coupon"
+              class="mt-1"
+              :applied="cart.couponCode"
+              :discount="discount"
+              :error="couponError"
+              :busy="quoting"
+              @apply="applyCoupon"
+              @remove="removeCoupon"
+            />
 
             <dl class="mt-3 space-y-2.5 text-sm" aria-live="polite" :aria-busy="quoting">
               <div class="flex justify-between gap-4">
                 <dt class="text-fg-2">Subtotal <span class="text-fg-3">(IVA incluido)</span></dt>
                 <dd class="tabular text-fg">{{ quote ? money(quote.subtotal) : '—' }}</dd>
+              </div>
+              <div v-if="discount" class="flex justify-between gap-4">
+                <dt class="text-fg-2">Descuento · {{ discount.label }}</dt>
+                <dd class="tabular shrink-0 font-medium text-accent">−{{ money(discount.amount) }}</dd>
               </div>
               <div class="flex justify-between gap-4">
                 <dt class="text-fg-2">Envío</dt>

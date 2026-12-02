@@ -59,7 +59,42 @@ export interface PublicStoreConfig {
     originLabel: string
   }
   products: StoreProduct[]
+  /** Promociones automáticas vigentes (sin datos internos) */
+  promotions?: PublicPromotion[]
+  /** Hay al menos un código de descuento activo: mostrar el campo «¿Tienes un código?» */
+  couponsEnabled?: boolean
   updatedAt: string | null
+}
+
+export interface PublicPromotion {
+  label: string
+  type: 'percent' | 'fixed'
+  value: number
+  minSubtotal: number
+  endsAt: string | null
+  accountOnly: boolean
+}
+
+/** Cupón o promoción (config.coupons; ver server/store/coupons.js). */
+export interface StoreCoupon {
+  code: string
+  label: string
+  type: 'percent' | 'fixed'
+  value: number
+  /** true = promoción automática: se aplica sin escribir el código */
+  auto: boolean
+  minSubtotal: number
+  /** [] = todos los productos */
+  productIds: string[]
+  /** 'AAAA-MM-DD' o '' */
+  startsAt: string
+  endsAt: string
+  /** 0 = sin límite */
+  maxUses: number
+  perCustomer: number
+  accountOnly: boolean
+  firstOrderOnly: boolean
+  active: boolean
 }
 
 export interface ShippingZone {
@@ -87,6 +122,7 @@ export interface AdminStoreConfig {
     zones: ShippingZone[]
   }
   products: StoreProduct[]
+  coupons: StoreCoupon[]
 }
 
 /* ── Pedido / desglose ─────────────────────────────────────────────── */
@@ -125,9 +161,21 @@ export interface ShippingResult {
   reason?: string
 }
 
+export interface AppliedDiscount {
+  code: string
+  label: string
+  amount: number
+  /** true = promoción automática */
+  auto: boolean
+}
+
 export interface Breakdown {
   lines: BreakdownLine[]
   subtotal: number
+  /** Descuento aplicado (sólo sobre productos) */
+  discount?: AppliedDiscount | null
+  /** Por qué no aplicó el código escrito (sólo en /quote) */
+  couponError?: string | null
   shipping: ShippingResult
   /** Obsoleto: siempre 0 (los precios ya incluyen la comisión). Nunca se muestra al público. */
   paymentFee?: number
@@ -203,6 +251,35 @@ export type OrderStatus =
   | 'review'
   | (string & {})
 
+export type FulfillmentStatus = 'recibido' | 'diseno' | 'produccion' | 'listo' | 'enviado' | 'entregado' | 'cancelado'
+
+export const FULFILLMENT_LABEL: Record<FulfillmentStatus, string> = {
+  recibido: 'Pedido recibido',
+  diseno: 'Preparando tu diseño',
+  produccion: 'En producción',
+  listo: 'Listo para entrega',
+  enviado: 'En camino',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+}
+
+export interface FulfillmentEvent {
+  status: FulfillmentStatus | (string & {})
+  label?: string
+  at: string
+  note?: string
+}
+
+export interface Fulfillment {
+  status: FulfillmentStatus | (string & {})
+  label?: string
+  carrier: string
+  trackingNumber: string
+  trackingUrl: string
+  note: string
+  history: FulfillmentEvent[]
+}
+
 export interface PublicOrder {
   id: string
   status: OrderStatus
@@ -221,7 +298,11 @@ export interface PublicOrder {
     approvedAt?: string | null
     id?: number | string
   } | null
+  fulfillment?: Fulfillment | null
 }
+
+/** Pedido en «Mis pedidos»: incluye la llave para abrir su página. */
+export type AccountOrder = PublicOrder & { key: string }
 
 export interface AdminOrder {
   id: string
@@ -232,6 +313,8 @@ export interface AdminOrder {
   billing?: BillingInfo | null
   shippingRequest: ShippingRequest
   breakdown: Breakdown & { estimatedNet?: number; estimatedMpFee?: number }
+  accountId?: string | null
+  fulfillment?: Fulfillment | null
   payment: null | {
     id: number | string
     status: string
@@ -242,6 +325,31 @@ export interface AdminOrder {
     installments?: number
     approvedAt?: string | null
   }
+}
+
+/* ── Cuentas de clientes ────────────────────────────────────────────── */
+
+export interface Customer {
+  id: string
+  name: string
+  email: string
+  phone: string
+  emailVerified: boolean
+  createdAt: string
+}
+
+export interface AdminCustomer extends Customer {
+  paidOrders: number
+}
+
+export interface FulfillmentUpdate {
+  status: FulfillmentStatus
+  carrier: string
+  trackingNumber: string
+  trackingUrl: string
+  note: string
+  /** Avisar al cliente por correo (sólo si cambia el estado) */
+  notify: boolean
 }
 
 /* ── Transporte ────────────────────────────────────────────────────── */
@@ -280,17 +388,68 @@ export const storeApi = {
   async getConfig(): Promise<PublicStoreConfig> {
     return (await request<{ config: PublicStoreConfig }>('/config')).config
   },
-  async quote(items: CartItem[], shipping: ShippingRequest, signal?: AbortSignal): Promise<Breakdown> {
-    return (await request<{ breakdown: Breakdown }>('/quote', { method: 'POST', body: json({ items, shipping }), signal })).breakdown
+  /**
+   * Desglose calculado en el servidor. `couponCode` y `email` permiten validar
+   * el código de descuento; con `token` (sesión del cliente) aplican los
+   * cupones sólo para cuentas.
+   */
+  async quote(
+    items: CartItem[],
+    shipping: ShippingRequest,
+    signal?: AbortSignal,
+    opts: { couponCode?: string; email?: string; token?: string } = {},
+  ): Promise<Breakdown> {
+    const body = { items, shipping, couponCode: opts.couponCode || undefined, email: opts.email || undefined }
+    return (await request<{ breakdown: Breakdown }>('/quote', { method: 'POST', body: json(body), signal, token: opts.token || undefined })).breakdown
   },
-  checkout(items: CartItem[], shipping: ShippingRequest, customer: CustomerData, billing: BillingRequest) {
+  checkout(
+    items: CartItem[],
+    shipping: ShippingRequest,
+    customer: CustomerData,
+    billing: BillingRequest,
+    opts: { couponCode?: string; token?: string } = {},
+  ) {
     return request<{ orderId: string; key: string; initPoint: string }>('/checkout', {
       method: 'POST',
-      body: json({ items, shipping, customer, billing }),
+      body: json({ items, shipping, customer, billing, couponCode: opts.couponCode || undefined }),
+      token: opts.token || undefined,
     })
   },
   async getOrder(id: string, key: string): Promise<PublicOrder> {
     return (await request<{ order: PublicOrder }>(`/orders/${encodeURIComponent(id)}?k=${encodeURIComponent(key)}`)).order
+  },
+  /** Rastreo sin cuenta: número de pedido + correo de la compra. */
+  track(orderId: string, email: string) {
+    return request<{ order: PublicOrder; key: string }>('/track', { method: 'POST', body: json({ orderId, email }) })
+  },
+
+  /* Mi cuenta */
+  register(data: { name: string; email: string; phone: string; password: string }) {
+    return request<{ token: string; customer: Customer; codeSent: boolean }>('/account/register', { method: 'POST', body: json(data) })
+  },
+  accountLogin(email: string, password: string) {
+    return request<{ token: string; customer: Customer }>('/account/login', { method: 'POST', body: json({ email, password }) })
+  },
+  me(token: string) {
+    return request<{ customer: Customer; canVerify: boolean }>('/account/me', { token })
+  },
+  updateMe(token: string, data: { name: string; phone: string; currentPassword?: string; newPassword?: string }) {
+    return request<{ customer: Customer; token: string }>('/account/me', { method: 'PUT', token, body: json(data) })
+  },
+  sendVerifyCode(token: string) {
+    return request<{ alreadyVerified?: boolean }>('/account/verify/send', { method: 'POST', token })
+  },
+  verifyEmail(token: string, code: string) {
+    return request<{ customer: Customer }>('/account/verify', { method: 'POST', token, body: json({ code }) })
+  },
+  forgotPassword(email: string) {
+    return request<object>('/account/password/forgot', { method: 'POST', body: json({ email }) })
+  },
+  resetPassword(email: string, code: string, password: string) {
+    return request<{ token: string; customer: Customer }>('/account/password/reset', { method: 'POST', body: json({ email, code, password }) })
+  },
+  async myOrders(token: string): Promise<AccountOrder[]> {
+    return (await request<{ orders: AccountOrder[] }>('/account/orders', { token })).orders
   },
 
   /* Panel */
@@ -305,6 +464,14 @@ export const storeApi = {
   },
   async getAdminOrders(token: string): Promise<AdminOrder[]> {
     return (await request<{ orders: AdminOrder[] }>('/admin/orders', { token })).orders
+  },
+  async updateFulfillment(token: string, orderId: string, data: FulfillmentUpdate): Promise<AdminOrder> {
+    return (
+      await request<{ order: AdminOrder }>(`/admin/orders/${encodeURIComponent(orderId)}/fulfillment`, { method: 'PATCH', token, body: json(data) })
+    ).order
+  },
+  async getAdminCustomers(token: string): Promise<AdminCustomer[]> {
+    return (await request<{ customers: AdminCustomer[] }>('/admin/customers', { token })).customers
   },
 }
 

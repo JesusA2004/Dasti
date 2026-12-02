@@ -151,6 +151,12 @@ const toTop = () => {
             <h3 class="links__head">Productos</h3>
             <ul>
               <li v-for="p in productLinks" :key="p.href + p.name"><RouterLink :to="p.href" class="f-link">{{ p.name }}</RouterLink></li>
+              <li><RouterLink to="/rastreo" class="f-link">Rastrear pedido</RouterLink></li>
+              <li>
+                <a href="https://redirecciones.dasti.cloud" target="_blank" rel="noopener noreferrer" class="f-link inline-flex items-center gap-1">
+                  Portal de tarjetas NFC <ArrowUpRight :size="13" aria-hidden="true" /><span class="sr-only">(sistema aparte, se abre en otra pestaña)</span>
+                </a>
+              </li>
             </ul>
             <h3 class="links__head links__head--next">Alianzas</h3>
             <ul>
@@ -242,7 +248,7 @@ const toTop = () => {
 }
 .brand__logo { height: 40px; width: auto; }
 /* El logotipo es azul marino: en oscuro se apoya en una placa clara (logotipo sin modificar) */
-:global([data-theme="dark"]) .brand__logo { background: #fff; padding: 6px 10px; border-radius: 10px; box-sizing: content-box; }
+:global([data-theme="dark"] .brand__logo) { background: #fff; padding: 6px 10px; border-radius: 10px; box-sizing: content-box; }
 .brand__lead { margin: 1rem 0 0; font-size: 0.93rem; line-height: 1.6; max-width: 40ch; }
 
 .contact { margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.7rem; font-size: 0.92rem; }

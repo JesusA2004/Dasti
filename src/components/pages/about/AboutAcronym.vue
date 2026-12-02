@@ -64,7 +64,7 @@ useGsap(root, ({ gsap }) => {
             <span class="title-4 block text-fg">
               <span class="sr-only">{{ p.letter }}: </span>{{ p.word }}
             </span>
-            <span class="mt-2 block max-w-[30ch] text-[0.92rem] leading-relaxed text-fg-2">{{ p.note }}</span>
+            <span class="mt-2 block max-w-[30ch] text-[0.98rem] leading-relaxed text-fg-2">{{ p.note }}</span>
           </span>
         </li>
       </ol>

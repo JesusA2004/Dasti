@@ -11,6 +11,7 @@ import VisualDevices from '@/components/home/visuals/VisualDevices.vue'
 import VisualFlow from '@/components/home/visuals/VisualFlow.vue'
 import VisualAdvisory from '@/components/home/visuals/VisualAdvisory.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import CountUp from '@/components/ui/CountUp.vue'
 import type { PhotoKey } from '@/data/photos'
 import { toneStyle, type Tone } from '@/components/home/tones'
 
@@ -154,6 +155,13 @@ const overview: { number: string; title: string; line: string; tone: Tone; icon:
   { number: adv.number, title: 'Asesoría en TI', line: adv.desc, tone: 'neutral', icon: adv.icon, services: adv.services.map((x) => x.title), tab: 6 },
 ]
 
+/* Datos reales del catálogo, contados al entrar en pantalla */
+const facts = [
+  { n: serviceCategories.length, label: 'áreas de servicio', sub: 'Software, correo, redes, equipos, automatización y asesoría' },
+  { n: serviceCategories.reduce((t, c) => t + c.services.length, 0), label: 'servicios', sub: 'Que puedes contratar por separado o juntos' },
+  { n: 3, label: 'formas de atenderte', sub: 'A distancia, por videollamada o en persona' },
+]
+
 const active = ref(0)
 const current = computed(() => areas[active.value])
 const tabRefs = ref<HTMLButtonElement[]>([])
@@ -226,8 +234,20 @@ function onKey(e: KeyboardEvent) {
         </div>
       </div>
 
+      <!-- Cifras reales del catálogo -->
+      <dl class="facts mt-12 grid gap-px overflow-hidden rounded-[var(--r-lg)] border border-line bg-line sm:grid-cols-3 lg:mt-14">
+        <div v-for="(f, i) in facts" :key="f.label" v-reveal="{ variant: 'up', delay: i * 90 }" class="bg-paper px-5 py-5 sm:px-6 sm:py-6">
+          <dt class="sr-only">{{ f.label }}</dt>
+          <dd class="flex items-baseline gap-3">
+            <span class="font-display text-[clamp(2.4rem,4vw,3.4rem)] font-semibold leading-none tracking-[-0.04em] text-fg"><CountUp :to="f.n" /></span>
+            <span class="text-[1.05rem] font-medium leading-tight text-fg" aria-hidden="true">{{ f.label }}</span>
+          </dd>
+          <dd class="mt-2 text-[0.95rem] leading-snug text-fg-3">{{ f.sub }}</dd>
+        </div>
+      </dl>
+
       <!-- Las seis áreas a la vista: color, icono, una línea y sus servicios -->
-      <ul class="overview mt-12 grid gap-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-4" aria-label="Áreas de servicio de DASTI">
+      <ul class="overview mt-4 grid gap-3 sm:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-4" aria-label="Áreas de servicio de DASTI">
         <li
           v-for="(o, i) in overview"
           :key="o.number"
@@ -241,7 +261,7 @@ function onKey(e: KeyboardEvent) {
               <h3 class="text-[1.12rem] font-semibold leading-snug tracking-[-0.015em] text-fg">
                 <RouterLink :to="`/servicios#cat-${o.number}`" class="area-link">{{ o.title }}</RouterLink>
               </h3>
-              <p class="mt-1.5 text-[0.92rem] leading-relaxed text-fg-2">{{ o.line }}</p>
+              <p class="mt-1.5 text-[0.98rem] leading-relaxed text-fg-2">{{ o.line }}</p>
             </div>
           </div>
           <ul class="mt-4 flex flex-wrap gap-1.5">
@@ -256,7 +276,7 @@ function onKey(e: KeyboardEvent) {
 
       <!-- Detalle interactivo -->
       <h3 id="sol-demo" class="title-4 mt-20 scroll-mt-28 text-fg lg:mt-28">Así se ve funcionando</h3>
-      <p class="mt-2 max-w-xl text-[0.95rem] leading-relaxed text-fg-2">Elige un área para ver, con un dibujo sencillo, qué cambia en tu empresa.</p>
+      <p class="mt-2 max-w-xl text-[1.01rem] leading-relaxed text-fg-2">Elige un área para ver, con un dibujo sencillo, qué cambia en tu empresa.</p>
 
       <div class="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-12 lg:gap-10">
         <!-- Pestañas -->
@@ -285,8 +305,8 @@ function onKey(e: KeyboardEvent) {
               :style="toneStyle(a.tone)"
               @click="select(i)"
             >
-              <span class="block font-display text-[0.95rem] font-semibold tracking-[-0.01em] lg:text-[1.15rem]">{{ a.tab }}</span>
-              <span class="mt-0.5 hidden text-[0.85rem] text-fg-3 lg:block">{{ a.hint }}</span>
+              <span class="block font-display text-[1.01rem] font-semibold tracking-[-0.01em] lg:text-[1.15rem]">{{ a.tab }}</span>
+              <span class="mt-0.5 hidden text-[0.92rem] text-fg-3 lg:block">{{ a.hint }}</span>
             </button>
           </div>
         </div>
@@ -302,7 +322,7 @@ function onKey(e: KeyboardEvent) {
           <p class="sr-only" aria-live="polite">Mostrando {{ current.tab }}</p>
 
           <figure ref="figRef" class="stage-fig -mx-4 sm:mx-0" :class="{ 'is-neutral': current.tone === 'neutral' }">
-            <figcaption class="px-2 text-[0.95rem] font-medium tracking-[-0.01em] text-fg sm:px-0">
+            <figcaption class="px-2 text-[1.01rem] font-medium tracking-[-0.01em] text-fg sm:px-0">
               {{ current.fig }}
             </figcaption>
             <div class="fig-grid mt-4 sm:mt-6">
@@ -328,7 +348,7 @@ function onKey(e: KeyboardEvent) {
             <div :key="current.key" class="mt-8 grid gap-8 sm:mt-10 md:grid-cols-2 md:gap-10">
               <div>
                 <h4 class="title-4 text-fg">{{ current.title }}</h4>
-                <p class="mt-3 text-[0.95rem] leading-relaxed text-fg-2">{{ current.desc }}</p>
+                <p class="mt-3 text-[1.01rem] leading-relaxed text-fg-2">{{ current.desc }}</p>
                 <RouterLink :to="current.href" class="btn btn-line btn-sm mt-6">
                   Ver detalle del servicio
                   <span class="btn-orb"><ArrowUpRight :size="16" /></span>
@@ -337,7 +357,7 @@ function onKey(e: KeyboardEvent) {
               <div>
                 <p class="text-sm font-medium text-fg-3">Qué incluye</p>
                 <ul class="mt-3 border-t border-line">
-                  <li v-for="p in current.points" :key="p" class="flex items-start gap-3 border-b border-line py-3 text-[0.93rem] text-fg-2">
+                  <li v-for="p in current.points" :key="p" class="flex items-start gap-3 border-b border-line py-3 text-[0.99rem] text-fg-2">
                     <Check :size="16" class="tone-ink mt-0.5 shrink-0" aria-hidden="true" />
                     {{ p }}
                   </li>
@@ -380,7 +400,7 @@ function onKey(e: KeyboardEvent) {
   border-radius: 8px;
   background: color-mix(in srgb, var(--c-surface) 75%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone) 14%, transparent);
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   line-height: 1.35;
   color: var(--c-fg-2);
 }
@@ -392,7 +412,7 @@ function onKey(e: KeyboardEvent) {
   min-height: 44px;
   margin-top: auto;
   padding-top: 12px;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--c-fg);
 }

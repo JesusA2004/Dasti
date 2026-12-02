@@ -98,42 +98,46 @@
 }
 
 [data-theme="dark"] {
-  --c-paper: #070B13;
-  --c-paper-2: #0C121D;
-  --c-surface: #101826;
-  --c-sky: #12213A;
-  --c-ink: #03060C;
-  --c-ink-2: #0A111D;
-  --c-fg: #EDF2F9;
-  --c-fg-2: #A7B4C6;
-  --c-fg-3: #74849A;
-  --c-line: rgba(255, 255, 255, 0.08);
-  --c-line-2: rgba(255, 255, 255, 0.16);
-  --c-accent: #3B82F6;
-  --c-accent-2: #60A5FA;
-  --c-accent-soft: rgba(59, 130, 246, 0.14);
-  --c-signal: #8EC5FF;
-  --c-on-ink: #F2F6FC;
-  --c-on-ink-2: rgba(242, 246, 252, 0.70);
-  --c-on-ink-3: rgba(242, 246, 252, 0.46);
-  --c-ink-line: rgba(255, 255, 255, 0.09);
+  /* «Noche azul»: azul marino profundo (no negro), superficies que suben en
+     luminosidad y tintes por área que conservan la familia azul (sin cafés). */
+  --c-paper: #0B1428;
+  --c-paper-2: #0F1A31;
+  --c-surface: #13203B;
+  --c-sky: #16284A;
+  /* Bloques de contraste: azul DASTI nocturno, más luminoso que el fondo */
+  --c-ink: #13306E;
+  --c-ink-2: #1A3C82;
+  --c-fg: #ECF2FF;
+  --c-fg-2: #B3C2DE;
+  --c-fg-3: #8A9BBB;
+  --c-line: rgba(148, 178, 255, 0.11);
+  --c-line-2: rgba(148, 178, 255, 0.22);
+  --c-accent: #5B8EFF;
+  --c-accent-2: #8DB2FF;
+  --c-accent-soft: rgba(91, 142, 255, 0.16);
+  --c-signal: #A9C8FF;
+  --c-on-ink: #F4F7FF;
+  --c-on-ink-2: rgba(244, 247, 255, 0.82);
+  --c-on-ink-3: rgba(244, 247, 255, 0.64);
+  --c-ink-line: rgba(255, 255, 255, 0.14);
 
-  --c-wood: #E0965F;
-  --c-wood-soft: #2A1E16;
-  --c-leaf: #7FB98E;
-  --c-leaf-soft: #15241B;
-  --c-sun: #F0C060;
-  --c-sun-soft: #2A2414;
-  --c-coral: #EE8C78;
-  --c-coral-soft: #2C1A17;
-  --c-sky-soft: #12213A;
+  /* Áreas: tonos luminosos sobre azul (AA ≥ 4.5 sobre paper/surface) */
+  --c-wood: #FFA15C;
+  --c-wood-soft: #2A2036;
+  --c-leaf: #3FD0BE;
+  --c-leaf-soft: #0D2A38;
+  --c-sun: #F7C04A;
+  --c-sun-soft: #232842;
+  --c-coral: #FF8AA8;
+  --c-coral-soft: #271C3D;
+  --c-sky-soft: #12264D;
 
-  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
-  --shadow-deep: 0 40px 100px -40px rgba(0, 0, 0, 0.8);
-  --glass: rgba(14, 26, 45, 0.70);
-  --glass-strong: rgba(14, 26, 45, 0.90);
-  --canvas-particle: 96, 165, 250;
+  --shadow-soft: 0 1px 2px rgba(2, 8, 24, 0.4), 0 10px 28px -14px rgba(2, 8, 24, 0.7);
+  --shadow-float: 0 2px 6px rgba(2, 8, 24, 0.4), 0 28px 70px -28px rgba(2, 8, 24, 0.85), 0 0 0 1px rgba(148, 178, 255, 0.06);
+  --shadow-deep: 0 40px 100px -40px rgba(0, 4, 16, 0.9);
+  --glass: rgba(15, 26, 49, 0.72);
+  --glass-strong: rgba(15, 26, 49, 0.9);
+  --canvas-particle: 141, 178, 255;
   color-scheme: dark;
 }
 
@@ -203,6 +207,18 @@
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
     text-rendering: optimizeLegibility;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  /* Escala de lectura ~7% mayor dentro del contenido (la navegación conserva
+     la suya). Las utilidades text-xs/sm/base/lg de Tailwind leen estas variables. */
+  main {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.1875rem;
+    --text-xl: 1.3125rem;
   }
 
   ::selection { background: var(--c-accent); color: #fff; }
@@ -213,10 +229,21 @@
     border-radius: 6px;
   }
 
-  ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-track { background: var(--c-paper); }
-  ::-webkit-scrollbar-thumb { background: var(--c-line-2); border-radius: 8px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--c-fg-3); }
+  /* Barra de desplazamiento con la identidad DASTI (azul del logotipo), ancha y sin marco claro */
+  html { scrollbar-color: var(--c-accent) var(--c-sky); }
+  @supports selector(::-webkit-scrollbar) {
+    html { scrollbar-color: auto; }
+  }
+  ::-webkit-scrollbar { width: 16px; height: 16px; }
+  ::-webkit-scrollbar-track { background: var(--c-sky); }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--c-accent-2), var(--c-accent) 55%, var(--c-ink));
+    border-radius: 16px;
+    border: 3px solid var(--c-sky);
+    min-height: 64px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--c-accent), var(--c-ink)); border-width: 2px; }
+  ::-webkit-scrollbar-corner { background: var(--c-sky); }
 
   /* Columna implícita segura: evita que filas con scroll horizontal
      ensanchen la cuadrícula en móvil (las utilidades grid-cols-* la sustituyen). */
@@ -255,10 +282,11 @@
   .section-sm { padding-block: clamp(56px, 7vw, 96px); }
 
   /* Gran contenedor redondeado (lenguaje "stage" de la referencia) */
+  /* Bandas de sección a todo lo ancho (sin franjas blancas a los lados) */
   .stage {
     position: relative;
-    margin-inline: clamp(8px, 1.1vw, 16px);
-    border-radius: var(--r-stage);
+    margin-inline: 0;
+    border-radius: 0;
     overflow: hidden;
     isolation: isolate;
   }
@@ -274,7 +302,7 @@
   .display-1 {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(2.6rem, 7.4vw, 6.6rem);
+    font-size: clamp(2.7rem, 7.8vw, 7rem);
     line-height: 0.94;
     letter-spacing: -0.048em;
   }
@@ -282,7 +310,7 @@
   .display-2 {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(2.1rem, 4.9vw, 4.3rem);
+    font-size: clamp(2.2rem, 5.2vw, 4.6rem);
     line-height: 1;
     letter-spacing: -0.04em;
   }
@@ -290,7 +318,7 @@
   .display-3 {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(1.55rem, 2.8vw, 2.45rem);
+    font-size: clamp(1.66rem, 3vw, 2.62rem);
     line-height: 1.06;
     letter-spacing: -0.032em;
   }
@@ -298,7 +326,7 @@
   .title-4 {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+    font-size: clamp(1.24rem, 1.7vw, 1.5rem);
     line-height: 1.2;
     letter-spacing: -0.02em;
   }
@@ -324,7 +352,7 @@
   .mono { font-family: var(--font-mono); font-feature-settings: 'zero', 'ss01'; }
   .annot {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -337,7 +365,7 @@
     align-items: center;
     gap: 0.6rem;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.76rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -353,8 +381,8 @@
   .eyebrow.no-rule::before { display: none; }
 
   .lead {
-    font-size: clamp(1.03rem, 1.35vw, 1.22rem);
-    line-height: 1.6;
+    font-size: clamp(1.1rem, 1.45vw, 1.31rem);
+    line-height: 1.62;
     color: var(--c-fg-2);
   }
 
@@ -392,7 +420,7 @@
     border: 1px solid var(--btn-border);
     background: var(--btn-bg);
     color: var(--btn-fg);
-    font-size: 0.92rem;
+    font-size: 0.97rem;
     font-weight: 500;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -444,6 +472,9 @@
 
   .btn-accent { --btn-bg: var(--c-accent); --btn-fg: #fff; }
   .btn-accent:hover { --btn-bg: #1D4ED8; }
+  /* En oscuro el acento de texto es más claro; el botón conserva un azul con texto blanco legible */
+  [data-theme="dark"] .btn-accent { --btn-bg: #2F6DF2; }
+  [data-theme="dark"] .btn-accent:hover { --btn-bg: #3F7BFA; }
 
   .btn-line {
     --btn-bg: transparent;
@@ -468,6 +499,10 @@
   .btn-sm.btn-plain { padding: 0.4rem 0.95rem; }
 
   .btn-block { width: 100%; justify-content: space-between; }
+  /* Botones a todo el ancho: si la columna es estrecha, el texto pasa a dos
+     líneas en lugar de recortarse */
+  .btn-block, .btn.w-full { white-space: normal; text-wrap: balance; line-height: 1.25; }
+  .btn.w-full { text-align: center; }
   .btn-block.btn-plain { justify-content: center; }
 
   /* Botón circular pequeño (rail lateral, controles) */
@@ -524,7 +559,7 @@
     gap: 0.45rem;
     padding: 0.34rem 0.7rem;
     border-radius: 8px;
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     font-weight: 500;
     border: 1px solid var(--c-line-2);
     color: var(--c-fg-2);
@@ -620,7 +655,7 @@
 
   .field-label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: 500;
     color: var(--c-fg-2);
     margin-bottom: 0.45rem;
@@ -636,7 +671,7 @@
     background: var(--c-paper);
     color: var(--c-fg);
     font: inherit;
-    font-size: 0.95rem;
+    font-size: 1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     appearance: none;
     -webkit-appearance: none;
@@ -818,3 +853,27 @@
   [data-reveal] img { transform: none !important; }
   .marquee { animation: none !important; }
 }
+
+/* ================================================================
+   MODO OSCURO · «Noche azul» (detalles globales)
+   ================================================================ */
+[data-theme="dark"] body {
+  background-color: var(--c-paper);
+}
+/* Las fotos con luz natural se atenúan un poco para no deslumbrar sobre azul */
+[data-theme="dark"] .site-photo__frame img,
+[data-theme="dark"] .photo-dim {
+  filter: brightness(0.88) saturate(0.96) contrast(1.02);
+}
+/* Paneles: borde de luz superior muy tenue (sensación de profundidad, no glow) */
+[data-theme="dark"] .panel,
+[data-theme="dark"] .card {
+  box-shadow: inset 0 1px 0 rgba(190, 210, 255, 0.05);
+}
+/* Bloques de contraste con profundidad: azul nocturno con luz desde arriba */
+[data-theme="dark"] .on-ink {
+  background:
+    radial-gradient(120% 80% at 80% -10%, rgba(91, 142, 255, 0.28), transparent 60%),
+    linear-gradient(170deg, #163777 0%, #10295E 100%);
+}
+[data-theme="dark"] ::selection { background: #2F6DF2; color: #fff; }

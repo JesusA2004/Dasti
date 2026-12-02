@@ -201,7 +201,7 @@ const indicatorStyle = computed(() => {
         <h2 id="configurator-title" v-reveal="'clip'" class="display-3 text-balance text-fg lg:col-span-6">
           ¿Qué área necesitas mejorar?
         </h2>
-        <p v-reveal="{ variant: 'up', delay: 80 }" class="text-[0.98rem] leading-relaxed text-fg-2 lg:col-span-5 lg:col-start-8">
+        <p v-reveal="{ variant: 'up', delay: 80 }" class="text-[1.04rem] leading-relaxed text-fg-2 lg:col-span-5 lg:col-start-8">
           Selecciona el área de tu empresa y descubre exactamente qué puede hacer DASTI por ti.
         </p>
       </div>
@@ -235,7 +235,7 @@ const indicatorStyle = computed(() => {
               :aria-controls="`cfg-panel`"
               :tabindex="activeId === cat.id ? 0 : -1"
               :style="toneStyle(looks[cat.id].tone)"
-              class="cfg-tab relative z-[1] flex shrink-0 items-center gap-3 px-4 text-left text-[0.92rem] font-medium transition-colors duration-200 lg:px-3.5"
+              class="cfg-tab relative z-[1] flex shrink-0 items-center gap-3 px-4 text-left text-[0.98rem] font-medium transition-colors duration-200 lg:px-3.5"
               :class="activeId === cat.id ? 'text-fg' : 'text-fg-3 hover:text-fg'"
               @click="selectCategory(cat.id)"
             >
@@ -255,15 +255,15 @@ const indicatorStyle = computed(() => {
         >
           <Transition name="cfg-swap" mode="out-in">
             <div :key="activeId" class="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
-              <p class="cfg-label text-[0.88rem] font-medium text-fg-2"><span class="cfg-label-bar" aria-hidden="true" />{{ activeData.label }}</p>
+              <p class="cfg-label text-[0.94rem] font-medium text-fg-2"><span class="cfg-label-bar" aria-hidden="true" />{{ activeData.label }}</p>
               <h3 class="display-3 mt-4 max-w-[22ch] text-balance text-fg">{{ activeData.title }}</h3>
-              <p class="mt-4 max-w-[62ch] text-[0.98rem] leading-relaxed text-fg-2">{{ activeData.desc }}</p>
+              <p class="mt-4 max-w-[62ch] text-[1.04rem] leading-relaxed text-fg-2">{{ activeData.desc }}</p>
 
               <ul class="mt-7 grid gap-x-8 sm:grid-cols-2">
                 <li
                   v-for="(svc, i) in activeData.services"
                   :key="svc"
-                  class="cfg-item flex items-center gap-3 border-t py-3 text-[0.93rem] text-fg"
+                  class="cfg-item flex items-center gap-3 border-t py-3 text-[0.99rem] text-fg"
                   :style="{ '--i': i }"
                 >
                   <Check :size="15" class="cfg-check shrink-0" aria-hidden="true" />
@@ -300,13 +300,13 @@ const indicatorStyle = computed(() => {
               </div>
           </div>
           <nav class="min-w-0 xl:col-start-2 xl:row-start-2" :aria-label="`Servicios de ${activeData.label} en detalle`">
-              <p class="text-[0.84rem] font-medium text-fg-3">Ver en detalle</p>
+              <p class="text-[0.9rem] font-medium text-fg-3">Ver en detalle</p>
               <Transition name="cfg-fade" mode="out-in">
                 <ul :key="activeId" class="mt-2">
                   <li v-for="svc in related" :key="svc!.slug">
                     <RouterLink
                       :to="`/servicios#svc-${svc!.slug}`"
-                      class="group flex min-h-[44px] items-center justify-between gap-3 border-b py-2.5 text-[0.9rem] text-fg"
+                      class="group flex min-h-[44px] items-center justify-between gap-3 border-b py-2.5 text-[0.96rem] text-fg"
                     >
                       <span class="u-line">{{ svc!.title }}</span>
                       <ArrowDownRight :size="15" class="cfg-check shrink-0 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />

@@ -41,7 +41,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
       <span class="svc-idx-mark" aria-hidden="true" />{{ index }}
     </p>
     <component :is="headingLevel" :id="`${uid}-t`" class="title-4 text-balance">{{ service.title }}</component>
-    <p class="mt-3 max-w-[60ch] text-[0.97rem] leading-relaxed" :class="ink ? 'text-on-ink-2' : 'text-fg-2'">
+    <p class="mt-3 max-w-[60ch] text-[1.03rem] leading-relaxed" :class="ink ? 'text-on-ink-2' : 'text-fg-2'">
       {{ service.desc }}
     </p>
 
@@ -72,7 +72,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
               <li
                 v-for="item in service.included"
                 :key="item"
-                class="flex items-start gap-2.5 border-t py-2 text-[0.9rem] leading-snug"
+                class="flex items-start gap-2.5 border-t py-2 text-[0.96rem] leading-snug"
                 :class="ink ? 'border-ink-line text-on-ink-2' : 'border-line text-fg-2'"
               >
                 <Check :size="15" class="mt-0.5 shrink-0" :class="ink ? 'text-signal' : 'svc-area-text'" aria-hidden="true" />
@@ -86,7 +86,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
               <li
                 v-for="ideal in service.idealFor"
                 :key="ideal"
-                class="flex items-start gap-2.5 border-t py-2 text-[0.9rem] leading-snug"
+                class="flex items-start gap-2.5 border-t py-2 text-[0.96rem] leading-snug"
                 :class="ink ? 'border-ink-line text-on-ink-2' : 'border-line text-fg-2'"
               >
                 <span class="mt-[0.55em] h-px w-2.5 shrink-0" :class="ink ? 'bg-on-ink-3' : 'svc-area-bg'" aria-hidden="true" />
@@ -123,7 +123,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
 <style scoped>
 .svc { scroll-margin-top: 150px; }
 .svc :deep(.btn-sm) { min-height: 44px; }
-.svc-sub { font-size: 0.8rem; font-weight: 500; }
+.svc-sub { font-size: 0.86rem; font-weight: 500; }
 /* Color del área (--area, ver areaTones.ts); azul DASTI si no hay área */
 .svc-area-text { color: var(--area, var(--c-accent)); }
 .svc-area-bg { background: var(--area, var(--c-fg-3)); }
@@ -132,7 +132,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--c-fg-3);
 }
@@ -147,7 +147,7 @@ const quoteTo = computed(() => (props.service.quoteId ? `/cotizador#q-${props.se
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
-  font-size: 0.88rem;
+  font-size: 0.94rem;
   font-weight: 500;
 }
 .svc-toggle-icon {

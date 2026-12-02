@@ -10,6 +10,8 @@ const defaults = require('./defaults')
 const DATA_DIR = process.env.STORE_DATA_DIR || path.join(__dirname, '..', 'data')
 const CONFIG_FILE = path.join(DATA_DIR, 'store-config.json')
 const ORDERS_FILE = path.join(DATA_DIR, 'store-orders.json')
+const CUSTOMERS_FILE = path.join(DATA_DIR, 'store-customers.json')
+const SECRET_FILE = path.join(DATA_DIR, '.customer-secret')
 
 function ensureDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true })
@@ -61,4 +63,45 @@ function findOrder(id) {
   return getOrders().find((o) => o.id === id) || null
 }
 
-module.exports = { getConfig, saveConfig, getOrders, saveOrder, findOrder }
+/* ── clientes ── */
+function getCustomers() {
+  return readJson(CUSTOMERS_FILE, [])
+}
+
+function saveCustomer(customer) {
+  const list = getCustomers()
+  const i = list.findIndex((c) => c.id === customer.id)
+  if (i >= 0) list[i] = customer
+  else list.push(customer)
+  writeJson(CUSTOMERS_FILE, list)
+  return customer
+}
+
+const findCustomerByEmail = (email) => getCustomers().find((c) => c.email === email) || null
+const findCustomer = (id) => getCustomers().find((c) => c.id === id) || null
+
+/** Secreto para firmar sesiones de clientes: variable de entorno o uno aleatorio guardado en server/data. */
+function customerSecret() {
+  if (process.env.CUSTOMER_TOKEN_SECRET) return process.env.CUSTOMER_TOKEN_SECRET
+  try {
+    return fs.readFileSync(SECRET_FILE, 'utf8').trim()
+  } catch {
+    ensureDir()
+    const secret = require('crypto').randomBytes(32).toString('hex')
+    fs.writeFileSync(SECRET_FILE, secret, { mode: 0o600 })
+    return secret
+  }
+}
+
+module.exports = {
+  getConfig,
+  saveConfig,
+  getOrders,
+  saveOrder,
+  findOrder,
+  getCustomers,
+  saveCustomer,
+  findCustomer,
+  findCustomerByEmail,
+  customerSecret,
+}

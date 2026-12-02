@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import { ArrowUpRight, Bot, Code2, ExternalLink, Globe, Mail, Monitor, Network } from '@lucide/vue'
 import LargeProjectsCTA from '@/components/LargeProjectsCTA.vue'
 import MediaFrame from '@/components/ui/MediaFrame.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 import { projectTone } from '@/components/pages/areaColors'
 import { projectCategories, projects } from '@/data/projects'
 
@@ -40,6 +42,9 @@ const liveText = computed(() => {
   return activeCategory.value === 'Todos' ? `Mostrando ${n} ${what}` : `Mostrando ${n} ${what} de ${activeCategory.value}`
 })
 
+const root = ref<HTMLElement>()
+usePhotoParallax(root, 12)
+
 const rules = [
   { title: 'Con autorización', desc: 'Publicamos un caso sólo cuando el cliente lo aprueba.' },
   { title: 'Datos protegidos', desc: 'Nombres, cifras y datos sensibles se ocultan en cada captura.' },
@@ -48,9 +53,11 @@ const rules = [
 </script>
 
 <template>
-  <div class="pt-[96px]">
+  <div ref="root" class="pt-[96px]">
     <!-- ─── Encabezado ─── -->
-    <section class="shell pb-12 pt-10 sm:pt-16" aria-labelledby="projects-title">
+    <section class="relative" aria-labelledby="projects-title">
+      <AmbientField tones="accent,sun,leaf" :density="1.8" />
+    <div class="shell relative pb-12 pt-10 sm:pt-16">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 id="projects-title" class="display-1 text-fg lg:col-span-7">
           <span class="sr-only">Proyectos de software, redes y TI de DASTI: </span>
@@ -68,9 +75,10 @@ const rules = [
       <dl class="animate-rise mt-6 grid gap-px overflow-hidden rounded-[var(--r-lg)] border border-line bg-line sm:grid-cols-3" style="--d: 460ms">
         <div v-for="r in rules" :key="r.title" class="bg-paper p-6">
           <dt class="font-semibold text-fg">{{ r.title }}</dt>
-          <dd class="mt-1.5 text-[0.94rem] leading-relaxed text-fg-2">{{ r.desc }}</dd>
+          <dd class="mt-1.5 text-[1rem] leading-relaxed text-fg-2">{{ r.desc }}</dd>
         </div>
       </dl>
+    </div>
     </section>
 
     <!-- ─── Casos ─── -->
@@ -78,7 +86,7 @@ const rules = [
       <div class="shell">
         <div class="flex flex-col gap-6 border-b border-line-2 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 id="cases-title" class="display-3 text-fg">Tipos de proyecto</h2>
+            <h2 id="cases-title" v-reveal="'clip'" class="display-3 text-fg">Tipos de proyecto</h2>
             <p class="mt-2 text-sm text-fg-3">
               {{ publishedCount ? `${publishedCount} casos publicados` : 'Aún no hay casos publicados' }}
             </p>
@@ -115,7 +123,7 @@ const rules = [
           enter-from-class="opacity-0 translate-y-3"
           leave-active-class="hidden"
         >
-          <li v-for="proj in filtered" :key="proj.id" class="border-b border-line">
+          <li v-for="(proj, pi) in filtered" :key="proj.id" v-reveal="{ variant: 'up', delay: (pi % 6) * 70 }" class="border-b border-line">
             <!-- Caso publicado -->
             <article v-if="proj.status === 'published'" class="grid gap-6 py-8 md:grid-cols-12 md:gap-8">
               <div class="aspect-[16/10] overflow-hidden rounded-[var(--r-md)] md:col-span-5">
@@ -124,7 +132,7 @@ const rules = [
               <div class="md:col-span-7">
                 <p class="text-sm text-fg-3">{{ proj.category }}</p>
                 <h3 class="title-4 mt-2 text-fg">{{ proj.name }}</h3>
-                <p class="mt-2 max-w-[60ch] text-[0.97rem] leading-relaxed text-fg-2">{{ proj.description }}</p>
+                <p class="mt-2 max-w-[60ch] text-[1.03rem] leading-relaxed text-fg-2">{{ proj.description }}</p>
                 <p class="mt-3 text-sm text-fg-3">{{ proj.tags.join(', ') }}</p>
                 <a v-if="proj.link" :href="proj.link" target="_blank" rel="noopener noreferrer" class="btn btn-line btn-sm mt-6">
                   Ver proyecto
@@ -143,7 +151,7 @@ const rules = [
               </div>
               <div class="md:col-span-6">
                 <h3 class="title-4 text-fg">{{ clean(proj.description) }}</h3>
-                <p class="mt-1.5 text-[0.92rem] text-fg-3">{{ proj.tags.join(', ') }}</p>
+                <p class="mt-1.5 text-[0.98rem] text-fg-3">{{ proj.tags.join(', ') }}</p>
               </div>
               <div class="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-3 md:justify-end">
                 <span class="text-sm text-fg-3">En preparación</span>
@@ -156,11 +164,11 @@ const rules = [
           </li>
         </TransitionGroup>
 
-        <div class="mt-14 grid gap-8 overflow-hidden rounded-[var(--r-xl)] bg-wood-soft p-5 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <SitePhoto photo="ideasPizarron" ratio="4/3" sizes="(min-width: 1024px) 34vw, 100vw" class="lg:col-span-5" />
+        <div v-reveal="'up'" class="mt-14 grid gap-8 overflow-hidden rounded-[var(--r-xl)] bg-wood-soft p-5 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div data-par="0.5" class="lg:col-span-5"><SitePhoto photo="ideasPizarron" ratio="4/3" sizes="(min-width: 1024px) 34vw, 100vw" /></div>
           <div class="lg:col-span-7">
             <h3 class="title-4 text-fg">Mientras tanto, conoce lo que hacemos</h3>
-            <p class="mt-2 max-w-[62ch] text-[0.97rem] leading-relaxed text-fg-2">
+            <p class="mt-2 max-w-[62ch] text-[1.03rem] leading-relaxed text-fg-2">
               En servicios explicamos cada área con un diagrama: qué resuelve, qué recibes y para quién es. Si tu
               proyecto se parece a alguno de estos tipos, cuéntanos y lo revisamos contigo.
             </p>

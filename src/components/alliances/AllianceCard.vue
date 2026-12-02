@@ -1,78 +1,71 @@
 <script setup lang="ts">
-import { ArrowUpRight } from '@lucide/vue'
-import AllyLedger from '@/components/alliances/AllyLedger.vue'
+import { ArrowUpRight, MapPin } from '@lucide/vue'
+import SitePhoto from '@/components/ui/SitePhoto.vue'
 import type { Alliance } from '@/data/alliances'
+import { allyLook, allyStyle, relationLabel } from '@/components/alliances/allyLook'
 
 /**
- * Tarjeta de aliado. Usa la identidad visual del propio aliado
- * (definida en src/data/alliances.ts) para distinguirlo de DASTI.
- * Sin fotografías: el motivo de renglones dibujado usa su color de acento.
+ * Tarjeta de aliado con el sistema visual de DASTI: fotografía de ambiente
+ * (ilustrativa), color de área del aliado, relación con DASTI siempre visible.
  */
-defineProps<{ alliance: Alliance }>()
+const props = withDefaults(defineProps<{ alliance: Alliance; compact?: boolean }>(), { compact: false })
+const look = allyLook(props.alliance)
 </script>
 
 <template>
-  <article
-    class="ally-card relative isolate flex h-full w-full flex-col overflow-hidden rounded-[var(--r-xl)] p-6 sm:p-9"
-    :style="{
-      '--ally-bg': alliance.theme.bg,
-      '--ally-bg2': alliance.theme.bg2,
-      '--ally-accent': alliance.theme.accent,
-      '--ally-accent-light': alliance.theme.accentLight,
-      '--ally-text': alliance.theme.text,
-      '--ally-muted': alliance.theme.textMuted,
-      '--ally-line': alliance.theme.line,
-    }"
-  >
-    <div class="ally-ledger pointer-events-none absolute inset-y-0 right-0 -z-10 w-[78%]" aria-hidden="true">
-      <AllyLedger :accent="alliance.theme.accent" />
+  <article class="ally-card group relative flex h-full w-full flex-col" :style="allyStyle(alliance)">
+    <div v-if="!compact" class="overflow-hidden rounded-t-[var(--r-xl)]">
+      <SitePhoto :photo="look.hero" ratio="16/9" sizes="(min-width: 1024px) 44vw, 100vw" :rounded="false" class="ally-card-photo" />
     </div>
-
-    <div class="flex flex-wrap items-start justify-between gap-4">
-      <img v-if="alliance.logo" :src="alliance.logo" :alt="`Logotipo de ${alliance.name}`" class="h-12 w-auto rounded-[10px] bg-white/95 object-contain p-2" />
-      <span class="text-sm" :style="{ color: alliance.theme.accent }">{{ alliance.specialty }}</span>
-      <span class="rounded-[8px] border px-3 py-1.5 text-[0.78rem] font-medium" :style="{ borderColor: alliance.theme.line, color: alliance.theme.textMuted }">
-        {{ alliance.badge }}
-      </span>
-    </div>
-
-    <div class="mt-auto pt-24">
-      <h3 class="serif-classic text-[clamp(3rem,8vw,5.2rem)] not-italic leading-none tracking-[0.04em]" :style="{ color: alliance.theme.text }">
-        {{ alliance.name }}
+    <div class="flex flex-1 flex-col p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="rel">{{ relationLabel(alliance.relation) }}</span>
+        <span class="text-[0.95rem] font-medium text-[var(--ally-ink)]">{{ alliance.specialty }}</span>
+      </div>
+      <h3 class="mt-4 font-display text-[clamp(1.9rem,3.4vw,2.6rem)] font-bold leading-none tracking-[0.02em] text-fg">
+        <RouterLink :to="alliance.route" class="ally-link">{{ alliance.name }}</RouterLink>
       </h3>
-      <p class="serif-classic mt-3 text-xl" :style="{ color: alliance.theme.accentLight }">{{ alliance.motto }}</p>
-      <p class="mt-5 max-w-md text-[0.97rem] leading-relaxed" :style="{ color: alliance.theme.textMuted }">
-        {{ alliance.description }}
+      <p class="mt-3 text-[1.08rem] font-medium leading-snug text-fg">{{ alliance.motto }}</p>
+      <p class="mt-3 max-w-lg text-[1rem] leading-relaxed text-fg-2">{{ alliance.description }}</p>
+      <p v-if="alliance.coverage" class="mt-4 flex items-center gap-2 text-[0.95rem] text-fg-2">
+        <MapPin :size="16" class="text-[var(--ally)]" aria-hidden="true" /> {{ alliance.coverage }}
       </p>
-      <RouterLink :to="alliance.route" class="ally-btn mt-8 inline-flex min-h-12 items-center gap-3 rounded-full py-2 pl-5 pr-2 text-sm font-semibold">
+      <span class="mt-auto inline-flex min-h-11 items-center gap-2 pt-6 text-[0.98rem] font-semibold text-fg" aria-hidden="true">
         Conocer a {{ alliance.displayName }}
-        <span class="ally-btn-orb grid h-9 w-9 place-items-center rounded-full bg-black/10">
-          <ArrowUpRight :size="16" aria-hidden="true" />
-        </span>
-      </RouterLink>
+        <ArrowUpRight :size="16" class="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+      </span>
     </div>
   </article>
 </template>
 
 <style scoped>
 .ally-card {
-  background: linear-gradient(160deg, var(--ally-bg2) 0%, var(--ally-bg) 70%);
-  color: var(--ally-text);
-  box-shadow: 0 0 0 1px var(--ally-line) inset;
+  --ally-ink: color-mix(in srgb, var(--ally) 78%, var(--c-fg));
+  border-radius: var(--r-xl);
+  border: 1px solid var(--c-line);
+  background:
+    linear-gradient(180deg, var(--ally-soft) 0%, var(--c-surface) 70%);
+  transition: border-color 0.3s ease, box-shadow 0.35s ease, transform 0.45s var(--ease-out);
 }
-.ally-ledger {
-  mask-image: linear-gradient(90deg, transparent 0%, #000 45%), linear-gradient(0deg, transparent 0%, #000 40%);
-  mask-composite: intersect;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
-  opacity: 0.9;
+.ally-card:hover {
+  border-color: color-mix(in srgb, var(--ally) 40%, var(--c-line));
+  box-shadow: var(--shadow-float);
+  transform: translateY(-3px);
 }
-.ally-btn {
-  background: linear-gradient(135deg, var(--ally-accent-light), var(--ally-accent));
-  color: var(--ally-bg);
-  transition: box-shadow 0.4s ease, transform 0.35s var(--ease-out);
+.ally-card:focus-within { outline: 2px solid var(--c-accent); outline-offset: 3px; }
+/* Toda la tarjeta es clicable a través del enlace del nombre */
+.ally-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.ally-link:focus-visible { outline: none; }
+.ally-card-photo :deep(img) { transition: transform 1s var(--ease-out); }
+.ally-card:hover .ally-card-photo :deep(img) { transform: scale(1.03); }
+.rel {
+  display: inline-flex;
+  padding: 0.28rem 0.6rem;
+  border-radius: 7px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--c-fg);
+  background: var(--c-surface);
+  border: 1px solid color-mix(in srgb, var(--ally) 35%, transparent);
 }
-.ally-btn:hover { box-shadow: 0 16px 40px -16px var(--ally-accent); }
-.ally-btn:active { transform: scale(0.98); }
-.ally-btn-orb { transition: transform 0.45s var(--ease-out); }
-.ally-btn:hover .ally-btn-orb { transform: rotate(-45deg); }
 </style>

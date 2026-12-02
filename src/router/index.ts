@@ -77,6 +77,21 @@ const router = createRouter({
       meta: seoMeta(seoRoutes.pedido),
     },
     {
+      path: '/cuenta',
+      component: () => import('@/pages/AccountPage.vue'),
+      meta: seoMeta(seoRoutes.cuenta),
+    },
+    {
+      path: '/cuenta/pedidos',
+      component: () => import('@/pages/AccountOrdersPage.vue'),
+      meta: seoMeta(seoRoutes.cuentaPedidos),
+    },
+    {
+      path: '/rastreo',
+      component: () => import('@/pages/TrackOrderPage.vue'),
+      meta: seoMeta(seoRoutes.rastreo),
+    },
+    {
       path: '/admin/tienda',
       component: () => import('@/pages/AdminStorePage.vue'),
       meta: seoMeta(seoRoutes.admin),

@@ -14,7 +14,7 @@ import { toneStyle } from '@/components/home/tones'
   <div class="relative">
     <div class="core">
       <span class="block font-display text-[1.1rem] font-semibold tracking-[-0.02em]">Tu empresa</span>
-      <span class="core-sub mt-0.5 block text-[0.78rem]">Tu equipo, tus clientes y tu día a día</span>
+      <span class="core-sub mt-0.5 block text-[0.85rem]">Tu equipo, tus clientes y tu día a día</span>
     </div>
 
     <div class="relative pl-6">
@@ -26,8 +26,8 @@ import { toneStyle } from '@/components/home/tones'
           <RouterLink :to="s.to" class="node" :style="toneStyle(s.tone)">
             <span class="node-icon" aria-hidden="true"><component :is="s.icon" :size="16" :stroke-width="1.8" /></span>
             <span class="min-w-0 flex-1">
-              <span class="block text-[0.9rem] font-medium leading-tight">{{ s.label }}</span>
-              <span class="mt-1 block text-[0.78rem] leading-snug text-fg-3">{{ s.desc }}</span>
+              <span class="block text-[0.96rem] font-medium leading-tight">{{ s.label }}</span>
+              <span class="mt-1 block text-[0.85rem] leading-snug text-fg-3">{{ s.desc }}</span>
             </span>
             <ChevronRight :size="16" class="shrink-0 text-fg-3" aria-hidden="true" />
           </RouterLink>

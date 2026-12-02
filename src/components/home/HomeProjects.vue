@@ -47,7 +47,7 @@ const clean = (d: string) => d.replace(/\s*Detalles próximamente\.?/i, '').trim
               <span class="text-sm font-medium text-fg-3 sm:pt-1">{{ p.category }}</span>
               <span>
                 <span class="title-4 block text-fg">{{ clean(p.description) }}</span>
-                <span class="mt-2 block text-[0.9rem] text-fg-3">{{ p.tags.join(', ') }}</span>
+                <span class="mt-2 block text-[0.96rem] text-fg-3">{{ p.tags.join(', ') }}</span>
               </span>
             </li>
           </ul>

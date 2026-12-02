@@ -30,7 +30,9 @@ import NfcCard3D from '@/components/three/NfcCard3D.vue'
 import type { NfcCardMode } from '@/components/three/nfcCardTypes'
 import NfcStandVisual from '@/components/products/NfcStandVisual.vue'
 import FaqList from '@/components/ui/FaqList.vue'
+import NfcClientPortal from '@/components/products/NfcClientPortal.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { useSectionProgress } from '@/composables/useSectionProgress'
@@ -153,6 +155,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
   <div ref="pageRoot" class="pt-[84px] sm:pt-[92px]">
     <!-- ─── Hero de producto: la tarjeta real en 3D ─── -->
     <section class="stage nfc-hero" aria-labelledby="nfc-title">
+      <AmbientField tones="accent,wood,sun,leaf" :density="1.6" :links="false" />
       <div class="shell relative grid items-center gap-10 pb-10 pt-10 lg:min-h-[calc(100svh-110px)] lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div class="lg:col-span-6">
           <p class="animate-fade flex items-center gap-2 text-sm text-fg-2" style="--d: 80ms">
@@ -220,7 +223,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             <component :is="h.icon" :size="18" class="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
             <span>
               <span class="block text-sm font-semibold text-fg">{{ h.title }}</span>
-              <span class="mt-0.5 block text-[0.82rem] text-fg-3">{{ h.desc }}</span>
+              <span class="mt-0.5 block text-[0.88rem] text-fg-3">{{ h.desc }}</span>
             </span>
           </li>
         </ul>
@@ -240,7 +243,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             <Gift :size="20" class="mt-0.5 shrink-0" aria-hidden="true" />
             <div>
               <p class="font-semibold text-fg">Cada tarjeta incluye su soporte de madera.</p>
-              <p class="mt-1 text-[0.93rem] leading-relaxed text-fg-2">
+              <p class="mt-1 text-[0.99rem] leading-relaxed text-fg-2">
                 Llega lista para ponerla en el mostrador, la recepción o la mesa. {{ NFC_STAND.costLabel }}.
               </p>
             </div>
@@ -305,7 +308,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
                 {{ s.n }}
               </span>
               <h3 class="title-4 mt-6 text-fg">{{ s.title }}</h3>
-              <p class="mt-2 text-[0.93rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+              <p class="mt-2 text-[0.99rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
             </li>
           </ol>
         </div>
@@ -319,7 +322,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             <li v-for="(f, i) in faces" :key="f.id" v-reveal="{ variant: 'up', delay: i * 90 }">
               <component :is="f.icon" :size="20" class="text-accent" aria-hidden="true" />
               <h3 class="title-4 mt-4 text-fg">{{ f.title }}</h3>
-              <p class="mt-2 text-[0.93rem] leading-relaxed text-fg-2">{{ f.desc }}</p>
+              <p class="mt-2 text-[0.99rem] leading-relaxed text-fg-2">{{ f.desc }}</p>
             </li>
           </ul>
         </div>
@@ -397,11 +400,11 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
                 <p class="mt-4 leading-relaxed text-fg-2">{{ current.description }}</p>
                 <dl class="mt-7 space-y-5">
                   <div>
-                    <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Destino</dt>
+                    <dt class="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Destino</dt>
                     <dd class="mt-1 font-medium text-fg">{{ current.destination }}</dd>
                   </div>
                   <div>
-                    <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Usos frecuentes</dt>
+                    <dt class="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-fg-3">Usos frecuentes</dt>
                     <dd class="mt-2 flex flex-wrap gap-1.5">
                       <span v-for="u in current.uses" :key="u" class="chip bg-surface/70">{{ u }}</span>
                     </dd>
@@ -592,7 +595,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             <component :is="shippingIcons[item.id]" :size="19" class="ship-icon mt-0.5 shrink-0" aria-hidden="true" />
             <span>
               <span class="block text-sm font-semibold text-fg">{{ item.title }}</span>
-              <span class="mt-0.5 block text-[0.82rem] leading-snug text-fg-2">{{ item.desc }}</span>
+              <span class="mt-0.5 block text-[0.88rem] leading-snug text-fg-2">{{ item.desc }}</span>
             </span>
           </li>
         </ul>
@@ -634,6 +637,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
         </div>
         <div v-reveal="'up'" class="lg:col-span-8">
           <FaqList :items="nfcFaq" />
+          <NfcClientPortal class="mt-10" />
         </div>
       </div>
     </section>
@@ -700,7 +704,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
   gap: 0.5rem;
   border-radius: 14px;
   padding: 0.55rem 0.8rem;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   line-height: 1.35;
   color: #6B4423;
   background: linear-gradient(135deg, rgba(200, 154, 103, 0.18), rgba(168, 116, 63, 0.1));

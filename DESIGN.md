@@ -65,14 +65,21 @@ visual de Stripe y la fuerza editorial de Instrument.
 
 | Token | Claro | Oscuro | Rol |
 |---|---|---|---|
-| `paper` | #FFFFFF | #070B13 | Fondo de página |
-| `paper-2` | #F3F7FD | #0C121D | Fondo alterno (azul muy claro) / pie de página |
-| `surface` | #FFFFFF | #101826 | Paneles |
-| `sky` | #E6F0FF | — | Bandas suaves |
-| `ink` | #123C8F | #03060C | Bloques de contraste (azul DASTI profundo, no negro) |
-| `ink-2` | #1A4BAA | #0A111D | Paneles sobre ink |
-| `fg` / `fg-2` / `fg-3` | #0F1B33 / #46536A / #66738A | #EDF2F9 / #A7B4C6 / #74849A | Texto |
-| `accent` | #2563EB | #3B82F6 | Azul DASTI (del logotipo). CTA, estados activos |
+| `paper` | #FFFFFF | #0B1428 | Fondo de página |
+| `paper-2` | #F3F7FD | #0F1A31 | Fondo alterno (azul muy claro) / pie de página |
+| `surface` | #FFFFFF | #13203B | Paneles |
+| `sky` | #E6F0FF | #16284A | Bandas suaves |
+| `ink` | #123C8F | #13306E | Bloques de contraste (azul DASTI profundo, no negro) |
+| `ink-2` | #1A4BAA | #1A3C82 | Paneles sobre ink |
+| `fg` / `fg-2` / `fg-3` | #0F1B33 / #46536A / #66738A | #ECF2FF / #B3C2DE / #8A9BBB | Texto |
+| `accent` | #2563EB | #5B8EFF (botón: #2F6DF2) | Azul DASTI (del logotipo). CTA, estados activos |
+
+**Modo oscuro «Noche azul»** (corrección del cliente: «el modo dark está horrible»):
+azul marino profundo, nunca negro; las superficies suben en luminosidad; los
+tonos de área se aclaran (madera #FFA15C, hoja #3FD0BE, sol #F7C04A, coral
+#FF8AA8) y sus fondos `*-soft` son azules teñidos (sin cafés ni olivas). Las
+bandas de área reciben una luz muy suave de su color; las fotos se atenúan un
+poco (`brightness .88`). Contraste AA verificado para fg/fg-2/fg-3 y tonos.
 
 **Colores por área** (utilidades Tailwind `bg-*/text-*`, tono / fondo pastel):
 
@@ -104,7 +111,12 @@ botón de WhatsApp conserva su verde de marca).
 - **Instrument Serif** queda reservada a la identidad de aliados (`.serif-classic`, Nexora).
 
 Jerarquía: `display-1` (hero) → `display-2` (apertura de sección) →
-`display-3` (subsección) → `title-4` (elemento) → `lead` → cuerpo 15–16px.
+`display-3` (subsección) → `title-4` (elemento) → `lead` → cuerpo 16–17px.
+
+> **Corrección del cliente:** «poco más grandes las letras». La escala de lectura
+> subió ~7%: cuerpo 17px, `text-xs/sm/base/lg` redefinidos dentro de `<main>`
+> (la navegación conserva la suya), `.lead`, `.display-*`, `.title-*`, chips,
+> etiquetas de formulario y anotaciones. Texto de lectura ≥ 0.9rem; leyendas ≥ 0.8rem.
 
 ## 5. Espacio, retícula y superficies
 
@@ -133,7 +145,9 @@ Jerarquía: `display-1` (hero) → `display-2` (apertura de sección) →
 | CSS / `<Transition>` | Microinteracciones, estados, transición de página |
 | `useGsap()` | Scroll storytelling, trazado SVG, secuencias. Carga diferida, `gsap.context` revertido al desmontar |
 | `@vueuse/motion` | Instalado; ya no se registra globalmente (ahorra ~13 KB gzip). Para usarlo en un componente: `import { vMotion } from '@vueuse/motion'` |
-| Three.js (`NfcCard3D`) | Sólo el render de la tarjeta NFC, importado dinámicamente cuando entra en vista |
+| Three.js (`NfcCard3D`, `ServicesOrbit3D`) | Tarjeta NFC (flota y una luz se desliza sobre el laminado) y, en el cierre de la home, «tu empresa al centro» con las seis áreas en órbita (gira con el scroll). Import dinámico al acercarse; sólo escritorio con puntero fino; SVG estático en móvil / movimiento reducido |
+| `AmbientField` | Motas pequeñas y translúcidas que flotan despacio (canvas 2D, DPR ≤1.5, pausa fuera de pantalla). Sólo en aperturas: hero de inicio, servicios, productos, NFC, nosotros, proyectos, alianzas y cierre. Nunca como indicador de estado |
+| `CountUp` | Cifras reales que cuentan al entrar (6 áreas, 14 servicios, 3 formas de atención) |
 
 Curvas: `--ease-out` (0.22,1,0.36,1) para entradas, `--ease-spring` para
 selecciones. Duraciones: 150–250ms microinteracciones, 600–1100ms entradas.

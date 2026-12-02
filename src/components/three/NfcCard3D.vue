@@ -402,8 +402,8 @@ defineExpose({ setMode })
   padding: 10%;
 }
 .nfc3d-qr { width: 58%; padding: 5%; background: #fff; border-radius: 8%; box-shadow: 0 8px 20px -10px rgba(8, 17, 31, 0.3); }
-.nfc3d-back-annot { font-size: 0.72rem; color: #5f6b7c; }
-.nfc3d-back-cta { font-weight: 600; font-size: 0.95rem; letter-spacing: -0.01em; }
+.nfc3d-back-annot { font-size: 0.8rem; color: #5f6b7c; }
+.nfc3d-back-cta { font-weight: 600; font-size: 1.01rem; letter-spacing: -0.01em; }
 
 /* ── Etiquetas de capas ── */
 .nfc3d-labels { position: absolute; inset: 0; pointer-events: none; }
@@ -437,7 +437,7 @@ defineExpose({ setMode })
   text-shadow: 0 1px 2px rgba(3, 6, 12, 0.9), 0 0 12px rgba(3, 6, 12, 0.8);
 }
 .is-paper .nfc3d-label-text { text-shadow: 0 0 10px var(--c-paper); }
-.nfc3d-label-title { font-size: 0.86rem; font-weight: 600; color: var(--nfc-fg); }
+.nfc3d-label-title { font-size: 0.92rem; font-weight: 600; color: var(--nfc-fg); }
 .nfc3d-label-num,
 .nfc3d-legend-num {
   display: grid;
@@ -445,7 +445,7 @@ defineExpose({ setMode })
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--nfc-fg);
@@ -462,20 +462,20 @@ defineExpose({ setMode })
   grid-template-columns: 1fr 1fr;
   gap: 8px 14px;
   padding-top: 12px;
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   line-height: 1.35;
   color: var(--nfc-fg-3);
 }
 .nfc3d-legend li { display: flex; align-items: flex-start; gap: 8px; }
 .nfc3d-legend strong { display: block; font-weight: 600; color: var(--nfc-fg); }
-.nfc3d-label-detail { font-size: 0.74rem; color: var(--nfc-fg-3); }
+.nfc3d-label-detail { font-size: 0.82rem; color: var(--nfc-fg-3); }
 
 .nfc3d-hint {
   position: absolute;
   bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   color: var(--nfc-fg-3);
   pointer-events: none;
   white-space: nowrap;
@@ -498,7 +498,7 @@ defineExpose({ setMode })
   min-width: 44px;
   padding: 0 0.85rem;
   border-radius: 9px;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: 500;
   color: var(--nfc-fg-2);
   transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
@@ -508,6 +508,6 @@ defineExpose({ setMode })
 .is-paper .nfc3d-btn[aria-pressed='true'] { color: var(--c-surface); }
 .nfc3d-btn:focus-visible { outline: 2px solid var(--c-signal); outline-offset: 2px; }
 @media (max-width: 380px) {
-  .nfc3d-btn { padding: 0 0.6rem; font-size: 0.78rem; }
+  .nfc3d-btn { padding: 0 0.6rem; font-size: 0.85rem; }
 }
 </style>

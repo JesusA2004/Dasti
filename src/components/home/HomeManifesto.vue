@@ -53,7 +53,7 @@ const stages = [
   <section id="propuesta" ref="sectionRef" class="section" aria-labelledby="manifesto-title">
     <div class="shell">
       <div class="grid gap-6 lg:grid-cols-12 lg:gap-10">
-        <p class="text-[0.9rem] font-medium text-fg-3 lg:col-span-3 lg:pt-3">Qué hace DASTI</p>
+        <p class="text-[0.96rem] font-medium text-fg-3 lg:col-span-3 lg:pt-3">Qué hace DASTI</p>
         <h2 id="manifesto-title" class="lg:col-span-9" :style="progressStyle">
           <span class="sr-only">{{ statement }}</span>
           <span aria-hidden="true" class="manifesto-text">
@@ -71,9 +71,9 @@ const stages = [
           :class="i === 0 ? 'lg:col-span-4 lg:col-start-4' : i === 1 ? 'lg:col-span-3' : 'lg:col-span-2'"
         >
           <span class="stage-marker" aria-hidden="true" />
-          <span class="mono tabular text-[0.75rem] text-fg-3">0{{ i + 1 }}</span>
+          <span class="mono tabular text-[0.82rem] text-fg-3">0{{ i + 1 }}</span>
           <h3 class="title-4 mt-3 text-fg">{{ s.verb }}</h3>
-          <p class="mt-2 max-w-[30ch] text-[0.92rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+          <p class="mt-2 max-w-[30ch] text-[0.98rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
           <ul class="mt-5 space-y-0.5">
             <li v-for="item in s.items" :key="item.name">
               <RouterLink :to="item.to" class="stage-link u-line">{{ item.name }}</RouterLink>
@@ -125,7 +125,7 @@ const stages = [
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   color: var(--c-fg-2);
   transition: color 0.2s ease;
 }

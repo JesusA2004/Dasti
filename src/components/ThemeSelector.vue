@@ -36,7 +36,7 @@ const field = computed(() => props.variant === 'field' || props.variant === 'pla
         <Sun v-else key="sun" :size="17" :stroke-width="1.75" />
       </Transition>
     </span>
-    <span v-if="field" class="text-[0.88rem]">{{ dark ? 'Tema oscuro' : 'Tema claro' }}</span>
+    <span v-if="field" class="text-[0.94rem]">{{ dark ? 'Tema oscuro' : 'Tema claro' }}</span>
   </button>
 </template>
 

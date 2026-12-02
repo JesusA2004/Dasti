@@ -49,7 +49,7 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
       </p>
 
       <fieldset class="mt-4">
-        <legend class="mb-2 text-[0.8rem] font-medium text-fg-2">Elige una opción</legend>
+        <legend class="mb-2 text-[0.86rem] font-medium text-fg-2">Elige una opción</legend>
         <div class="pkg-seg">
           <label v-for="m in nfcDesignModes" :key="m.id" class="pkg-opt" :class="mode === m.id ? 'is-on' : ''">
             <input v-model="mode" type="radio" :name="`${uid}-modo`" :value="m.id" class="sr-only" />
@@ -57,11 +57,11 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
             <span class="tabular shrink-0 font-semibold">{{ formatMXN(prices[m.id]) }}</span>
           </label>
         </div>
-        <p v-if="hint" class="mt-2.5 text-[0.8rem] leading-relaxed text-fg-3">{{ hint }}</p>
+        <p v-if="hint" class="mt-2.5 text-[0.86rem] leading-relaxed text-fg-3">{{ hint }}</p>
       </fieldset>
 
       <ul class="mt-5 space-y-2" :aria-label="`Incluye ${name}`">
-        <li v-for="f in includes" :key="f" class="flex items-start gap-2.5 text-[0.88rem] text-fg-2">
+        <li v-for="f in includes" :key="f" class="flex items-start gap-2.5 text-[0.94rem] text-fg-2">
           <Check :size="15" class="pkg-check mt-[3px] shrink-0" aria-hidden="true" />
           <span>{{ f }}</span>
         </li>
@@ -129,7 +129,7 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
   top: 14px;
   border-radius: 8px;
   padding: 0.3rem 0.65rem;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--c-fg);
   background: var(--c-surface);
@@ -145,7 +145,7 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
   gap: 0.75rem;
   padding: 0 0.8rem;
   border-radius: 9px;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   color: var(--c-fg-2);
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -158,7 +158,7 @@ const modeLabel = computed(() => nfcDesignModes.find((m) => m.id === mode.value)
   gap: 0.5rem;
   border-radius: 10px;
   padding: 0.5rem 0.7rem;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   line-height: 1.35;
   color: var(--c-fg-2);
   background: var(--c-wood-soft);

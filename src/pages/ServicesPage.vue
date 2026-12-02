@@ -5,6 +5,7 @@ import ServiceBlock from '@/components/services/ServiceBlock.vue'
 import ServiceVisual from '@/components/services/visuals/ServiceVisual.vue'
 import SolutionConfigurator from '@/components/SolutionConfigurator.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 import { serviceCategories } from '@/data/services'
 import { areaByCat, photoBySlug, toneStyle } from '@/components/services/areaTones'
 import { usePhotoParallax } from '@/composables/usePhotoParallax'
@@ -82,7 +83,9 @@ onBeforeUnmount(() => io?.disconnect())
 <template>
   <div ref="pageRoot" class="pt-[96px]">
     <!-- ─── Hero: claro y cálido, con foto de ambiente ─── -->
-    <section class="shell pb-10 pt-8 sm:pt-12 lg:pb-16" aria-labelledby="services-title">
+    <section class="relative" aria-labelledby="services-title">
+      <AmbientField :density="1.8" />
+    <div class="shell relative pb-10 pt-8 sm:pt-12 lg:pb-16">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div class="lg:col-span-6">
           <h1 id="services-title" class="display-1 text-fg">
@@ -119,12 +122,13 @@ onBeforeUnmount(() => io?.disconnect())
           <li v-for="cat in serviceCategories" :key="cat.number" :style="areaStyle(cat.number)">
             <a :href="`#cat-${cat.number}`" class="area-key-link" @click.prevent="jumpTo(`cat-${cat.number}`)">
               <span class="area-key-bar" aria-hidden="true" />
-              <span class="mono text-[0.72rem] text-fg-3">{{ cat.number }}</span>
-              <span class="text-[0.9rem] font-medium leading-tight text-fg">{{ cat.title }}</span>
+              <span class="mono text-[0.8rem] text-fg-3">{{ cat.number }}</span>
+              <span class="text-[0.96rem] font-medium leading-tight text-fg">{{ cat.title }}</span>
             </a>
           </li>
         </ul>
       </nav>
+    </div>
     </section>
 
     <!-- ─── Configurador (orientación por área) ─── -->
@@ -141,7 +145,7 @@ onBeforeUnmount(() => io?.disconnect())
             :href="`#cat-${cat.number}`"
             :data-chip="cat.number"
             :style="areaStyle(cat.number)"
-            class="rail-chip flex min-h-[44px] shrink-0 items-center gap-2 rounded-[8px] px-3.5 text-[0.84rem] font-medium transition-colors duration-200"
+            class="rail-chip flex min-h-[44px] shrink-0 items-center gap-2 rounded-[8px] px-3.5 text-[0.9rem] font-medium transition-colors duration-200"
             :class="activeCat === cat.number ? 'is-on' : 'text-fg-2 hover:text-fg'"
             :aria-current="activeCat === cat.number ? 'location' : undefined"
             @click.prevent="jumpTo(`cat-${cat.number}`)"
@@ -166,12 +170,12 @@ onBeforeUnmount(() => io?.disconnect())
                 />
                 <a
                   :href="`#cat-${cat.number}`"
-                  class="flex min-h-[44px] items-center gap-3 pl-4 text-[0.9rem] transition-colors duration-200"
+                  class="flex min-h-[44px] items-center gap-3 pl-4 text-[0.96rem] transition-colors duration-200"
                   :class="activeCat === cat.number ? 'font-medium text-fg' : 'text-fg-3 hover:text-fg'"
                   :aria-current="activeCat === cat.number ? 'location' : undefined"
                   @click.prevent="jumpTo(`cat-${cat.number}`)"
                 >
-                  <span class="idx-num mono text-[0.7rem]">{{ cat.number }}</span>
+                  <span class="idx-num mono text-[0.8rem]">{{ cat.number }}</span>
                   {{ cat.title }}
                 </a>
                 <div
@@ -183,7 +187,7 @@ onBeforeUnmount(() => io?.disconnect())
                     <li v-for="svc in cat.services" :key="svc.slug">
                       <a
                         :href="`#svc-${svc.slug}`"
-                        class="block py-1.5 pl-[3.1rem] pr-2 text-[0.82rem] leading-snug transition-colors duration-200"
+                        class="block py-1.5 pl-[3.1rem] pr-2 text-[0.88rem] leading-snug transition-colors duration-200"
                         :class="activeSvc === svc.slug ? 'idx-svc-on' : 'text-fg-3 hover:text-fg'"
                         @click.prevent="jumpTo(`svc-${svc.slug}`)"
                       >
@@ -213,7 +217,7 @@ onBeforeUnmount(() => io?.disconnect())
             <header class="grid gap-5 xl:grid-cols-12 xl:items-end">
               <div class="xl:col-span-7">
                 <p class="kicker"><span class="cat-num mono">{{ cat.number }}</span>{{ cat.label }}</p>
-                <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 mt-4 text-balance text-fg">{{ cat.title }}</h2>
+                <h2 :id="`cat-title-${cat.number}`" v-reveal="'clip'" class="display-2 cat-title mt-4 text-balance text-fg">{{ cat.title }}</h2>
               </div>
               <p v-reveal="{ variant: 'up', delay: 80 }" class="lead max-w-xl xl:col-span-5">{{ cat.desc }}</p>
             </header>
@@ -324,7 +328,7 @@ onBeforeUnmount(() => io?.disconnect())
           <h2 id="services-close-title" class="display-3 text-balance text-fg">
             ¿No sabes por dónde empezar? <span class="serif">Te orientamos sin compromiso.</span>
           </h2>
-          <p class="mt-4 max-w-xl text-[0.97rem] leading-relaxed text-fg-2">
+          <p class="mt-4 max-w-xl text-[1.03rem] leading-relaxed text-fg-2">
             Calcula una referencia en el cotizador o cuéntanos tu caso y estimamos la inversión contigo.
           </p>
           <div class="mt-7 flex flex-wrap gap-2.5">
@@ -361,13 +365,13 @@ onBeforeUnmount(() => io?.disconnect())
   transition: transform 0.4s var(--ease-out);
 }
 /* Si la barra de navegación se oculta al bajar, el carril sube con ella */
-:global(body:has(header .is-hidden)) .svc-rail { transform: translate3d(0, calc(-1 * (var(--nav-h) + 4px)), 0); }
+:global(body:has(header .is-hidden) .svc-rail) { transform: translate3d(0, calc(-1 * (var(--nav-h) + 4px)), 0); }
 .cat:focus { outline: none; }
 .kicker {
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
-  font-size: 0.88rem;
+  font-size: 0.94rem;
   font-weight: 500;
   color: var(--c-fg-3);
 }
@@ -402,6 +406,16 @@ onBeforeUnmount(() => io?.disconnect())
   .band { margin-inline: -16px; border-radius: 0; padding: 40px 16px; }
 }
 .cat-num { color: var(--area); font-weight: 600; }
+/* El título del área vive en 7/12 de la columna: escala propia para que palabras
+   largas («Infraestructura», «Asesoramiento») no se salgan */
+.cat-title { font-size: clamp(2rem, 3.9vw, 3.9rem); hyphens: manual; }
+@media (min-width: 1280px) and (max-width: 1599px) { .cat-title { font-size: clamp(2rem, 3.4vw, 3.5rem); } }
+/* En oscuro la banda recibe una luz muy suave de su propio color */
+:global([data-theme='dark'] .band) {
+  background:
+    radial-gradient(70% 55% at 100% 0%, color-mix(in srgb, var(--area) 13%, transparent), transparent 70%),
+    var(--area-soft);
+}
 .band :deep(.border-line) { border-color: color-mix(in srgb, var(--area) 18%, var(--c-line)); }
 .viz {
   border: 1px solid color-mix(in srgb, var(--area) 16%, var(--c-line));

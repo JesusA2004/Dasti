@@ -56,7 +56,7 @@ const isDev = import.meta.env.DEV
     >
       <ImageOff :size="18" class="text-fg-3" aria-hidden="true" />
       <span class="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-fg-3">{{ sideLabel }}</span>
-      <span class="text-[0.7rem] leading-snug text-fg-3">Imagen pendiente</span>
+      <span class="text-[0.8rem] leading-snug text-fg-3">Imagen pendiente</span>
       <code v-if="isDev" class="mt-1 break-all text-[0.56rem] leading-tight text-fg-3/80">{{ src }}</code>
     </div>
   </div>

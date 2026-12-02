@@ -68,7 +68,7 @@ const aspect = computed(() => props.ratio ?? `${p.value.width} / ${p.value.heigh
 .site-photo img.is-loaded { opacity: 1; transform: none; }
 .site-photo__caption {
   margin-top: 0.6rem;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   color: var(--c-fg-3);
 }
 @media (prefers-reduced-motion: reduce) {

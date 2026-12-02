@@ -76,7 +76,7 @@ const onKey = (e: KeyboardEvent) => {
       >
         <div class="min-h-0 overflow-hidden">
           <p
-            class="faq-answer max-w-3xl pb-7 pr-12 text-[0.97rem] leading-relaxed"
+            class="faq-answer max-w-3xl pb-7 pr-12 text-[1.03rem] leading-relaxed"
             :class="[inverse ? 'text-on-ink-2' : 'text-fg-2', open === i ? 'is-open' : '']"
           >
             {{ item.a }}

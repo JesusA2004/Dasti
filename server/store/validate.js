@@ -58,6 +58,39 @@ function validateConfig(input, previous) {
     lng: num(z.lng, { min: -180, max: 180, label: `Zona ${i + 1}, longitud` }),
   }))
 
+  const dateOrEmpty = (v, label) => {
+    const d = str(v, 10)
+    if (d && !/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`${label}: usa el formato AAAA-MM-DD.`)
+    return d
+  }
+  const coupons = (Array.isArray(input.coupons) ? input.coupons : []).slice(0, 200).map((c, i) => {
+    const label = `Cupón ${i + 1}`
+    const code = str(c.code, 24).toUpperCase().replace(/\s+/g, '')
+    if (!/^[A-Z0-9][A-Z0-9-]{2,23}$/.test(code)) throw new Error(`${label}: el código usa de 3 a 24 letras, números o guiones.`)
+    const type = c.type === 'fixed' ? 'fixed' : 'percent'
+    const value = num(c.value, type === 'percent' ? { min: 1, max: 90, label: `${code}, porcentaje` } : { min: 1, max: 100000, label: `${code}, monto` })
+    const startsAt = dateOrEmpty(c.startsAt, `${code}, inicio`)
+    const endsAt = dateOrEmpty(c.endsAt, `${code}, fin`)
+    if (startsAt && endsAt && endsAt < startsAt) throw new Error(`${code}: la fecha de fin es anterior a la de inicio.`)
+    return {
+      code,
+      label: str(c.label, 80) || (type === 'percent' ? `${value}% de descuento` : `$${value} de descuento`),
+      type,
+      value,
+      auto: bool(c.auto),
+      minSubtotal: num(c.minSubtotal ?? 0, { min: 0, max: 1e6, label: `${code}, compra mínima` }),
+      productIds: (Array.isArray(c.productIds) ? c.productIds : []).filter((id) => ids.has(id)).slice(0, 100),
+      startsAt,
+      endsAt,
+      maxUses: Math.trunc(num(c.maxUses ?? 0, { min: 0, max: 1e6, label: `${code}, usos totales` })),
+      perCustomer: Math.trunc(num(c.perCustomer ?? 0, { min: 0, max: 1000, label: `${code}, usos por cliente` })),
+      accountOnly: bool(c.accountOnly),
+      firstOrderOnly: bool(c.firstOrderOnly),
+      active: bool(c.active),
+    }
+  })
+  if (new Set(coupons.map((c) => c.code)).size !== coupons.length) throw new Error('Hay cupones con el mismo código.')
+
   const percent = num(mp.percent, { min: 0, max: 30, label: 'Comisión %' })
   const ivaPct = num(mp.ivaPct, { min: 0, max: 30, label: 'IVA sobre comisión' })
   if ((percent / 100) * (1 + ivaPct / 100) >= 0.5) throw new Error('La comisión es demasiado alta.')
@@ -98,6 +131,7 @@ function validateConfig(input, previous) {
       zones,
     },
     products,
+    coupons,
   }
 }
 

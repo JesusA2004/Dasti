@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowRight, ArrowUpRight, MapPin, Package, RefreshCw, ShoppingBag, Store, Truck } from '@lucide/vue'
+import { ArrowRight, ArrowUpRight, MapPin, Package, RefreshCw, ShoppingBag, Store, Tag, Truck } from '@lucide/vue'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import ProductRow from '@/components/store/ProductRow.vue'
 import CartDrawer from '@/components/store/CartDrawer.vue'
@@ -10,10 +10,12 @@ import PackageCard from '@/components/store/PackageCard.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import { PAYMENT_PAGE_ROUTE } from '@/data/payments'
 import { buildWhatsAppUrl } from '@/config/contact'
-import { money, price, type StoreProduct } from '@/services/storeApi'
+import { money, price, type PublicPromotion, type StoreProduct } from '@/services/storeApi'
 import { useCartStore } from '@/stores/cart'
+import { useAccountStore } from '@/stores/account'
 
 const cart = useCartStore()
+const account = useAccountStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -53,9 +55,20 @@ const deliveryRange = computed(() => {
   return min === max ? fmt(min) : `de ${fmt(min)} a ${price(max)}`
 })
 
+/* ── Promociones automáticas ── */
+const promotions = computed(() => cfg.value?.promotions ?? [])
+const fmtEnds = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })
+function promoDetail(p: PublicPromotion) {
+  const parts = ['Se aplica sola al pagar']
+  if (p.minSubtotal > 0) parts.push(`en compras desde ${price(p.minSubtotal)}`)
+  if (p.endsAt) parts.push(`hasta el ${fmtEnds(p.endsAt)}`)
+  return `${parts.join(', ')}.`
+}
+
 const waGeneral = buildWhatsAppUrl('Hola, tengo una pregunta sobre los paquetes de la tienda en línea de DASTI.')
 
 onMounted(async () => {
+  void account.init()
   await cart.loadConfig(true)
 })
 
@@ -131,6 +144,24 @@ watch(
     <!-- ─── Aviso de la tienda ─── -->
     <div v-if="cfg?.store.notice" class="shell pb-8">
       <p class="rounded-[12px] border border-line-2 bg-paper-2 px-5 py-4 text-sm text-fg-2" role="note">{{ cfg.store.notice }}</p>
+    </div>
+
+    <!-- ─── Promociones vigentes ─── -->
+    <div v-if="promotions.length" class="shell pb-8">
+      <ul class="grid gap-3" :class="promotions.length > 1 ? 'md:grid-cols-2' : ''" aria-label="Promociones vigentes">
+        <li v-for="(p, i) in promotions" :key="i" class="promo">
+          <Tag :size="20" class="mt-0.5 shrink-0 text-coral" aria-hidden="true" />
+          <div class="min-w-0">
+            <p class="font-semibold text-fg">{{ p.label }}</p>
+            <p class="mt-0.5 text-sm text-fg-2">{{ promoDetail(p) }}</p>
+            <p v-if="p.accountOnly && !account.loggedIn" class="mt-2 text-sm text-fg-2">
+              Es para clientes con cuenta.
+              <RouterLink :to="{ path: '/cuenta', query: { modo: 'registro', volver: '/tienda' } }" class="link-u font-medium text-fg">Crea tu cuenta gratis</RouterLink>
+              o <RouterLink :to="{ path: '/cuenta', query: { volver: '/tienda' } }" class="link-u text-fg">inicia sesión</RouterLink>.
+            </p>
+          </div>
+        </li>
+      </ul>
     </div>
 
     <!-- ─── Estados de carga / error ─── -->
@@ -384,6 +415,13 @@ watch(
 .cat-head.is-wood { border-bottom-color: color-mix(in srgb, var(--c-wood) 40%, var(--c-line)); }
 .cat-head.is-wood .cat-bar { background: var(--c-wood); }
 .delivery-band { background: var(--c-sun-soft); }
+.promo {
+  display: flex;
+  gap: 14px;
+  border-radius: var(--r-lg);
+  background: var(--c-coral-soft);
+  padding: 18px 20px;
+}
 .pay-note { border-radius: var(--r-xl); background: var(--c-surface); }
 .pay-chip { border-radius: 8px; padding: 0.35rem 0.7rem; font-size: 0.84rem; color: var(--c-fg); background: var(--tone-soft); }
 .tone-sky { --tone-soft: var(--c-sky-soft); }

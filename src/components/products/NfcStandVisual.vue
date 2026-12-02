@@ -28,7 +28,7 @@ const real = Object.values(photos).find((p) => p.src === photo.src)
         decoding="async"
       />
     </div>
-    <figcaption class="mt-3 text-[0.8rem] text-fg-3">Foto real: soportes de madera hechos para cada tarjeta.</figcaption>
+    <figcaption class="mt-3 text-[0.86rem] text-fg-3">Foto real: soportes de madera hechos para cada tarjeta.</figcaption>
   </figure>
   <figure v-else class="stand-wrap" role="img" aria-label="Ilustración de una tarjeta NFC vertical sobre su soporte de madera">
     <div class="stand-card">

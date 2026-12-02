@@ -1,11 +1,15 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
+import { usePhotoParallax } from '@/composables/usePhotoParallax'
+import CountUp from '@/components/ui/CountUp.vue'
 import FaqSection from '@/components/FaqSection.vue'
 import AboutAcronym from '@/components/pages/about/AboutAcronym.vue'
 import AboutProcess from '@/components/pages/about/AboutProcess.vue'
 import AboutModes from '@/components/pages/about/AboutModes.vue'
 import VisualCoverage from '@/components/home/visuals/VisualCoverage.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 import { areaTone } from '@/components/pages/areaColors'
 import { serviceCategories } from '@/data/services'
 
@@ -15,6 +19,9 @@ import { serviceCategories } from '@/data/services'
  * natural (ilustrativa: no es el equipo ni clientes de DASTI) + diagramas
  * dibujados. Sin datos inventados (equipo, años, clientes).
  */
+const root = ref<HTMLElement>()
+usePhotoParallax(root, 14)
+
 const values = [
   { title: 'Soluciones adaptadas', desc: 'No aplicamos plantillas genéricas. Analizamos tu operación y proponemos lo que realmente se necesita.' },
   { title: 'Comunicación clara', desc: 'Explicamos cada etapa en lenguaje entendible, sin tecnicismos innecesarios y con total transparencia.' },
@@ -45,9 +52,11 @@ const zones = [
 </script>
 
 <template>
-  <div class="pt-[96px]">
+  <div ref="root" class="pt-[96px]">
     <!-- ─── Encabezado ─── -->
-    <section class="shell pb-4 pt-10 sm:pt-16" aria-labelledby="about-title">
+    <section class="relative" aria-labelledby="about-title">
+      <AmbientField tones="accent,leaf,coral" :density="1.8" />
+    <div class="shell relative pb-4 pt-10 sm:pt-16">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 id="about-title" class="display-1 text-fg lg:col-span-8">
           <span class="sr-only">DASTI, empresa de tecnología en Cuernavaca, Morelos: </span>
@@ -73,10 +82,11 @@ const zones = [
           </div>
         </div>
       </div>
+    </div>
     </section>
 
     <div class="shell pt-12 sm:pt-16">
-      <SitePhoto photo="oficinaLuz" ratio="21/9" sizes="90vw" eager class="about-hero-photo" />
+      <div data-par="0.6"><SitePhoto photo="oficinaLuz" ratio="21/9" sizes="90vw" eager class="about-hero-photo" /></div>
     </div>
 
     <!-- ─── ¿Qué significa DASTI? ─── -->
@@ -99,7 +109,7 @@ const zones = [
             class="grid gap-2 border-b border-line py-7 sm:grid-cols-[13rem_1fr] sm:gap-8"
           >
             <dt class="font-semibold text-fg">{{ v.title }}</dt>
-            <dd class="text-[0.97rem] leading-relaxed text-fg-2">{{ v.desc }}</dd>
+            <dd class="text-[1.03rem] leading-relaxed text-fg-2">{{ v.desc }}</dd>
           </div>
         </dl>
       </div>
@@ -110,7 +120,7 @@ const zones = [
       <div class="shell">
         <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 id="capabilities-title" v-reveal="'clip'" class="display-3 max-w-2xl text-balance text-fg">
-            Seis áreas, <span class="serif">una sola empresa.</span>
+            <CountUp :to="serviceCategories.length" :duration="900" /> áreas, <span class="serif">una sola empresa.</span>
           </h2>
           <RouterLink v-reveal="'fade'" to="/servicios" class="btn btn-line self-start md:self-end">
             Ver todos los servicios
@@ -129,7 +139,7 @@ const zones = [
                 </span>
                 <ArrowUpRight :size="16" class="shrink-0 text-fg-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
-              <span class="mt-3 block text-[0.92rem] leading-relaxed text-fg-2">
+              <span class="mt-3 block text-[0.98rem] leading-relaxed text-fg-2">
                 {{ cat.services.map((s) => s.title).join(', ') }}.
               </span>
             </RouterLink>
@@ -166,7 +176,7 @@ const zones = [
               <span>
                 <span class="block text-sm text-fg-3">{{ z.label }}</span>
                 <span class="mt-1 block font-semibold text-fg">{{ z.name }}</span>
-                <span class="mt-1.5 block text-[0.94rem] leading-relaxed text-fg-2">{{ z.desc }}</span>
+                <span class="mt-1.5 block text-[1rem] leading-relaxed text-fg-2">{{ z.desc }}</span>
               </span>
               <span class="chip self-start" :class="i === 0 ? '!border-accent/40 !text-accent' : ''">{{ z.mode }}</span>
             </li>

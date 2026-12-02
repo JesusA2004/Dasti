@@ -1,18 +1,83 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight, ShoppingBag, Trash2, X } from '@lucide/vue'
 import QtyStepper from '@/components/store/QtyStepper.vue'
+import CouponField from '@/components/store/CouponField.vue'
 import { useFocusTrap } from '@/composables/useFocusTrap'
-import { money, price } from '@/services/storeApi'
+import { money, price, storeApi, type Breakdown, type ShippingRequest } from '@/services/storeApi'
 import { useCartStore } from '@/stores/cart'
+import { useAccountStore } from '@/stores/account'
 
 const cart = useCartStore()
+const account = useAccountStore()
 const router = useRouter()
 const panel = ref<HTMLElement>()
 const open = computed(() => cart.drawerOpen)
 
 useFocusTrap(panel, open, () => cart.closeDrawer())
+
+/* ── Descuentos: vista previa con el servidor (el envío se elige después) ── */
+const cfg = computed(() => cart.config)
+const couponsEnabled = computed(() => !!cfg.value?.couponsEnabled)
+const wantsPreview = computed(() => couponsEnabled.value || !!cfg.value?.promotions?.length || !!cart.couponCode)
+/** Para la vista previa basta una entrega sin datos extra; el descuento nunca toca el envío. */
+const previewShipping = computed<ShippingRequest | null>(() => {
+  const s = cfg.value?.shipping
+  if (!s) return null
+  if (s.pickup.enabled) return { method: 'pickup' }
+  if (s.national.enabled) return { method: 'national' }
+  return null
+})
+const preview = ref<Breakdown | null>(null)
+const previewing = ref(false)
+const couponError = ref('')
+let ctrl: AbortController | null = null
+let t = 0
+
+function runPreview() {
+  window.clearTimeout(t)
+  ctrl?.abort()
+  if (!open.value || !wantsPreview.value || !cart.items.length || !previewShipping.value) {
+    preview.value = null
+    previewing.value = false
+    return
+  }
+  previewing.value = true
+  t = window.setTimeout(async () => {
+    const c = new AbortController()
+    ctrl = c
+    try {
+      const b = await storeApi.quote(cart.items, previewShipping.value!, c.signal, { couponCode: cart.couponCode, token: account.token })
+      preview.value = b
+      if (b.couponError && cart.couponCode) {
+        couponError.value = b.couponError
+        cart.setCoupon('')
+      }
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return
+      preview.value = null
+    } finally {
+      if (ctrl === c) previewing.value = false
+    }
+  }, 220)
+}
+watch([open, () => JSON.stringify(cart.items), () => cart.couponCode, () => account.token, wantsPreview], runPreview, { immediate: true })
+onBeforeUnmount(() => {
+  window.clearTimeout(t)
+  ctrl?.abort()
+})
+
+function applyCoupon(code: string) {
+  couponError.value = ''
+  if (code.toUpperCase() === cart.couponCode) return runPreview()
+  cart.setCoupon(code)
+}
+function removeCoupon() {
+  couponError.value = ''
+  cart.setCoupon('')
+}
+const discount = computed(() => preview.value?.discount ?? null)
 
 function goCheckout() {
   cart.closeDrawer()
@@ -94,10 +159,33 @@ function goCheckout() {
         </div>
 
         <footer v-if="cart.lines.length" class="border-t border-line px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
-          <div class="flex items-baseline justify-between">
-            <span class="text-sm text-fg-2">Productos</span>
-            <span class="tabular text-lg font-semibold text-fg">{{ money(cart.catalogSubtotal) }}</span>
+          <div aria-live="polite">
+            <div class="flex items-baseline justify-between">
+              <span class="text-sm text-fg-2">Productos</span>
+              <span class="tabular font-semibold text-fg" :class="discount ? 'text-base' : 'text-lg'">{{ money(cart.catalogSubtotal) }}</span>
+            </div>
+            <template v-if="discount">
+              <div class="mt-1.5 flex items-baseline justify-between gap-3 text-sm">
+                <span class="min-w-0 text-fg-2">Descuento · {{ discount.label }}</span>
+                <span class="tabular shrink-0 font-medium text-accent">−{{ money(discount.amount) }}</span>
+              </div>
+              <div class="mt-1.5 flex items-baseline justify-between border-t border-line pt-1.5">
+                <span class="text-sm text-fg-2">Con descuento</span>
+                <span class="tabular text-lg font-semibold text-fg">{{ money(cart.catalogSubtotal - discount.amount) }}</span>
+              </div>
+            </template>
           </div>
+          <CouponField
+            v-if="couponsEnabled"
+            id="cart-coupon"
+            class="mt-2"
+            :applied="cart.couponCode"
+            :discount="discount"
+            :error="couponError"
+            :busy="previewing"
+            @apply="applyCoupon"
+            @remove="removeCoupon"
+          />
           <p class="mt-1 text-xs leading-relaxed text-fg-3">
             IVA incluido. El envío se calcula en el siguiente paso, antes de pagar.
           </p>

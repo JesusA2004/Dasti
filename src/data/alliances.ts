@@ -24,6 +24,8 @@ export interface AllianceService {
   note?: string
   group: string
   featured?: boolean
+  /** Servicio anunciado que aún no está disponible. */
+  comingSoon?: boolean
 }
 
 export interface AllianceTheme {
@@ -46,6 +48,11 @@ export interface Alliance {
   name: string
   /** Nombre para usar dentro de frases (p. ej. "Conocer a Nexora"). */
   displayName: string
+  /**
+   * independent = despacho/empresa externa (servicios bajo su propia responsabilidad).
+   * group = empresa del grupo DASTI, con respaldo de DASTI.
+   */
+  relation: 'independent' | 'group'
   specialty: string
   badge: string
   headline: string
@@ -55,6 +62,12 @@ export interface Alliance {
   /** Ruta del logotipo oficial en /public. `null` = espacio reservado. */
   logo: string | null
   whatsapp: { number: string; display: string }
+  /** Sitio web propio del aliado (cuando exista). La página en dasti.cloud es una presentación breve. */
+  website?: string
+  /** Redes oficiales del aliado. */
+  social?: { facebook?: string; instagram?: string; tiktok?: string }
+  /** Sede y cobertura, en una frase corta. */
+  coverage?: string
   messages: { general: string; service: (serviceName: string) => string }
   serviceGroups: { id: string; title: string; desc: string }[]
   services: AllianceService[]
@@ -70,6 +83,7 @@ export const alliances: Alliance[] = [
     route: '/alianzas/nexora',
     name: 'NEXORA',
     displayName: 'Nexora',
+    relation: 'independent',
     specialty: 'Consultoría Contable & Fiscal',
     badge: 'Aliado estratégico independiente',
     headline: 'Haz crecer tu empresa con respaldo contable y fiscal.',
@@ -141,6 +155,93 @@ export const alliances: Alliance[] = [
       ogDesc:
         'Despacho contable y fiscal independiente, aliado estratégico de DASTI. Contacto directo con Nexora por WhatsApp.',
     },
+  },
+  {
+    slug: 'krea-lab',
+    route: '/alianzas/krea-lab',
+    name: 'KREA LAB',
+    displayName: 'Krea Lab',
+    relation: 'group',
+    specialty: 'Impresión 3D y personalización',
+    badge: 'Empresa aliada con respaldo DASTI',
+    headline: 'Lo que imaginas, impreso en 3D.',
+    motto: 'Piezas, prototipos y artículos personalizados para tu empresa.',
+    description:
+      'Impresión 3D bajo pedido para empresas y emprendedores: prototipos, piezas, exhibidores y artículos con tu marca. Próximamente, sublimación.',
+    summary:
+      'Taller de impresión 3D en Morelos con envíos a toda la República. Próximamente, sublimación y más servicios de personalización.',
+    logo: null,
+    // Contacto a través del WhatsApp de DASTI (empresa del grupo)
+    whatsapp: { number: '527778779239', display: '+52 777 877 9239' },
+    social: { facebook: 'https://www.facebook.com/profile.php?id=61597009087011' },
+    coverage: 'Sede en Morelos · envíos a toda la República',
+    messages: {
+      general: 'Hola, vi Krea Lab en el sitio de DASTI y me gustaría información sobre impresión 3D.',
+      service: (serviceName: string) => `Hola, vi Krea Lab en el sitio de DASTI y me interesa cotizar: ${serviceName}.`,
+    },
+    serviceGroups: [
+      { id: 'impresion-3d', title: 'Impresión 3D', desc: 'Piezas y objetos fabricados capa por capa a partir de un modelo digital.' },
+      { id: 'personalizacion', title: 'Personalización', desc: 'Artículos con tu marca para regalar, exhibir o vender.' },
+    ],
+    services: [
+      {
+        id: 'impresion-bajo-pedido',
+        name: 'Impresión 3D bajo pedido',
+        price: null,
+        note: 'Cotización según tamaño, material, acabado y cantidad. Envíamos tu modelo o lo diseñamos contigo.',
+        group: 'impresion-3d',
+        featured: true,
+      },
+      { id: 'prototipos', name: 'Prototipos y piezas funcionales', price: null, note: 'Para probar una idea antes de producirla.', group: 'impresion-3d' },
+      { id: 'articulos-marca', name: 'Artículos personalizados con tu marca', price: null, note: 'Exhibidores, llaveros, figuras y detalles para clientes.', group: 'personalizacion' },
+      { id: 'sublimacion', name: 'Sublimación', price: null, note: 'Muy pronto.', group: 'personalizacion', comingSoon: true },
+    ],
+    conditions: [
+      'Cada trabajo se cotiza según el modelo, el material, el acabado y la cantidad.',
+      'Envíos a toda la República; el costo se confirma al cotizar.',
+    ],
+    disclaimer: 'Krea Lab es una empresa aliada que forma parte del grupo DASTI y cuenta con su respaldo.',
+    theme: {
+      bg: '#FFF1E6',
+      bg2: '#FFE4CF',
+      accent: '#E0661B',
+      accentLight: '#F59A5B',
+      accentDeep: '#B54C0E',
+      text: '#0F1B33',
+      textMuted: '#46536A',
+      line: 'rgba(224, 102, 27, 0.22)',
+    },
+    seo: {
+      title: 'Krea Lab · Impresión 3D en Morelos | Aliado de DASTI',
+      description:
+        'Krea Lab: impresión 3D bajo pedido, prototipos y artículos personalizados para empresas. Sede en Morelos y envíos a toda la República. Próximamente, sublimación.',
+      ogTitle: 'Krea Lab · Impresión 3D y personalización',
+      ogDesc: 'Impresión 3D bajo pedido en Morelos con envíos a todo México. Empresa aliada con respaldo de DASTI.',
+    },
+  },
+]
+
+/**
+ * Alianzas anunciadas que aún no tienen página propia (se muestran como
+ * «Próximamente» en /alianzas). Cuando tengan nombre y servicios, se pasan a
+ * `alliances`.
+ */
+export interface UpcomingAlliance {
+  id: string
+  /** Nombre comercial; `null` mientras se define. */
+  name: string | null
+  specialty: string
+  summary: string
+  relation: 'independent' | 'group'
+}
+
+export const upcomingAlliances: UpcomingAlliance[] = [
+  {
+    id: 'eventos',
+    name: null,
+    specialty: 'Eventos para empresas',
+    summary: 'Una nueva empresa del grupo DASTI dedicada a eventos. Muy pronto te contamos más.',
+    relation: 'group',
   },
 ]
 

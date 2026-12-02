@@ -49,7 +49,7 @@ watch(
       :aria-label="`${alt} (fotografía próximamente)`"
     >
       <slot name="placeholder">
-        <span class="relative flex items-center gap-2 text-[0.8rem] font-medium">
+        <span class="relative flex items-center gap-2 text-[0.86rem] font-medium">
           <ImageIcon :size="14" aria-hidden="true" />
           Fotografía oficial próximamente
         </span>

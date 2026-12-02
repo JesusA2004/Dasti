@@ -76,7 +76,7 @@ const whatsappUrl = computed(() => nfcMessageUrl(comboSelectionMessage(combo.val
   <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
     <!-- Controles -->
     <div class="lg:col-span-5">
-      <p class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">1 · Elige un combo</p>
+      <p class="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-fg-3">1 · Elige un combo</p>
       <div class="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Combo de la demostración">
         <button
           v-for="c in nfcCombos"
@@ -91,12 +91,12 @@ const whatsappUrl = computed(() => nfcMessageUrl(comboSelectionMessage(combo.val
           :aria-pressed="comboId === c.id"
           @click="comboId = c.id"
         >
-          <span class="block text-[0.82rem] font-semibold leading-tight">{{ c.name.replace('Combo ', '') }}</span>
+          <span class="block text-[0.88rem] font-semibold leading-tight">{{ c.name.replace('Combo ', '') }}</span>
           <span class="mt-0.5 block text-xs opacity-70">{{ c.cards }} tarjetas</span>
         </button>
       </div>
 
-      <p class="mt-7 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-fg-3">2 · Asigna una función a cada tarjeta</p>
+      <p class="mt-7 text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-fg-3">2 · Asigna una función a cada tarjeta</p>
       <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Funciones disponibles">
         <button
           v-for="cat in categories"

@@ -84,7 +84,7 @@ function computeShipping(shipping, cfg, subtotal) {
  * items: [{ productId, variantId, qty }]
  * Devuelve el desglose o lanza Error con mensaje para el cliente.
  */
-function computeOrder(items, shipping, cfg) {
+function computeOrder(items, shipping, cfg, opts = {}) {
   if (!cfg.store.enabled) throw new Error('La tienda en línea no está disponible por el momento.')
   if (!Array.isArray(items) || items.length === 0) throw new Error('Tu carrito está vacío.')
   if (items.length > 30) throw new Error('Demasiados artículos en el carrito.')
@@ -104,7 +104,18 @@ function computeOrder(items, shipping, cfg) {
   const ship = computeShipping(shipping, cfg, subtotal)
   if (!ship.available) throw new Error(ship.reason || 'El envío seleccionado no está disponible.')
 
-  const net = round2(subtotal + ship.cost)
+  // Descuento (cupón o promoción): sólo sobre productos, nunca sobre el envío
+  let discount = null
+  let couponError = null
+  if (typeof opts.resolveDiscount === 'function') {
+    const r = opts.resolveDiscount(lines, subtotal)
+    discount = r.discount
+    couponError = r.couponError
+  }
+  // El total cobrado debe ser de al menos $10 (mínimo razonable del procesador)
+  if (discount) discount.amount = round2(Math.max(0, Math.min(discount.amount, subtotal + ship.cost - 10)))
+  if (discount && discount.amount <= 0) discount = null
+  const net = round2(subtotal - (discount?.amount || 0) + ship.cost)
   const fee = cfg.payments.mercadoPago
   let total, feeCharged
   if (fee.passToCustomer) {
@@ -118,6 +129,8 @@ function computeOrder(items, shipping, cfg) {
   return {
     lines,
     subtotal,
+    discount,
+    couponError,
     shipping: ship,
     paymentFee: feeCharged,
     total,

@@ -253,7 +253,7 @@ watch(sendError, (v) => {
         >
           <div>
             <h2 class="display-3 text-fg">{{ activeMode()?.title }}</h2>
-            <p class="mt-3 max-w-xl text-[0.98rem] leading-relaxed text-fg-2">{{ activeMode()?.desc }}</p>
+            <p class="mt-3 max-w-xl text-[1.04rem] leading-relaxed text-fg-2">{{ activeMode()?.desc }}</p>
             <p class="mt-3 text-sm text-fg-3">Se abre WhatsApp en una pestaña nueva. Si no se abrió, usa el botón.</p>
           </div>
           <div class="flex flex-wrap gap-2.5">
@@ -277,7 +277,7 @@ watch(sendError, (v) => {
                 </svg>
               </span>
               <h2 ref="successHeading" tabindex="-1" class="display-3 mt-6 text-fg outline-none">Mensaje enviado</h2>
-              <p class="mt-3 max-w-md text-[0.97rem] leading-relaxed text-fg-2">
+              <p class="mt-3 max-w-md text-[1.03rem] leading-relaxed text-fg-2">
                 Gracias por contactarnos. Recibimos tu mensaje y te responderemos
                 <template v-if="form.email"> en <strong class="font-medium text-fg">{{ form.email }}</strong></template>
                 dentro de nuestro horario: {{ BUSINESS_HOURS }}.
@@ -516,7 +516,7 @@ watch(sendError, (v) => {
 .c-mode-icon { color: var(--area); }
 .field.is-invalid { border-color: rgb(220 38 38 / 0.7); }
 .field.is-invalid:focus { box-shadow: 0 0 0 4px rgb(220 38 38 / 0.12); }
-.c-err { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.35; }
+.c-err { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.35; }
 fieldset:disabled .field { opacity: 0.7; }
 .c-check { stroke-dasharray: 30; stroke-dashoffset: 0; animation: c-draw 0.6s var(--ease-out) both 0.1s; }
 @keyframes c-draw { from { stroke-dashoffset: 30; } }

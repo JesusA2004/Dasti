@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { storeApi, type CartItem, type PublicStoreConfig, type StoreProduct, type StoreVariant } from '@/services/storeApi'
 
 const STORAGE_KEY = 'dasti-cart'
+const COUPON_KEY = 'dasti-coupon'
 const MAX_LINES = 30
 
 function readStored(): CartItem[] {
@@ -39,6 +40,25 @@ export const useCartStore = defineStore('cart', () => {
   const drawerOpen = ref(false)
   /** Avisos de ajustes hechos al validar (p. ej. producto retirado) */
   const notices = ref<string[]>([])
+  /** Código de descuento aplicado (lo valida el servidor en cada cotización) */
+  const couponCode = ref(readCoupon())
+
+  function readCoupon() {
+    try {
+      return localStorage.getItem(COUPON_KEY) || ''
+    } catch {
+      return ''
+    }
+  }
+  function setCoupon(code: string) {
+    couponCode.value = code.trim().toUpperCase().replace(/\s+/g, '').slice(0, 40)
+    try {
+      if (couponCode.value) localStorage.setItem(COUPON_KEY, couponCode.value)
+      else localStorage.removeItem(COUPON_KEY)
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }
 
   watch(
     items,
@@ -158,6 +178,7 @@ export const useCartStore = defineStore('cart', () => {
 
   function clear() {
     items.value = []
+    setCoupon('')
   }
 
   const openDrawer = () => (drawerOpen.value = true)
@@ -170,6 +191,8 @@ export const useCartStore = defineStore('cart', () => {
     loadingConfig,
     drawerOpen,
     notices,
+    couponCode,
+    setCoupon,
     lines,
     count,
     catalogSubtotal,

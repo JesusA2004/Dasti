@@ -6,6 +6,7 @@ import SystemList from '@/components/hero/SystemList.vue'
 import { usePointerVars } from '@/composables/usePointerVars'
 import { useGsap } from '@/composables/useGsap'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
+import AmbientField from '@/components/ui/AmbientField.vue'
 
 /**
  * Hero DASTI — claro y cálido.
@@ -52,7 +53,9 @@ const scrollNext = () => {
 </script>
 
 <template>
-  <section class="hero pt-[68px]" aria-labelledby="hero-title">
+  <section class="hero relative pt-[68px]" aria-labelledby="hero-title">
+    <!-- Ambiente: motas que flotan despacio con los colores de las áreas -->
+    <AmbientField class="hero-ambient" :density="2.2" />
     <div ref="heroRef" class="shell relative pb-10 pt-8 sm:pt-12 xl:pb-16 xl:pt-12">
       <div class="grid gap-10 md:gap-12 xl:grid-cols-12 xl:gap-x-8 xl:gap-y-0">
         <!-- Mensaje -->
@@ -85,12 +88,12 @@ const scrollNext = () => {
           </div>
           <!-- Pie -->
           <div class="hero-foot hidden flex-col gap-2 xl:mt-auto xl:flex xl:pt-10">
-            <p class="text-[0.85rem] leading-snug text-fg-3">
+            <p class="text-[0.92rem] leading-snug text-fg-3">
               Estamos en Cuernavaca, Morelos. Te atendemos en persona en la región y a distancia en todo México.
             </p>
             <button
               type="button"
-              class="flex min-h-[44px] shrink-0 items-center gap-2 self-start text-[0.85rem] font-medium text-fg-2 transition-colors hover:text-fg"
+              class="flex min-h-[44px] shrink-0 items-center gap-2 self-start text-[0.92rem] font-medium text-fg-2 transition-colors hover:text-fg"
               @click="scrollNext"
             >
               Ver qué hacemos
@@ -117,10 +120,10 @@ const scrollNext = () => {
               <SystemDiagram />
             </div>
             <div class="mt-8 md:hidden">
-              <p class="mb-4 text-[0.95rem] font-medium text-fg">Lo que conectamos en tu empresa</p>
+              <p class="mb-4 text-[1.01rem] font-medium text-fg">Lo que conectamos en tu empresa</p>
               <SystemList />
             </div>
-            <p class="mt-6 text-[0.85rem] leading-snug text-fg-3 xl:hidden">
+            <p class="mt-6 text-[0.92rem] leading-snug text-fg-3 xl:hidden">
               Estamos en Cuernavaca, Morelos. Te atendemos en persona en la región y a distancia en todo México.
             </p>
           </div>
@@ -133,6 +136,21 @@ const scrollNext = () => {
 
 <style scoped>
 .hero { background: var(--c-paper); overflow-x: clip; }
+/* Luz ambiental muy suave detrás del titular (más presente en oscuro) */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 18% 30%, color-mix(in srgb, var(--c-accent) 7%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 85% 75%, color-mix(in srgb, var(--c-coral) 5%, transparent), transparent 70%);
+}
+:global([data-theme='dark'] .hero::before) {
+  background:
+    radial-gradient(60% 55% at 15% 25%, rgba(91, 142, 255, 0.16), transparent 70%),
+    radial-gradient(45% 45% at 88% 80%, rgba(63, 208, 190, 0.08), transparent 70%);
+}
 
 .hero-title {
   font-family: var(--font-display);
@@ -184,7 +202,7 @@ const scrollNext = () => {
   box-shadow: var(--shadow-float);
 }
 .plan-title {
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   font-weight: 500;
   color: var(--c-fg-2);
 }

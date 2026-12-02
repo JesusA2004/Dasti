@@ -114,7 +114,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
         @click="active = f.id"
       >
         {{ f.name }}
-        <span class="tabular text-[0.7rem] opacity-60">{{ f.count }}</span>
+        <span class="tabular text-[0.8rem] opacity-60">{{ f.count }}</span>
       </button>
     </div>
 
@@ -161,7 +161,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
           </div>
 
           <div class="flex flex-1 flex-col px-2 pb-1 pt-5">
-            <p class="flex items-center gap-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p class="flex items-center gap-1.5 text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-accent">
               <component :is="categoryIcon(m)" :size="13" aria-hidden="true" />
               {{ categoryName(m) }}
             </p>
@@ -206,10 +206,10 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
         <h3 class="display-3 mt-4 text-fg">
           {{ NFC_CATALOG_COPY.backTitle }} <span class="serif">{{ NFC_CATALOG_COPY.backTitleAccent }}</span>
         </h3>
-        <p class="mt-4 max-w-2xl text-[0.98rem] leading-relaxed text-fg-2">{{ NFC_CATALOG_COPY.backText }}</p>
+        <p class="mt-4 max-w-2xl text-[1.04rem] leading-relaxed text-fg-2">{{ NFC_CATALOG_COPY.backText }}</p>
         <ol class="mt-6 grid gap-3 sm:grid-cols-2">
           <li v-for="(point, i) in NFC_CATALOG_COPY.backPoints" :key="point" class="flex items-start gap-3 text-sm text-fg-2">
-            <span class="tabular grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper-2 text-[0.7rem] font-semibold text-fg">
+            <span class="tabular grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper-2 text-[0.8rem] font-semibold text-fg">
               {{ String(i + 1).padStart(2, '0') }}
             </span>
             <span class="pt-1">{{ point }}</span>
@@ -237,7 +237,7 @@ const designUrl = (m: NfcCatalogModel) => nfcMessageUrl(catalogModelMessage(m))
       <div v-if="openModel && zoomImage" class="p-5 sm:p-8">
         <div class="flex items-start justify-between gap-4">
           <div>
-            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-accent">
+            <p class="text-[0.8rem] font-semibold uppercase tracking-[0.16em] text-accent">
               {{ categoryName(openModel) }} · Diseño frontal
             </p>
             <h3 id="nfc-viewer-title" class="display-3 mt-1 text-fg">{{ categoryName(openModel) }}, {{ openModel.name }}</h3>

@@ -90,7 +90,7 @@ useGsap(flow, ({ gsap }) => {
           </span>
           <h3 class="title-4 mt-6 text-fg">{{ m.title }}</h3>
           <p class="mt-1 text-sm font-medium text-fg-3">{{ m.where }}</p>
-          <p class="mt-3 text-[0.95rem] leading-relaxed text-fg-2">{{ m.description }}</p>
+          <p class="mt-3 text-[1.01rem] leading-relaxed text-fg-2">{{ m.description }}</p>
           <RouterLink v-if="m.to" :to="m.to" class="u-line mt-auto inline-flex min-h-[44px] items-center gap-1.5 self-start pt-4 text-sm font-semibold text-accent">
             Ir a la tienda
             <ArrowUpRight :size="15" aria-hidden="true" />
@@ -197,9 +197,9 @@ useGsap(flow, ({ gsap }) => {
 
         <ol class="mt-10 grid gap-8 md:grid-cols-3 md:gap-8">
           <li v-for="(s, i) in storePayment.steps" :key="s.title" v-reveal="{ variant: 'fade', delay: i * 90 }" class="border-t border-line-2 pt-5">
-            <p class="mono tabular text-[0.8rem] text-fg-3">0{{ i + 1 }}</p>
+            <p class="mono tabular text-[0.86rem] text-fg-3">0{{ i + 1 }}</p>
             <h3 class="title-4 mt-2 text-fg">{{ s.title }}</h3>
-            <p class="mt-2 text-[0.94rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
+            <p class="mt-2 text-[1rem] leading-relaxed text-fg-2">{{ s.desc }}</p>
           </li>
         </ol>
 
@@ -225,11 +225,11 @@ useGsap(flow, ({ gsap }) => {
           <dl class="mt-10 border-t border-line-2">
             <div class="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
               <dt class="font-semibold text-fg">Servicios a la medida</dt>
-              <dd class="text-[0.95rem] leading-relaxed text-fg-2">{{ PAYMENT_NOTE }}</dd>
+              <dd class="text-[1.01rem] leading-relaxed text-fg-2">{{ PAYMENT_NOTE }}</dd>
             </div>
             <div class="grid gap-1 border-b border-line py-5 sm:grid-cols-[12rem_1fr] sm:gap-6">
               <dt class="font-semibold text-fg">Aliados</dt>
-              <dd class="text-[0.95rem] leading-relaxed text-fg-2">{{ PAYMENT_SCOPE_NOTE }}</dd>
+              <dd class="text-[1.01rem] leading-relaxed text-fg-2">{{ PAYMENT_SCOPE_NOTE }}</dd>
             </div>
           </dl>
         </div>
@@ -243,7 +243,7 @@ useGsap(flow, ({ gsap }) => {
           <h2 id="payments-cta-title" class="display-3 text-balance text-fg">
             ¿Dudas sobre cómo pagar? <span class="serif">Te orientamos.</span>
           </h2>
-          <p class="mt-4 max-w-xl text-[0.97rem] leading-relaxed text-fg-2">
+          <p class="mt-4 max-w-xl text-[1.03rem] leading-relaxed text-fg-2">
             Escríbenos por WhatsApp y te explicamos las opciones disponibles para tu pedido o contratación.
           </p>
         </div>

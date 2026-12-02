@@ -27,6 +27,8 @@ const { rateLimit } = require('express-rate-limit')
 const { computeOrder, round2 } = require('./pricing')
 const storage = require('./storage')
 const { validateConfig } = require('./validate')
+const { resolveDiscount, publicPromotions } = require('./coupons')
+const { createAccountsRouter, sessionCustomer } = require('./accounts')
 
 const router = express.Router()
 router.use(express.json({ limit: '200kb' }))
@@ -116,6 +118,8 @@ function publicConfig(cfg) {
       originLabel: cfg.shipping.origin.label,
     },
     products: cfg.products.filter((p) => p.active),
+    promotions: publicPromotions(cfg),
+    couponsEnabled: (cfg.coupons || []).some((c) => c.active && !c.auto),
     updatedAt: cfg.updatedAt,
   }
 }
@@ -273,10 +277,87 @@ async function applyPayment(order, payment) {
     approvedAt: payment.date_approved || null,
   }
   order.updatedAt = new Date().toISOString()
+  if (status === 'approved' && !order.fulfillment) {
+    order.fulfillment = { status: 'recibido', history: [{ status: 'recibido', at: order.updatedAt }] }
+  }
   storage.saveOrder(order)
   if (status === 'approved' && !wasPaid) await notifyPaid(order)
   return order
 }
+
+/* ── seguimiento del pedido ─────────────────────────────────────────── */
+
+const FULFILLMENT = {
+  recibido: 'Pedido recibido',
+  diseno: 'Preparando tu diseño',
+  produccion: 'En producción',
+  listo: 'Listo para entrega',
+  enviado: 'En camino',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+}
+
+/** Vista pública de un pedido (sin llave, sin datos fiscales completos, sin comisiones). */
+function publicOrder(order) {
+  const f = order.fulfillment
+  return {
+    id: order.id,
+    status: order.status,
+    createdAt: order.createdAt,
+    customerName: order.customer.name.split(' ')[0],
+    breakdown: order.breakdown && (({ estimatedNet, estimatedMpFee, couponError, ...b }) => ({ ...b, paymentFee: 0 }))(order.breakdown),
+    delivery: order.breakdown?.shipping?.label || (order.breakdown?.shipping?.method === 'pickup' ? 'Recoger con DASTI' : ''),
+    billing: order.billing?.mode === 'invoice' ? { mode: 'invoice', rfc: maskRfc(order.billing.rfc), email: order.billing.email } : { mode: 'ticket' },
+    payment: order.payment
+      ? { id: order.payment.id, status: order.payment.status, method: order.payment.method, type: order.payment.type, installments: order.payment.installments, approvedAt: order.payment.approvedAt }
+      : null,
+    fulfillment: f
+      ? {
+          status: f.status,
+          label: FULFILLMENT[f.status] || f.status,
+          carrier: f.carrier || '',
+          trackingNumber: f.trackingNumber || '',
+          trackingUrl: f.trackingUrl || '',
+          note: f.note || '',
+          history: (f.history || []).map((h) => ({ status: h.status, label: FULFILLMENT[h.status] || h.status, at: h.at, note: h.note || '' })),
+        }
+      : null,
+  }
+}
+
+function discountResolver(cfg, ctx) {
+  const orders = storage.getOrders()
+  return (lines, subtotal) => resolveDiscount(cfg, lines, subtotal, { ...ctx, orders })
+}
+
+async function notifyFulfillment(order) {
+  const t = mailer()
+  if (!t || !order.customer?.email) return
+  const f = order.fulfillment
+  const text = [
+    `Hola ${order.customer.name.split(' ')[0]},`,
+    '',
+    `Tu pedido ${order.id} ahora está: ${FULFILLMENT[f.status] || f.status}.`,
+    f.carrier || f.trackingNumber ? `Paquetería: ${f.carrier || '-'} · Guía: ${f.trackingNumber || '-'}` : '',
+    f.trackingUrl ? `Rastrea tu envío: ${f.trackingUrl}` : '',
+    f.note ? `Nota: ${f.note}` : '',
+    '',
+    `Consulta tu pedido: ${SITE}/tienda/pedido/${order.id}?k=${order.key}`,
+    '',
+    'DASTI · dasti.cloud',
+  ]
+    .filter((x, i, a) => x !== '' || a[i - 1] !== '')
+    .join(String.fromCharCode(10))
+  try {
+    await t.sendMail({ from: process.env.MAIL_FROM, to: order.customer.email, replyTo: process.env.MAIL_TO || undefined, subject: `Tu pedido DASTI ${order.id}: ${FULFILLMENT[f.status] || f.status}`, text })
+  } catch (e) {
+    console.error('[store] fulfillment mail:', e.message)
+  }
+}
+
+/* ── cuentas de clientes ────────────────────────────────────────────── */
+
+router.use('/account', createAccountsRouter({ mailer, publicOrder }))
 
 /* ── público ────────────────────────────────────────────────────────── */
 
@@ -287,7 +368,10 @@ router.get('/config', publicLimiter, (_req, res) => {
 
 router.post('/quote', publicLimiter, (req, res) => {
   try {
-    const breakdown = computeOrder(parseItems(req.body?.items), parseShipping(req.body?.shipping), storage.getConfig())
+    const cfg = storage.getConfig()
+    const who = sessionCustomer(req)
+    const ctx = { couponCode: clean(req.body?.couponCode, 40), email: who?.email || clean(req.body?.email, 120).toLowerCase(), accountId: who?.id || null }
+    const breakdown = computeOrder(parseItems(req.body?.items), parseShipping(req.body?.shipping), cfg, { resolveDiscount: discountResolver(cfg, ctx) })
     const { estimatedNet, estimatedMpFee, ...pub } = breakdown
     res.json({ ok: true, breakdown: pub })
   } catch (e) {
@@ -300,6 +384,7 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
   if (!cfg.payments.mercadoPago.enabled) return fail(res, 400, 'El pago en línea no está disponible por el momento.')
   if (!process.env.MP_ACCESS_TOKEN) return fail(res, 503, 'El pago en línea aún no está configurado. Escríbenos por WhatsApp para completar tu pedido.')
 
+  const account = sessionCustomer(req)
   const c = req.body?.customer || {}
   const customer = {
     name: clean(c.name, 100),
@@ -321,10 +406,14 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
   let breakdown
   const shipping = parseShipping(req.body?.shipping)
   try {
-    breakdown = computeOrder(parseItems(req.body?.items), shipping, cfg)
+    breakdown = computeOrder(parseItems(req.body?.items), shipping, cfg, {
+      resolveDiscount: discountResolver(cfg, { couponCode: clean(req.body?.couponCode, 40), email: customer.email, accountId: account?.id || null }),
+    })
   } catch (e) {
     return fail(res, 400, e.message)
   }
+  if (breakdown.couponError) return fail(res, 400, breakdown.couponError)
+  delete breakdown.couponError
   if (breakdown.shipping.method !== 'pickup' && customer.address.length < 10) return fail(res, 400, 'Escribe tu dirección de entrega completa.')
 
   const id = `DST-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`
@@ -335,6 +424,7 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
     status: 'pending',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    accountId: account?.id || null,
     customer,
     billing,
     shippingRequest: shipping,
@@ -342,13 +432,24 @@ router.post('/checkout', checkoutLimiter, async (req, res) => {
     payment: null,
   }
 
-  const items = breakdown.lines.map((l) => ({
-    id: `${l.productId}:${l.variantId}`,
-    title: `${l.name} · ${l.variant}`.slice(0, 250),
-    quantity: l.qty,
-    unit_price: l.unitPrice,
-    currency_id: 'MXN',
-  }))
+  // Con descuento, los productos van en un solo renglón (el procesador no acepta importes negativos)
+  const items = breakdown.discount
+    ? [
+        {
+          id: 'pedido',
+          title: `Pedido DASTI ${id} · ${breakdown.lines.reduce((a, l) => a + l.qty, 0)} artículo(s), ${breakdown.discount.label}`.slice(0, 250),
+          quantity: 1,
+          unit_price: round2(breakdown.subtotal - breakdown.discount.amount),
+          currency_id: 'MXN',
+        },
+      ]
+    : breakdown.lines.map((l) => ({
+        id: `${l.productId}:${l.variantId}`,
+        title: `${l.name} · ${l.variant}`.slice(0, 250),
+        quantity: l.qty,
+        unit_price: l.unitPrice,
+        currency_id: 'MXN',
+      }))
   if (breakdown.shipping.cost > 0) items.push({ id: 'envio', title: breakdown.shipping.label || 'Envío', quantity: 1, unit_price: breakdown.shipping.cost, currency_id: 'MXN' })
   // Comprobación de integridad: la suma de renglones debe igualar el total
   const sum = round2(items.reduce((a, i) => a + i.unit_price * i.quantity, 0))
@@ -401,30 +502,18 @@ router.get('/orders/:id', publicLimiter, async (req, res) => {
     }
   }
   res.set('Cache-Control', 'no-store')
-  res.json({
-    ok: true,
-    order: {
-      id: order.id,
-      status: order.status,
-      createdAt: order.createdAt,
-      customerName: order.customer.name.split(' ')[0],
-      breakdown: order.breakdown && (({ estimatedNet, estimatedMpFee, ...b }) => ({ ...b, paymentFee: 0 }))(order.breakdown),
-      delivery: order.breakdown?.shipping?.label || (order.breakdown?.shipping?.method === 'pickup' ? 'Recoger con DASTI' : ''),
-      billing: order.billing?.mode === 'invoice'
-        ? { mode: 'invoice', rfc: maskRfc(order.billing.rfc), email: order.billing.email }
-        : { mode: 'ticket' },
-      payment: order.payment
-        ? {
-            id: order.payment.id,
-            status: order.payment.status,
-            method: order.payment.method,
-            type: order.payment.type,
-            installments: order.payment.installments,
-            approvedAt: order.payment.approvedAt,
-          }
-        : null,
-    },
-  })
+  res.json({ ok: true, order: publicOrder(order) })
+})
+
+/** Rastreo sin cuenta: número de pedido + correo con el que se compró. */
+const trackLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, standardHeaders: true, legacyHeaders: false, message: { ok: false, message: 'Demasiadas consultas. Espera unos minutos.' } })
+router.post('/track', trackLimiter, (req, res) => {
+  const id = clean(req.body?.orderId, 40).toUpperCase()
+  const email = clean(req.body?.email, 120).toLowerCase()
+  const order = storage.findOrder(id)
+  if (!order || order.customer?.email !== email) return fail(res, 404, 'No encontramos un pedido con ese número y correo.')
+  res.set('Cache-Control', 'no-store')
+  res.json({ ok: true, order: publicOrder(order), key: order.key })
 })
 
 function validSignature(req) {
@@ -516,6 +605,46 @@ router.put('/admin/config', requireAdmin, (req, res) => {
 router.get('/admin/orders', requireAdmin, (_req, res) => {
   res.set('Cache-Control', 'no-store')
   res.json({ ok: true, orders: storage.getOrders().slice(0, 200).map(({ key, ...o }) => o) })
+})
+
+router.patch('/admin/orders/:id/fulfillment', requireAdmin, async (req, res) => {
+  const order = storage.findOrder(clean(req.params.id, 40))
+  if (!order) return fail(res, 404, 'Pedido no encontrado.')
+  const status = clean(req.body?.status, 20)
+  if (!FULFILLMENT[status]) return fail(res, 400, 'Estado no válido.')
+  const url = clean(req.body?.trackingUrl, 300)
+  if (url && !/^https:\/\//.test(url)) return fail(res, 400, 'El enlace de rastreo debe empezar con https://')
+  const prev = order.fulfillment || { history: [] }
+  const changed = prev.status !== status
+  order.fulfillment = {
+    status,
+    carrier: clean(req.body?.carrier, 60),
+    trackingNumber: clean(req.body?.trackingNumber, 80),
+    trackingUrl: url,
+    note: clean(req.body?.note, 300),
+    history: changed ? [...(prev.history || []), { status, at: new Date().toISOString(), note: clean(req.body?.note, 300) }] : prev.history || [],
+  }
+  order.updatedAt = new Date().toISOString()
+  storage.saveOrder(order)
+  if (changed && req.body?.notify !== false) await notifyFulfillment(order)
+  res.json({ ok: true, order: (({ key, ...o }) => o)(order) })
+})
+
+router.get('/admin/customers', requireAdmin, (_req, res) => {
+  res.set('Cache-Control', 'no-store')
+  const orders = storage.getOrders()
+  res.json({
+    ok: true,
+    customers: storage.getCustomers().map((c) => ({
+      id: c.id,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      emailVerified: !!c.emailVerified,
+      createdAt: c.createdAt,
+      paidOrders: orders.filter((o) => (o.accountId === c.id || o.customer?.email === c.email) && ['approved', 'review'].includes(o.status)).length,
+    })),
+  })
 })
 
 module.exports = router

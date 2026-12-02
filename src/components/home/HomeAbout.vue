@@ -66,7 +66,7 @@ const modes = [
               class="grid gap-1 border-b border-[color:var(--about-line)] py-5 sm:grid-cols-[9rem_1fr] sm:gap-6"
             >
               <dt class="font-semibold text-fg">{{ m.title }}</dt>
-              <dd class="text-[0.94rem] leading-relaxed text-fg-2">{{ m.desc }}</dd>
+              <dd class="text-[1rem] leading-relaxed text-fg-2">{{ m.desc }}</dd>
             </div>
           </dl>
         </div>
