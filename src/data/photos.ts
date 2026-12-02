@@ -91,6 +91,8 @@ export const photos = {
   /* Piezas impresas en 3D (Krea Lab) — Unsplash, licencia libre (ids ICfKwi-47tE, RNi-41epEh4) */
   piezasFuncionales3d: stock('piezas-funcionales-3d', 2000, 1123, 'Engranes y piezas funcionales impresas en 3D sobre fondo claro'),
   piezas3dColores: stock('piezas-3d-colores', 2000, 1123, 'Mesa con figuras y objetos de colores impresos en 3D', '50% 55%'),
+  // Unsplash · seojin lim (elzG-eRItgQ)
+  grabadoLaser: stock('grabado-laser', 2400, 1600, 'Grabadora láser marcando un diseño sobre un bloque de madera', '50% 50%'),
 } satisfies Record<string, Photo>
 
 export type PhotoKey = keyof typeof photos

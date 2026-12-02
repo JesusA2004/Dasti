@@ -87,7 +87,7 @@ export const seoRoutes = {
     path: '/alianzas',
     title: 'Alianzas estratégicas | DASTI',
     description:
-      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D con envíos a todo México (Krea Lab) y, muy pronto, eventos.',
+      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D y grabado láser con envíos a todo México (Krea Lab) y, muy pronto, eventos.',
   },
   tienda: {
     path: '/tienda',

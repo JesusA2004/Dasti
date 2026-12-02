@@ -7,12 +7,12 @@ import type { Alliance, UpcomingAlliance } from '@/data/alliances'
  * (ilustrativas, nunca presentadas como trabajos reales del aliado).
  *
  * - Nexora (contable y fiscal) → hoja (leaf): calma y orden.
- * - Krea Lab (impresión 3D) → madera (wood): taller, material, calidez.
+ * - Krea Lab (impresión 3D y grabado láser) → madera (wood): taller, material, calidez.
  */
 export type AllyToneName = 'leaf' | 'wood' | 'sun' | 'coral' | 'sky'
 
 /** Dibujo animado de cada grupo de servicios (AllyGroupArt.vue). */
-export type GroupArt = 'stamp' | 'ledger' | 'calendar' | 'parts' | 'brand'
+export type GroupArt = 'stamp' | 'ledger' | 'calendar' | 'parts' | 'laser' | 'brand'
 
 export interface GroupLook {
   tone: AllyToneName
@@ -48,6 +48,7 @@ const looks: Record<string, AllyLook> = {
     detail: 'impresora3dBoquilla',
     groups: {
       'impresion-3d': { tone: 'wood', photo: 'piezasFuncionales3d', art: 'parts' },
+      'grabado-laser': { tone: 'sun', photo: 'grabadoLaser', art: 'laser' },
       personalizacion: { tone: 'coral', photo: 'piezas3dColores', art: 'brand' },
     },
   },

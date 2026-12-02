@@ -13,6 +13,7 @@ import type { GroupArt } from '@/components/alliances/allyLook'
  * - ledger:   comprobantes que entran a la calculadora + barras de cada mes (contabilidad)
  * - calendar: mes que se va marcando + recibos de nómina que salen (fiscal y nóminas)
  * - parts:    engrane que se traza + pieza que crece capa por capa (impresión 3D)
+ * - laser:    cabezal que graba un logotipo línea por línea sobre madera (grabado láser)
  * - brand:    llavero que se traza y recibe tu marca (personalización)
  */
 const props = defineProps<{ kind: GroupArt; label: string }>()
@@ -60,6 +61,23 @@ const gear = (() => {
   return `M${pts.join(' L')} Z`
 })()
 const layers = Array.from({ length: 9 }, (_, i) => i)
+
+/* ── laser ── logotipo circular grabado en barrido (raster), renglón por renglón */
+const LC = { x: 99, y: 120, r: 34 }
+const rows = Array.from({ length: 10 }, (_, i) => {
+  const y = LC.y - LC.r + 4 + i * 6.6
+  const h = Math.sqrt(Math.max(0, LC.r * LC.r - (y - LC.y) ** 2))
+  return { i, y, x1: LC.x - h, x2: LC.x + h }
+})
+const laserT = computed(() => s(0.12, 0.84))
+const laserHead = computed(() => {
+  const t = laserT.value * rows.length
+  const row = rows[Math.min(rows.length - 1, Math.floor(t))]!
+  const f = t >= rows.length ? 1 : t % 1
+  return { x: row.x1 + (row.x2 - row.x1) * f, y: row.y }
+})
+const rowFill = (i: number) => Math.min(1, Math.max(0, laserT.value * rows.length - i))
+const laserChips = ['Logotipos', 'Nombres', 'Placas']
 </script>
 
 <template>
@@ -149,6 +167,42 @@ const layers = Array.from({ length: 9 }, (_, i) => i)
         <text x="160" y="40" class="t-title">Pieza por pieza</text>
       </template>
 
+      <!-- ───────── Grabado láser: logotipo grabado en madera ───────── -->
+      <template v-else-if="props.kind === 'laser'">
+        <rect x="24" y="66" width="150" height="112" rx="12" class="board" :style="fade(0, 0.12)" />
+        <path d="M34 92h130M34 118h130M34 150h130" class="grain" :style="fade(0.02, 0.14)" />
+        <line
+          v-for="row in rows"
+          :key="row.i"
+          :x1="row.x1"
+          :y1="row.y"
+          :x2="row.x1 + (row.x2 - row.x1) * rowFill(row.i)"
+          :y2="row.y"
+          class="burn"
+        />
+        <circle :cx="LC.x" :cy="LC.y" :r="LC.r + 6" pathLength="1" class="burn-ring" :style="draw(0.8, 0.94)" />
+        <!-- cabezal + rayo -->
+        <g class="laser-head" :style="{ transform: `translate(${laserHead.x - 99}px, 0)`, opacity: 1 - s(0.9, 0.97) }">
+          <rect x="86" y="30" width="26" height="16" rx="4" class="head-body" />
+          <rect x="95" y="46" width="8" height="6" rx="1.5" class="head-body" />
+        </g>
+        <line
+          :x1="laserHead.x" y1="52" :x2="laserHead.x" :y2="laserHead.y"
+          class="beam" :style="{ opacity: (laserT > 0 && laserT < 1 ? 1 : 0) * (1 - s(0.9, 0.97)) }"
+        />
+        <circle :cx="laserHead.x" :cy="laserHead.y" r="3.2" class="hot" :style="{ opacity: laserT > 0 && laserT < 1 ? 1 : 0 }" />
+        <g class="smoke" :style="{ transform: `translate(${laserHead.x}px, ${laserHead.y}px)`, opacity: laserT > 0 && laserT < 1 ? 1 : 0 }">
+          <circle cx="0" cy="-8" r="3" /><circle cx="4" cy="-15" r="2.4" /><circle cx="-2" cy="-21" r="1.8" />
+        </g>
+        <text x="194" y="76" class="t-title">Tu diseño,</text>
+        <text x="194" y="92" class="t-title">grabado</text>
+        <g v-for="(c, i) in laserChips" :key="c" :style="fade(0.5 + i * 0.1, 0.62 + i * 0.1)">
+          <rect x="194" :y="108 + i * 24" width="70" height="19" rx="9.5" class="chip" />
+          <circle cx="205" :cy="117.5 + i * 24" r="3" class="dot" />
+          <text x="213" :y="121.5 + i * 24" class="t-tiny t-chip">{{ c }}</text>
+        </g>
+      </template>
+
       <!-- ───────── Personalización: llavero con tu marca ───────── -->
       <template v-else>
         <path d="M40 70h96a18 18 0 0 1 18 18v60a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18V88a18 18 0 0 1 18-18z" class="tag-fill" :style="fade(0.3, 0.5)" />
@@ -190,6 +244,22 @@ const layers = Array.from({ length: 9 }, (_, i) => i)
 .t-tiny { font-size: 9.5px; fill: var(--c-fg-3); }
 .t-on { fill: var(--c-on-ink); }
 .t-mark { fill: #0F1B33; font-weight: 600; }
+
+/* laser */
+.board { fill: color-mix(in srgb, var(--c-wood) 22%, var(--c-surface)); stroke: color-mix(in srgb, var(--c-wood) 45%, var(--c-line-2)); stroke-width: 1.2; }
+.grain { fill: none; stroke: color-mix(in srgb, var(--c-wood) 18%, transparent); stroke-width: 1; stroke-dasharray: 18 6 40 8; }
+.burn { stroke: color-mix(in srgb, var(--c-wood) 55%, #2A1608); stroke-width: 4.6; stroke-linecap: round; }
+.burn-ring { fill: none; stroke: color-mix(in srgb, var(--c-wood) 55%, #2A1608); stroke-width: 2; }
+.head-body { fill: color-mix(in srgb, var(--g) 35%, var(--c-fg)); }
+.beam { stroke: var(--g); stroke-width: 2; filter: drop-shadow(0 0 3px var(--g)); }
+.hot { fill: #FFF3C4; filter: drop-shadow(0 0 4px var(--g)) drop-shadow(0 0 8px var(--g)); }
+.smoke circle { fill: var(--c-fg-3); opacity: 0.18; }
+.is-live .smoke circle { animation: smoke 1.6s ease-out infinite; }
+.is-live .smoke circle:nth-child(2) { animation-delay: 0.4s; }
+.is-live .smoke circle:nth-child(3) { animation-delay: 0.8s; }
+@keyframes smoke { from { transform: translateY(0); opacity: 0.25; } to { transform: translateY(-10px); opacity: 0; } }
+.chip { fill: var(--c-surface); stroke: var(--c-line-2); }
+.t-chip { fill: var(--c-fg-2); font-weight: 500; }
 
 /* stamp */
 .seal { transform-box: fill-box; transform-origin: center; }

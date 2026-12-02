@@ -162,25 +162,26 @@ export const alliances: Alliance[] = [
     name: 'KREA LAB',
     displayName: 'Krea Lab',
     relation: 'group',
-    specialty: 'Impresión 3D y personalización',
+    specialty: 'Impresión 3D, grabado láser y personalización',
     badge: 'Empresa aliada con respaldo DASTI',
-    headline: 'Lo que imaginas, impreso en 3D.',
-    motto: 'Piezas, prototipos y artículos personalizados para tu empresa.',
+    headline: 'Lo que imaginas, impreso en 3D o grabado en láser.',
+    motto: 'Piezas, prototipos, grabados y artículos personalizados para tu empresa.',
     description:
-      'Impresión 3D bajo pedido para empresas y emprendedores: prototipos, piezas, exhibidores y artículos con tu marca. Próximamente, sublimación.',
+      'Impresión 3D y grabado láser bajo pedido para empresas y emprendedores: prototipos, piezas, exhibidores, placas y artículos con tu marca. Próximamente, sublimación.',
     summary:
-      'Taller de impresión 3D en Morelos con envíos a toda la República. Próximamente, sublimación y más servicios de personalización.',
+      'Taller de impresión 3D y grabado láser en Morelos con envíos a toda la República. Próximamente, sublimación y más servicios de personalización.',
     logo: null,
     // Contacto a través del WhatsApp de DASTI (empresa del grupo)
     whatsapp: { number: '527778779239', display: '+52 777 877 9239' },
     social: { facebook: 'https://www.facebook.com/profile.php?id=61597009087011' },
     coverage: 'Sede en Morelos · envíos a toda la República',
     messages: {
-      general: 'Hola, vi Krea Lab en el sitio de DASTI y me gustaría información sobre impresión 3D.',
+      general: 'Hola, vi Krea Lab en el sitio de DASTI y me gustaría información sobre impresión 3D y grabado láser.',
       service: (serviceName: string) => `Hola, vi Krea Lab en el sitio de DASTI y me interesa cotizar: ${serviceName}.`,
     },
     serviceGroups: [
       { id: 'impresion-3d', title: 'Impresión 3D', desc: 'Piezas y objetos fabricados capa por capa a partir de un modelo digital.' },
+      { id: 'grabado-laser', title: 'Grabado láser', desc: 'Tu logotipo o diseño grabado con precisión en madera y otros materiales.' },
       { id: 'personalizacion', title: 'Personalización', desc: 'Artículos con tu marca para regalar, exhibir o vender.' },
     ],
     services: [
@@ -193,6 +194,15 @@ export const alliances: Alliance[] = [
         featured: true,
       },
       { id: 'prototipos', name: 'Prototipos y piezas funcionales', price: null, note: 'Para probar una idea antes de producirla.', group: 'impresion-3d' },
+      {
+        id: 'grabado-laser',
+        name: 'Grabado láser personalizado',
+        price: null,
+        note: 'Logotipos, nombres y diseños grabados. Cotización según material, tamaño y cantidad.',
+        group: 'grabado-laser',
+        featured: true,
+      },
+      { id: 'placas-senaletica', name: 'Placas, letreros y señalética', price: null, note: 'Para tu negocio, oficina o eventos.', group: 'grabado-laser' },
       { id: 'articulos-marca', name: 'Artículos personalizados con tu marca', price: null, note: 'Exhibidores, llaveros, figuras y detalles para clientes.', group: 'personalizacion' },
       { id: 'sublimacion', name: 'Sublimación', price: null, note: 'Muy pronto.', group: 'personalizacion', comingSoon: true },
     ],
@@ -212,11 +222,11 @@ export const alliances: Alliance[] = [
       line: 'rgba(224, 102, 27, 0.22)',
     },
     seo: {
-      title: 'Krea Lab · Impresión 3D en Morelos | Aliado de DASTI',
+      title: 'Krea Lab · Impresión 3D y grabado láser en Morelos | DASTI',
       description:
-        'Krea Lab: impresión 3D bajo pedido, prototipos y artículos personalizados para empresas. Sede en Morelos y envíos a toda la República. Próximamente, sublimación.',
-      ogTitle: 'Krea Lab · Impresión 3D y personalización',
-      ogDesc: 'Impresión 3D bajo pedido en Morelos con envíos a todo México. Empresa aliada con respaldo de DASTI.',
+        'Krea Lab: impresión 3D y grabado láser bajo pedido, prototipos, placas y artículos personalizados para empresas. Sede en Morelos y envíos a toda la República. Próximamente, sublimación.',
+      ogTitle: 'Krea Lab · Impresión 3D, grabado láser y personalización',
+      ogDesc: 'Impresión 3D y grabado láser bajo pedido en Morelos, con envíos a todo México. Empresa del grupo DASTI.',
     },
   },
 ]
