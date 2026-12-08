@@ -9,8 +9,16 @@
 export type SystemStatus = 'listo' | 'ampliando' | 'desarrollo' | 'pronto'
 
 export interface DastiSystem {
+  /** También es su dirección: /sistemas/<id> */
   id: string
   name: string
+  /** Título y descripción para buscadores */
+  seoTitle: string
+  seoDesc: string
+  /** Lo que hace (página propia) */
+  features: string[]
+  /** Para quién es */
+  audience: string[]
   /** Para quién es / qué resuelve, en una línea. */
   line: string
   status: SystemStatus
@@ -32,11 +40,17 @@ export const statusLabel: Record<SystemStatus, string> = {
   pronto: 'Próximamente',
 }
 
+export const systemById = (id: string) => dastiSystems.find((x) => x.id === id)
+
 export const dastiSystems: DastiSystem[] = [
   {
-    id: 'erp-seguridad',
+    id: 'erp-seguridad-privada',
     name: 'ERP para seguridad privada',
     line: 'Guardias, puestos, turnos, rondines e incidencias de cada servicio en un solo lugar.',
+    seoTitle: "ERP para empresas de seguridad privada",
+    seoDesc: "Software para empresas de seguridad privada: guardias, puestos, turnos, rondines, incidencias y servicios por cliente en un solo sistema. Hecho por DASTI en México.",
+    features: ["Expediente de cada guardia con documentos y capacitaciones", "Puestos, turnos y rotaciones por cliente", "Rondines e incidencias registradas desde el celular", "Reportes por servicio para tus clientes", "Control de altas, bajas y asignaciones"],
+    audience: ["Empresas de seguridad privada con varios clientes", "Supervisores que coordinan turnos y rondines", "Áreas de operación que hoy llevan todo en Excel"],
     status: 'listo',
     mock: {
       url: 'erp.seguridad.mx',
@@ -52,9 +66,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'activos-qr-nfc',
+    id: 'gestion-de-activos-qr-nfc',
     name: 'Gestión de activos con QR y NFC',
     line: 'Cada equipo, mueble o herramienta con su etiqueta: quién lo tiene, dónde está y su historial.',
+    seoTitle: "Sistema de gestión de activos con QR y NFC",
+    seoDesc: "Controla equipos, mobiliario y herramientas con etiquetas QR y NFC: responsable, ubicación, mantenimiento e historial de cada activo. Software de DASTI.",
+    features: ["Etiqueta QR o NFC por activo", "Responsable, área y ubicación al escanear", "Historial de asignaciones y reparaciones", "Inventario físico rápido desde el celular", "Reportes de activos por área"],
+    audience: ["Empresas con equipo de cómputo y mobiliario", "Almacenes y talleres con herramienta", "Escuelas, oficinas y corporativos"],
     status: 'listo',
     mock: {
       url: 'activos.tuempresa.mx',
@@ -70,9 +88,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'erp-colegios',
+    id: 'erp-para-colegios',
     name: 'ERP para colegios privados',
     line: 'Inscripciones, colegiaturas, calificaciones y avisos a padres de familia.',
+    seoTitle: "ERP para colegios privados: control escolar",
+    seoDesc: "Sistema de control escolar para colegios privados: inscripciones, colegiaturas, calificaciones, asistencias y avisos a padres de familia.",
+    features: ["Inscripciones y reinscripciones en línea", "Colegiaturas, recargos y estado de cuenta", "Calificaciones y boletas", "Asistencias y reportes por grupo", "Avisos a padres de familia"],
+    audience: ["Colegios privados de preescolar a preparatoria", "Áreas de control escolar y cobranza", "Direcciones que quieren datos al día"],
     status: 'listo',
     mock: {
       url: 'escuela.colegio.mx',
@@ -88,9 +110,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'fidelizacion',
+    id: 'sistema-de-fidelizacion',
     name: 'Sistema de fidelización de clientes',
     line: 'Puntos, sellos y premios para que tus clientes regresen.',
+    seoTitle: "Sistema de fidelización y lealtad de clientes",
+    seoDesc: "Programa de lealtad para tu negocio: puntos, sellos digitales y premios para que tus clientes regresen. Sistema de fidelización de DASTI.",
+    features: ["Puntos o sellos por compra", "Premios y niveles de cliente", "Registro rápido del cliente en caja", "Mensajes y promociones a clientes frecuentes", "Reportes de visitas y recompra"],
+    audience: ["Cafeterías, restaurantes y tiendas", "Negocios con clientes que regresan", "Marcas que quieren conocer a sus clientes"],
     status: 'listo',
     mock: {
       url: 'lealtad.tunegocio.mx',
@@ -106,9 +132,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'jornalia',
+    id: 'jornalia-control-de-asistencias',
     name: 'Jornalia',
     line: 'Control de asistencias y cumplimiento laboral: entradas, retardos, faltas y horas extra.',
+    seoTitle: "Jornalia: control de asistencias y cumplimiento laboral",
+    seoDesc: "Jornalia es el sistema de DASTI para controlar asistencias: entradas, retardos, faltas, horas extra e incidencias, con reportes listos para nómina.",
+    features: ["Registro de entrada y salida", "Retardos, faltas y horas extra", "Incidencias, permisos y vacaciones", "Reportes por periodo listos para nómina", "Varias sucursales en un mismo sistema"],
+    audience: ["Empresas con personal por turnos", "Áreas de recursos humanos y nómina", "Negocios con varias sucursales"],
     status: 'listo',
     mock: {
       url: 'jornalia.mx',
@@ -124,9 +154,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'redirecciones',
+    id: 'redirecciones-dinamicas-qr-nfc',
     name: 'Redirecciones dinámicas QR y NFC',
     line: 'Cambia a dónde lleva un código QR o una tarjeta NFC sin volver a imprimirla.',
+    seoTitle: "Redirecciones dinámicas para códigos QR y tarjetas NFC",
+    seoDesc: "Cambia a dónde lleva tu código QR o tarjeta NFC sin reimprimir: WhatsApp, reseñas de Google, menú digital o redes. Con conteo de toques.",
+    features: ["Cambia el destino en segundos", "Un panel para todas tus tarjetas", "Conteo de toques y escaneos", "Funciona con QR y con NFC", "Sin reimprimir nada"],
+    audience: ["Negocios con tarjetas NFC de DASTI", "Restaurantes con menú digital", "Marcas que piden reseñas en Google"],
     status: 'listo',
     mock: {
       url: 'redirecciones.dasti.cloud',
@@ -145,6 +179,10 @@ export const dastiSystems: DastiSystem[] = [
     id: 'rh-gestion',
     name: 'RH Gestión',
     line: 'Recursos humanos completo: expedientes, contratos, vacaciones, incidencias y organigrama.',
+    seoTitle: "RH Gestión: sistema de recursos humanos",
+    seoDesc: "RH Gestión, el sistema de recursos humanos de DASTI: expedientes, contratos, vacaciones, incidencias y organigrama. Próximamente nómina, timbrado y finiquitos.",
+    features: ["Expediente digital de cada colaborador", "Contratos y vencimientos", "Vacaciones e incidencias", "Organigrama y puestos", "Próximamente: nómina, timbrado, finiquitos y dispersión bancaria"],
+    audience: ["Empresas de 20 a 500 colaboradores", "Áreas de recursos humanos", "Despachos que administran personal de clientes"],
     status: 'ampliando',
     next: 'Siguiente versión: cálculo de nómina, timbrado fiscal, finiquitos, liquidaciones y dispersión bancaria.',
     mock: {
@@ -161,9 +199,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'pos',
+    id: 'punto-de-venta',
     name: 'Punto de venta',
     line: 'Cobra rápido, imprime tickets, cierra caja y ve lo que más vendes.',
+    seoTitle: "Sistema de punto de venta (POS)",
+    seoDesc: "Sistema de punto de venta para restaurantes, cafeterías, ferreterías y tiendas: cobro con ticket, cortes de caja, inventario y reportes de ventas.",
+    features: ["Cobro rápido con ticket", "Cortes de caja y arqueos", "Inventario conectado a las ventas", "Reportes de lo que más vendes", "Varias cajas y usuarios"],
+    audience: ["Restaurantes y cafeterías", "Ferreterías y tiendas", "Negocios con una o varias sucursales"],
     status: 'desarrollo',
     mock: {
       url: 'caja.tunegocio.mx',
@@ -179,9 +221,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'inventarios',
+    id: 'inventarios-y-almacenes',
     name: 'Inventarios y almacenes',
     line: 'Entradas, salidas, traspasos entre almacenes y aviso cuando algo se acaba.',
+    seoTitle: "Sistema de inventarios y almacenes",
+    seoDesc: "Software de inventarios: entradas, salidas, traspasos entre almacenes, existencias en tiempo real y aviso cuando algo se acaba.",
+    features: ["Entradas, salidas y traspasos", "Existencias por almacén", "Aviso de productos por surtir", "Lotes y caducidades", "Reportes de rotación"],
+    audience: ["Distribuidoras y comercios", "Empresas con varios almacenes", "Talleres y fábricas"],
     status: 'desarrollo',
     mock: {
       url: 'inventario.tuempresa.mx',
@@ -197,9 +243,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'qms-ehs',
+    id: 'calidad-qms-ehs',
     name: 'Calidad y excelencia operativa',
     line: 'Gestión de calidad, seguridad y medio ambiente (QMS + EHS): auditorías, hallazgos y acciones.',
+    seoTitle: "Sistema de gestión de calidad y seguridad (QMS + EHS)",
+    seoDesc: "Software de calidad, seguridad y medio ambiente (QMS + EHS): auditorías, hallazgos, acciones correctivas e indicadores de excelencia operativa.",
+    features: ["Auditorías y listas de verificación", "Hallazgos con responsable y fecha", "Acciones correctivas y preventivas", "Indicadores de calidad y seguridad", "Evidencias con foto desde el celular"],
+    audience: ["Plantas e industrias", "Empresas certificadas o por certificarse", "Áreas de calidad y seguridad e higiene"],
     status: 'desarrollo',
     mock: {
       url: 'calidad.tuempresa.mx',
@@ -218,6 +268,10 @@ export const dastiSystems: DastiSystem[] = [
     id: 'erp-microfinancieras',
     name: 'ERP para microfinancieras',
     line: 'Créditos, calendarios de pago, cobranza y cartera vencida.',
+    seoTitle: "ERP para microfinancieras",
+    seoDesc: "Sistema para microfinancieras y cajas: solicitudes de crédito, calendarios de pago, cobranza, cartera vencida y reportes.",
+    features: ["Solicitudes y aprobación de créditos", "Calendarios de pago", "Cobranza en campo", "Cartera vencida y recargos", "Reportes por asesor y sucursal"],
+    audience: ["Microfinancieras", "Cajas de ahorro", "Empresas que otorgan créditos a clientes"],
     status: 'desarrollo',
     mock: {
       url: 'creditos.financiera.mx',
@@ -233,9 +287,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'facturacion',
+    id: 'facturacion-electronica-api',
     name: 'Facturación electrónica y API fiscal',
     line: 'Factura (CFDI) desde el sistema o conéctala a tu software con una API.',
+    seoTitle: "Facturación electrónica CFDI y API fiscal",
+    seoDesc: "Factura electrónica (CFDI 4.0) desde un panel o conéctala a tu software con una API fiscal: timbrado, cancelación y complementos de pago.",
+    features: ["Timbrado de CFDI 4.0", "Cancelaciones y complementos de pago", "API para conectarlo a tu sistema", "Envío automático por correo", "Reportes de facturación"],
+    audience: ["Empresas que facturan mucho", "Desarrolladores que necesitan una API fiscal", "Negocios que quieren facturar desde su sistema"],
     status: 'desarrollo',
     mock: {
       url: 'facturas.tuempresa.mx',
@@ -251,9 +309,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'flotillas',
+    id: 'administracion-de-flotillas',
     name: 'Administración de flotillas',
     line: 'Vehículos, choferes, combustible, servicios y verificaciones al día.',
+    seoTitle: "Sistema para administración de flotillas vehiculares",
+    seoDesc: "Software para flotillas: vehículos, choferes, combustible, mantenimientos, verificaciones y documentos de cada unidad.",
+    features: ["Expediente de cada unidad", "Choferes y asignaciones", "Combustible y kilometraje", "Mantenimientos y verificaciones", "Alertas de vencimientos"],
+    audience: ["Empresas con vehículos de reparto", "Constructoras y servicios en campo", "Flotillas de transporte de personal"],
     status: 'pronto',
     mock: {
       url: 'flotilla.tuempresa.mx',
@@ -269,9 +331,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'taxis',
+    id: 'gestion-de-taxis',
     name: 'Gestión y monitoreo de taxis',
     line: 'Unidades, concesiones, cuentas diarias y ubicación de cada taxi.',
+    seoTitle: "Plataforma de gestión y monitoreo de taxis",
+    seoDesc: "Sistema para sitios y flotillas de taxis: unidades, concesiones, choferes, cuentas diarias y ubicación de cada taxi.",
+    features: ["Unidades y concesiones", "Choferes y turnos", "Cuentas diarias", "Ubicación de cada unidad", "Reportes por unidad y chofer"],
+    audience: ["Sitios de taxis", "Dueños de varias unidades", "Agrupaciones de transporte"],
     status: 'desarrollo',
     mock: {
       url: 'taxis.sitio.mx',
@@ -287,9 +353,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'marketplace-eventos',
+    id: 'marketplace-de-eventos',
     name: 'Marketplace de eventos, espacios y mobiliario',
     line: 'Renta de salones, mobiliario y servicios para eventos, con reservas en línea.',
+    seoTitle: "Marketplace de eventos, espacios y mobiliario",
+    seoDesc: "Plataforma para rentar salones, jardines, mobiliario y servicios para eventos, con reservas y pagos en línea.",
+    features: ["Catálogo de espacios y proveedores", "Reservas con calendario", "Pagos y anticipos en línea", "Calificaciones de proveedores", "Panel para cada proveedor"],
+    audience: ["Salones y jardines", "Renta de mobiliario", "Proveedores de eventos"],
     status: 'desarrollo',
     mock: {
       url: 'eventos.mx',
@@ -305,9 +375,13 @@ export const dastiSystems: DastiSystem[] = [
     },
   },
   {
-    id: 'marketplace-profesionales',
+    id: 'marketplace-de-servicios-a-domicilio',
     name: 'Marketplace de profesionales a domicilio',
     line: 'Plomeros, electricistas, técnicos y más: contratación, citas y calificaciones.',
+    seoTitle: "Marketplace de profesionales y servicios a domicilio",
+    seoDesc: "Plataforma para contratar plomeros, electricistas, técnicos y más a domicilio: citas, pagos y calificaciones.",
+    features: ["Perfiles de profesionales verificados", "Citas y seguimiento", "Pagos en línea", "Calificaciones y reseñas", "Panel para cada profesional"],
+    audience: ["Profesionales independientes", "Empresas de servicios a domicilio", "Emprendimientos de plataforma"],
     status: 'desarrollo',
     mock: {
       url: 'servicios.mx',

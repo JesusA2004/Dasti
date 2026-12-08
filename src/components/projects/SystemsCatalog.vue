@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { ArrowUpRight } from '@lucide/vue'
 import SystemMock from './SystemMock.vue'
 import { dastiSystems, statusLabel } from '@/data/dastiSystems'
 import { useGsap } from '@/composables/useGsap'
@@ -67,6 +68,7 @@ useGsap(root, ({ ScrollTrigger }) => {
             <h3 class="sc-name">{{ s.name }}</h3>
             <p class="sc-line">{{ s.line }}</p>
             <p v-if="s.next" class="sc-next">{{ s.next }}</p>
+            <RouterLink :to="`/sistemas/${s.id}`" class="sc-link" @focus="active = i">Ver el sistema<span class="sr-only">: {{ s.name }}</span> <ArrowUpRight :size="15" aria-hidden="true" /></RouterLink>
             <div class="sc-inline" aria-hidden="true"><SystemMock :system="s" :on="active === i" /></div>
           </li>
         </ol>
@@ -93,6 +95,8 @@ useGsap(root, ({ ScrollTrigger }) => {
 .sc-line { margin-top: 8px; max-width: 44ch; line-height: 1.5; color: var(--c-fg-2); }
 .sc-next { margin-top: 8px; max-width: 44ch; font-size: 0.95rem; line-height: 1.5; color: var(--c-accent); }
 .sc-inline { margin-top: 22px; }
+.sc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; color: var(--c-fg); }
+.sc-link:hover { color: var(--c-accent); }
 .sc-fine { margin-top: 24px; font-size: 0.88rem; color: var(--c-fg-3); }
 
 /* Celular: el renglón que pasa por en medio se enciende */
@@ -118,9 +122,9 @@ useGsap(root, ({ ScrollTrigger }) => {
   .sc-count { margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--c-fg-3); font-size: 0.95rem; }
   .sc-inline { display: none; }
   .sc-row { min-height: 42vh; display: flex; flex-direction: column; justify-content: center; }
-  .sc-row .sc-name, .sc-row .sc-line, .sc-row .sc-status, .sc-row .sc-next { transition: color 0.3s ease, opacity 0.3s ease; }
+  .sc-row .sc-name, .sc-row .sc-line, .sc-row .sc-status, .sc-row .sc-next, .sc-row .sc-link { transition: color 0.3s ease, opacity 0.3s ease; }
   .sc-row:not(.is-active) .sc-name { color: color-mix(in srgb, var(--c-fg) 25%, transparent); }
-  .sc-row:not(.is-active) .sc-line, .sc-row:not(.is-active) .sc-status, .sc-row:not(.is-active) .sc-next { opacity: 0.35; }
+  .sc-row:not(.is-active) .sc-line, .sc-row:not(.is-active) .sc-status, .sc-row:not(.is-active) .sc-next, .sc-row:not(.is-active) .sc-link { opacity: 0.35; }
 }
 @media (prefers-reduced-motion: reduce) { .sc-screen { transition: none; transform: none !important; } }
 </style>

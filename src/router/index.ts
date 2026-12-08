@@ -2,7 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { requestTopOnEnter, scrollToY } from '@/composables/useSiteMotion'
 import HomePage from '@/pages/HomePage.vue'
 import { alliances } from '@/data/alliances'
-import { resolveSeo, seoRoutes, type RouteSEO as SeoInput } from '@/data/seo'
+import { dastiSystems } from '@/data/dastiSystems'
+import { resolveSeo, seoRoutes, systemSeo, type RouteSEO as SeoInput } from '@/data/seo'
 
 type RouteSEO = ReturnType<typeof resolveSeo>
 /** Metadatos de ruta a partir de src/data/seo.ts (fuente única). */
@@ -99,6 +100,18 @@ const router = createRouter({
       component: () => import('@/pages/AdminStorePage.vue'),
       meta: seoMeta(seoRoutes.admin),
     },
+    {
+      path: '/sistemas',
+      component: () => import('@/pages/SystemsPage.vue'),
+      meta: seoMeta(seoRoutes.sistemas),
+    },
+    // Una página por sistema de DASTI, generada desde src/data/dastiSystems.ts
+    ...dastiSystems.map((s) => ({
+      path: `/sistemas/${s.id}`,
+      component: () => import('@/pages/SystemDetailPage.vue'),
+      props: { id: s.id },
+      meta: seoMeta(systemSeo(s)),
+    })),
     // Una ruta por aliado, generada desde src/data/alliances.ts
     ...alliances.map((alliance) => ({
       path: alliance.route,
