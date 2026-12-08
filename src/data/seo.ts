@@ -26,68 +26,76 @@ export interface RouteSEO {
 export const seoRoutes = {
   home: {
     path: '/',
-    title: 'DASTI | Desarrollo de Aplicación y Soluciones en TI',
+    title: 'Soluciones de TI y software para empresas en Cuernavaca | DASTI',
     description:
-      'Software a medida, desarrollo web, correos corporativos, redes y WiFi, soporte técnico, equipos, automatización y sistemas de punto de venta para negocios en Cuernavaca, Morelos y todo México.',
-    ogTitle: 'DASTI | Desarrollo de Aplicación y Soluciones en TI',
+      'DASTI: soluciones de TI para empresas. Software a medida, desarrollo web, sistemas ERP y punto de venta, correos corporativos, redes WiFi, soporte técnico y automatización en Cuernavaca, Morelos y todo México.',
+    ogTitle: 'DASTI · Desarrollo de Aplicación y Soluciones en TI',
     ogDesc:
       'Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización. Cuernavaca, Morelos y remoto en todo México.',
   },
   servicios: {
     path: '/servicios',
-    title: 'Servicios de TI para empresas | DASTI',
+    title: 'Servicios de TI: software, web, redes y soporte | DASTI',
     description:
-      'Desarrollo de software y sitios web, correos con tu dominio, redes y WiFi mesh, soporte técnico, equipos, automatización y punto de venta para restaurantes, ferreterías y tiendas en Morelos.',
+      'Servicios de tecnología para empresas: desarrollo de software y páginas web, correos con tu dominio, redes y WiFi mesh, soporte técnico, equipos de cómputo, automatización y punto de venta en Morelos.',
     ogImage: `${SITE_URL}/img/og/og-servicios.jpg`,
   },
   proyectos: {
     path: '/proyectos',
-    title: 'Proyectos: sitios web y sistemas a la medida | DASTI',
+    title: 'Proyectos de software y desarrollo web | DASTI',
     description:
-      'Proyectos de DASTI: sitios web para CYR Agroquímica, SPP Seguridad Privada y RSA Ingeniería Integral, control de uniformes para SIESA y sistemas propios: ERP, activos con QR y NFC, asistencias, fidelización, RH y más.',
+      'Sitios web y sistemas hechos por DASTI: CYR Agroquímica, SPP Seguridad Privada, RSA Ingeniería, control de uniformes de SIESA y 16 sistemas propios: ERP, asistencias, activos con QR y NFC, RH y más.',
+    ogImage: `${SITE_URL}/img/og/og-proyectos.jpg`,
+  },
+  sistemas: {
+    path: '/sistemas',
+    title: 'Sistemas para empresas: ERP, RH, POS e inventarios | DASTI',
+    description:
+      'Software para empresas hecho en México: ERP para seguridad privada y colegios, control de asistencias, recursos humanos, punto de venta, inventarios, facturación electrónica, flotillas y más.',
+    ogImage: `${SITE_URL}/img/og/og-sistemas.jpg`,
   },
   cotizador: {
     path: '/cotizador',
-    title: 'Cotizador de servicios de TI | DASTI',
+    title: 'Cotizador de software, páginas web y servicios de TI | DASTI',
     description:
-      'Calcula una referencia de precio para tu sitio web, software a medida, correos corporativos, redes, equipos de cómputo, automatización o soporte técnico.',
+      'Calcula en minutos una referencia de precio para tu página web, software a medida, correos corporativos, redes, equipos de cómputo, automatización o soporte técnico.',
   },
   nosotros: {
     path: '/nosotros',
-    title: 'Nosotros: empresa de TI en Cuernavaca | DASTI',
+    title: 'Empresa de TI en Cuernavaca, Morelos | Nosotros · DASTI',
     description:
-      'DASTI es una empresa de Morelos que desarrolla, implementa y administra soluciones de TI para empresas: software, web, correo, redes, equipos y automatización.',
+      'DASTI (Desarrollo de Aplicación y Soluciones en TI) es una empresa de Cuernavaca que desarrolla, implementa y administra tecnología para empresas: software, web, correo, redes, equipos y automatización.',
   },
   contacto: {
     path: '/contacto',
-    title: 'Contacto | DASTI Soluciones en TI, Cuernavaca',
+    title: 'Contacto: asesoría de TI y software en Cuernavaca | DASTI',
     description:
-      'Escríbenos por WhatsApp, correo o formulario. Asesoría en software, sitios web, correos corporativos, redes, soporte técnico y automatización en Morelos y todo México.',
+      'Escríbenos por WhatsApp, correo o formulario. Asesoría en software a medida, páginas web, correos corporativos, redes, soporte técnico y automatización en Morelos y todo México.',
   },
   productos: {
     path: '/productos',
-    title: 'Productos tecnológicos | DASTI',
+    title: 'Tarjetas NFC y software listo para tu negocio | DASTI',
     description:
-      'Productos desarrollados por DASTI, como tarjetas inteligentes NFC con código QR para negocios. Compra en línea o cotiza por WhatsApp.',
+      'Productos de DASTI: tarjetas inteligentes NFC con QR para reseñas de Google, WhatsApp y menú digital, y sistemas listos como control de asistencia, RH y control escolar.',
   },
   nfc: {
     path: '/productos/tarjetas-nfc',
-    title: 'Tarjetas NFC para negocios desde $449 | DASTI',
+    title: 'Tarjetas NFC para negocios: reseñas Google y WhatsApp | DASTI',
     description:
-      'Tarjetas inteligentes NFC + QR con soporte de madera para reseñas de Google, WhatsApp, redes sociales y menú digital. Precios con IVA incluido. Envíos a todo México.',
+      'Tarjetas inteligentes NFC + QR con soporte de madera para reseñas de Google, WhatsApp, Instagram y menú digital. Desde $449 con IVA incluido. Envíos a todo México.',
     ogImage: `${SITE_URL}/img/og/og-nfc.jpg`,
   },
   pagos: {
     path: '/metodos-de-pago',
-    title: 'Formas de pago | DASTI',
+    title: 'Formas de pago y facturación CFDI | DASTI',
     description:
-      'Compra en línea con tarjeta, terminal en Morelos, transferencia a todo México o efectivo en Morelos. Emitimos factura (CFDI) o ticket de compra.',
+      'Paga en línea con tarjeta, con terminal en Morelos, por transferencia a todo México o en efectivo en Morelos. Emitimos factura (CFDI) o ticket de compra.',
   },
   alianzas: {
     path: '/alianzas',
-    title: 'Alianzas | DASTI',
+    title: 'Alianzas: contabilidad, impresión 3D y eventos | DASTI',
     description:
-      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D y grabado láser con envíos a todo México (Krea Lab) y atracciones y decoración para eventos (Mova).',
+      'Empresas aliadas de DASTI: consultoría contable y fiscal (Nexora), impresión 3D y grabado láser con envíos a todo México (Krea Lab) y atracciones y decoración para eventos (Mova).',
   },
   tienda: {
     path: '/tienda',
@@ -105,6 +113,18 @@ export const seoRoutes = {
 } satisfies Record<string, RouteSEO>
 
 export type SeoKey = keyof typeof seoRoutes
+
+/** SEO de la página de un sistema (/sistemas/<id>). */
+export function systemSeo(s: { id: string; seoTitle: string; seoDesc: string; name: string }): RouteSEO {
+  const title = `${s.seoTitle} | DASTI`
+  return {
+    path: `/sistemas/${s.id}`,
+    title,
+    description: s.seoDesc,
+    ogTitle: `${s.name} · Sistema de DASTI`,
+    ogImage: `${SITE_URL}/img/og/sistemas/${s.id}.jpg`,
+  }
+}
 
 /** Completa los campos derivados (canonical absoluto, og por defecto). */
 export function resolveSeo(seo: RouteSEO) {

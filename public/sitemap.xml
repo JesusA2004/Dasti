@@ -1,87 +1,220 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dasti.cloud/</loc>
     <lastmod>2026-12-08</lastmod>
-    <changefreq>monthly</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/servicios</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-servicios.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/proyectos</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-proyectos.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-sistemas.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/erp-seguridad-privada</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/erp-seguridad-privada.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/gestion-de-activos-qr-nfc</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/gestion-de-activos-qr-nfc.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/erp-para-colegios</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/erp-para-colegios.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/sistema-de-fidelizacion</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/sistema-de-fidelizacion.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/jornalia-control-de-asistencias</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/jornalia-control-de-asistencias.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/redirecciones-dinamicas-qr-nfc</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/redirecciones-dinamicas-qr-nfc.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/rh-gestion</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/rh-gestion.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/punto-de-venta</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/punto-de-venta.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/inventarios-y-almacenes</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/inventarios-y-almacenes.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/calidad-qms-ehs</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/calidad-qms-ehs.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/erp-microfinancieras</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/erp-microfinancieras.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/facturacion-electronica-api</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/facturacion-electronica-api.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/administracion-de-flotillas</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/administracion-de-flotillas.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/gestion-de-taxis</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/gestion-de-taxis.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/marketplace-de-eventos</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/marketplace-de-eventos.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/sistemas/marketplace-de-servicios-a-domicilio</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/sistemas/marketplace-de-servicios-a-domicilio.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/cotizador</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/nosotros</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/contacto</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/productos</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/productos/tarjetas-nfc</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://dasti.cloud/metodos-de-pago</loc>
-    <lastmod>2026-12-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://dasti.cloud/alianzas</loc>
-    <lastmod>2026-12-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.9</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-nfc.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/tienda</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-nfc.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/metodos-de-pago</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://dasti.cloud/alianzas</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/alianzas/nexora</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/alianzas/krea-lab</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://dasti.cloud/alianzas/mova</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <image:image><image:loc>https://dasti.cloud/img/og/og-dasti.jpg</image:loc></image:image>
   </url>
 </urlset>
