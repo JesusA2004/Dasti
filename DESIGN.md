@@ -58,6 +58,22 @@ visual de Stripe y la fuerza editorial de Instrument.
 
 ## 3. Color
 
+> **Cuarta corrección del cliente (8 dic 2026):** «no me convencen tantos colores
+> pastel dentro del núcleo de DASTI; debería ser más azul, blanco y negro, o un
+> azul pastel nada más». En las páginas de DASTI los tokens de área (`wood`,
+> `leaf`, `sun`, `coral`, `basil`) ahora son **variaciones de azul, índigo
+> discreto y tinta**. La paleta natural cálida sólo vive dentro de
+> `.palette-natural` (página de tarjetas NFC). Las tablas de abajo describen los
+> valores naturales de esa clase.
+>
+> **Aliados con identidad propia.** Cada página `/alianzas/<slug>` y su tarjeta
+> se pintan con la marca del aliado (`theme` en `src/data/alliances.ts`,
+> `brandStyle()` en `allyLook.ts`), no con la de DASTI: Nexora marino y dorado
+> (Instrument Serif); Krea Lab marino, verde agua y crema de su logotipo
+> (Outfit, portada marina); Mova crema, vino, mostaza, naranja y rosa de su
+> logotipo (Fraunces suave, orilla de toldo). Nunca decir «grupo DASTI»: son
+> «aliados de DASTI». Una sola nota «fotografías ilustrativas» por página.
+
 > **Tercera corrección del cliente:** «algo bonito, ligero, fácil de usar y de
 > entender; por defecto modo claro». El sitio abre **siempre en claro**; el
 > oscuro sólo si el visitante lo elige (se guarda en `localStorage`).
