@@ -96,6 +96,15 @@ export const photos = {
   // Unsplash · Swello (6iYtb6X1qfA)
   avisoTelefono: stock('aviso-telefono-laptop', 2000, 1333, 'Persona atiende una llamada junto a su laptop en un escritorio de madera', '45% 45%'),
   // Unsplash · seojin lim (elzG-eRItgQ)
+  /* Mova Eventos (Pexels / Pixabay, licencia libre; ilustrativas). Sin mesas ni sillas: Mova renta atracciones y decoración. */
+  palomera: stock('palomera', 2000, 1333, 'Carrito de palomitas estilo vintage, lleno de palomitas, sobre una mesa de madera en una fiesta', '75% 50%'),
+  maquinaNieves: stock('maquina-nieves', 2000, 1333, 'Manos sirviendo jarabe rosa sobre vasitos de hielo raspado recién preparado', '50% 60%'),
+  aguasFrescas: stock('aguas-frescas', 2000, 1333, 'Vitroleros con llave llenos de aguas de fruta con limón y fresa sobre una barra de evento', '35% 55%'),
+  ruedaDulces: stock('rueda-dulces', 2000, 1333, 'Mesa de dulces con frascos de vidrio llenos de gomitas, malvaviscos y caramelos', '50% 55%'),
+  miniGolf: stock('mini-golf', 2000, 1333, 'Palos de minigolf verdes y amarillos alrededor del hoyo con bandera, sobre pasto sintético al sol', '50% 40%'),
+  arcoEvento: stock('arco-evento', 2000, 2996, 'Arco de flores rosas y follaje en el jardín de un evento al aire libre', '50% 55%'),
+  letreroBienvenida: stock('letrero-bienvenida', 880, 1400, 'Letreros de pizarra con «Bienvenidos a nuestra boda» junto a una maceta, a la entrada de un jardín', '50% 40%'),
+  nebulizador: { ...stock('nebulizador', 1280, 853, 'Boquillas de nebulización en el barandal de una terraza lanzando bruma fresca en un día soleado', '55% 40%'), srcset: '/img/fotos/nebulizador-800.webp 800w, /img/fotos/nebulizador-1600.webp 1280w' },
   grabadoLaser: stock('grabado-laser', 2400, 1600, 'Grabadora láser marcando un diseño sobre un bloque de madera', '50% 50%'),
 } satisfies Record<string, Photo>
 

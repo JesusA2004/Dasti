@@ -79,19 +79,20 @@
   --c-on-ink-3: rgba(255, 255, 255, 0.62);
   --c-ink-line: rgba(255, 255, 255, 0.18);
 
-  /* Colores por área (tonos limpios + fondos pastel) */
-  --c-wood: #E0661B;
-  --c-wood-soft: #FFF1E6;
-  --c-leaf: #0E8F84;
-  --c-leaf-soft: #E2F6F3;
-  --c-sun: #C98306;
-  --c-sun-soft: #FFF5DA;
-  --c-coral: #DB3F67;
-  --c-coral-soft: #FFEAF0;
+  /* Colores por área — núcleo DASTI: sólo familia azul, tinta y blanco.
+     (Corrección del cliente, 8 dic 2026: «más azul, blanco y negro, o un azul
+     pastel y ya».) Los tonos naturales viven en `.palette-natural` (NFC). */
+  --c-wood: #1B2740;
+  --c-wood-soft: #F1F4F9;
+  --c-leaf: #0B62A4;
+  --c-leaf-soft: #E8F2FB;
+  --c-sun: #3347B8;
+  --c-sun-soft: #EEF0FC;
+  --c-coral: #5146C2;
+  --c-coral-soft: #F1F0FB;
   --c-sky-soft: #EAF2FF;
-  /* Punto de venta: verde albahaca (mercado, cocina, caja) */
-  --c-basil: #3B7A1E;
-  --c-basil-soft: #EEF5E4;
+  --c-basil: #2C4A70;
+  --c-basil-soft: #EEF2F7;
 
   --shadow-soft: 0 1px 2px rgba(18, 60, 143, 0.05), 0 8px 24px -12px rgba(18, 60, 143, 0.14);
   --shadow-float: 0 2px 6px rgba(18, 60, 143, 0.06), 0 24px 60px -24px rgba(18, 60, 143, 0.26);
@@ -126,18 +127,18 @@
   --c-on-ink-3: rgba(244, 247, 255, 0.64);
   --c-ink-line: rgba(255, 255, 255, 0.14);
 
-  /* Áreas: tonos luminosos sobre azul (AA ≥ 4.5 sobre paper/surface) */
-  --c-wood: #FFA15C;
-  --c-wood-soft: #2A2036;
-  --c-leaf: #3FD0BE;
-  --c-leaf-soft: #0D2A38;
-  --c-sun: #F7C04A;
-  --c-sun-soft: #232842;
-  --c-coral: #FF8AA8;
-  --c-coral-soft: #271C3D;
+  /* Áreas: azules luminosos sobre azul nocturno (AA ≥ 4.5 sobre paper/surface) */
+  --c-wood: #D5DEEE;
+  --c-wood-soft: #131F38;
+  --c-leaf: #6FB8F2;
+  --c-leaf-soft: #0F2440;
+  --c-sun: #9DB2FF;
+  --c-sun-soft: #16224A;
+  --c-coral: #B3A8FF;
+  --c-coral-soft: #1B1D45;
   --c-sky-soft: #12264D;
-  --c-basil: #A3D977;
-  --c-basil-soft: #172B33;
+  --c-basil: #A9C3E6;
+  --c-basil-soft: #142339;
 
   --shadow-soft: 0 1px 2px rgba(2, 8, 24, 0.4), 0 10px 28px -14px rgba(2, 8, 24, 0.7);
   --shadow-float: 0 2px 6px rgba(2, 8, 24, 0.4), 0 28px 70px -28px rgba(2, 8, 24, 0.85), 0 0 0 1px rgba(148, 178, 255, 0.06);
@@ -146,6 +147,33 @@
   --glass-strong: rgba(15, 26, 49, 0.9);
   --canvas-particle: 141, 178, 255;
   color-scheme: dark;
+}
+
+/* Paleta natural (madera, hoja, sol, coral, albahaca): sólo en páginas de
+   producto independientes (tarjetas NFC). El núcleo DASTI es azul/blanco/tinta. */
+.palette-natural {
+  --c-wood: #E0661B;
+  --c-wood-soft: #FFF1E6;
+  --c-leaf: #0E8F84;
+  --c-leaf-soft: #E2F6F3;
+  --c-sun: #C98306;
+  --c-sun-soft: #FFF5DA;
+  --c-coral: #DB3F67;
+  --c-coral-soft: #FFEAF0;
+  --c-basil: #3B7A1E;
+  --c-basil-soft: #EEF5E4;
+}
+[data-theme="dark"] .palette-natural {
+  --c-wood: #FFA15C;
+  --c-wood-soft: #2A2036;
+  --c-leaf: #3FD0BE;
+  --c-leaf-soft: #0D2A38;
+  --c-sun: #F7C04A;
+  --c-sun-soft: #232842;
+  --c-coral: #FF8AA8;
+  --c-coral-soft: #271C3D;
+  --c-basil: #A3D977;
+  --c-basil-soft: #172B33;
 }
 
 /* Alias de compatibilidad para componentes anteriores (no usados en la
@@ -435,7 +463,7 @@
     text-decoration: none;
     isolation: isolate;
     overflow: hidden;
-    transition: transform 0.25s var(--ease-out), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+    transition: transform 0.25s var(--ease-out), translate 0.45s var(--ease-out), background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -476,6 +504,8 @@
 
   .btn-ink { --btn-bg: var(--c-ink); --btn-fg: var(--c-on-ink); }
   [data-theme="dark"] .btn-ink { --btn-bg: var(--c-on-ink); --btn-fg: #08111F; }
+  .btn-black { --btn-bg: #000; --btn-fg: #fff; }
+  [data-theme="dark"] .btn-black { --btn-bg: #fff; --btn-fg: #000; }
 
   .btn-accent { --btn-bg: var(--c-accent); --btn-fg: #fff; }
   .btn-accent:hover { --btn-bg: #1D4ED8; }
@@ -783,8 +813,19 @@
 [data-reveal="left"]:not(.is-revealed) { opacity: 0; transform: translate3d(-34px, 0, 0); }
 [data-reveal="right"]:not(.is-revealed) { opacity: 0; transform: translate3d(34px, 0, 0); }
 [data-reveal="scale"]:not(.is-revealed) { opacity: 0; transform: scale(0.94); }
-[data-reveal="clip"]:not(.is-revealed) { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate3d(0, 18px, 0); }
-[data-reveal="clip"].is-revealed { clip-path: inset(0 0 0 0); }
+[data-reveal="clip"]:not([data-split]):not(.is-revealed) { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate3d(0, 18px, 0); }
+[data-reveal="clip"]:not([data-split]).is-revealed { clip-path: inset(0 0 0 0); }
+/* Títulos partidos en palabras: cada palabra sube desde su máscara */
+[data-reveal="clip"][data-split] { opacity: 1; transform: none; transition: none; }
+.rw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.rw > span {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0) rotate(4deg);
+  transform-origin: 0 100%;
+  transition: transform 0.95s cubic-bezier(0.19, 1, 0.22, 1);
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--wi, 0) * 55ms);
+}
+[data-reveal="clip"].is-revealed .rw > span { transform: none; }
 [data-reveal="image"] { overflow: hidden; }
 [data-reveal="image"]:not(.is-revealed) { clip-path: inset(12% 8% 12% 8% round var(--r-lg)); }
 [data-reveal="image"].is-revealed { clip-path: inset(0 0 0 0 round 0); }
@@ -858,6 +899,7 @@
   }
   [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   [data-reveal] img { transform: none !important; }
+  .rw > span { transform: none !important; }
   .marquee { animation: none !important; }
 }
 
@@ -884,3 +926,32 @@
     linear-gradient(170deg, #163777 0%, #10295E 100%);
 }
 [data-theme="dark"] ::selection { background: #2F6DF2; color: #fff; }
+
+/* Páginas de aliados con portada oscura (Krea Lab, Nexora): barra sólida desde arriba */
+html[data-nav-solid] .nav-bar {
+  background: color-mix(in srgb, var(--c-paper) 92%, transparent);
+  -webkit-backdrop-filter: saturate(1.3) blur(14px);
+  backdrop-filter: saturate(1.3) blur(14px);
+  border-bottom-color: var(--c-line);
+}
+
+/* ── Movimiento global (useSiteMotion.ts) ─────────────────── */
+/* Parallax de fotos: usa translate/scale para no chocar con transform */
+.site-photo__frame img.has-parallax { translate: 0 var(--py, 0); scale: 1.14; }
+.site-photo__frame img.has-parallax--lite { scale: 1.08; }
+/* Barra de avance de lectura */
+.scroll-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 70;
+  height: 2px;
+  background: var(--c-fg);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-photo__frame img.has-parallax { translate: none; scale: none; }
+}

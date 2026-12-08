@@ -49,7 +49,7 @@ const pillars = [
           <span class="gradient-text block">la operación empresarial</span>
         </h2>
         <p class="text-slate-400 text-lg max-w-3xl mx-auto leading-relaxed">
-          DASTI, Desarrollo y Aplicación de Soluciones en TI, es una empresa enfocada en desarrollar, implementar y administrar
+          DASTI, Desarrollo de Aplicación y Soluciones en TI, es una empresa enfocada en desarrollar, implementar y administrar
           soluciones tecnológicas para empresas que buscan mejorar su operación, infraestructura, comunicación y procesos internos.
         </p>
       </div>

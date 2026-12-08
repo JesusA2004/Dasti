@@ -5,10 +5,7 @@ import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { buildWhatsAppUrl, CONTACT_CONFIG } from '@/config/contact'
 import { PAYMENT_PAGE_ROUTE, PAYMENT_SUMMARY } from '@/data/payments'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
-import { toneStyle, type AreaTone } from '@/components/services/areaTones'
-
-/* Sólo presentación: un color natural por modalidad de contacto */
-const modeTones: Record<string, AreaTone> = { whatsapp: 'leaf', video: 'sky', presencial: 'wood', form: 'coral' }
+import { useGsap } from '@/composables/useGsap'
 
 /*
  * Contacto DASTI. La lógica del formulario (campos, honeypot, envío a
@@ -168,17 +165,47 @@ watch(sendError, (v) => {
   if (v) nextTick(() => errorBox.value?.focus())
 })
 
+/*
+ * Sólo movimiento (no toca el formulario): la foto del encabezado se abre
+ * como una ventana y los datos de contacto se dibujan con una línea al entrar.
+ * Sin JS o con movimiento reducido: todo visible y quieto.
+ */
+const root = ref<HTMLElement>()
+useGsap(root, ({ gsap, isDesktop }) => {
+  const q = gsap.utils.selector(root.value!)
+  const photo = q('[data-hero-photo]')[0]
+  if (photo) {
+    // Celular / tableta: la misma ventana, con menos recorrido
+    gsap.fromTo(
+      photo,
+      { clipPath: isDesktop ? 'inset(14% 18% 14% 18% round 6px)' : 'inset(10% 8% 10% 8% round 6px)' },
+      { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1.4, ease: 'expo.out', delay: 0.25 },
+    )
+    gsap.to(photo, {
+      yPercent: isDesktop ? -8 : -4,
+      ease: 'none',
+      scrollTrigger: { trigger: photo, start: 'top 60%', end: 'bottom top', scrub: 0.6 },
+    })
+  }
+  gsap.fromTo(
+    q('[data-mode-rule]'),
+    { scaleX: 0 },
+    { scaleX: 1, duration: 1.1, ease: 'power3.inOut', stagger: 0.08, delay: 0.4 },
+  )
+})
+
 </script>
 
 <template>
-  <section id="contacto" class="pb-24 pt-[96px]" aria-labelledby="contact-title">
-    <!-- ─── Encabezado: banda cálida con foto ─── -->
-    <div class="shell pb-10 pt-6 sm:pt-10 lg:pb-14">
-      <div class="c-hero grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+  <section id="contacto" ref="root" class="pb-24 pt-[96px]" aria-labelledby="contact-title">
+    <!-- ─── Encabezado con foto en su propia columna ─── -->
+    <div class="shell pb-12 pt-10 sm:pt-16 lg:pb-20">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div class="lg:col-span-7">
           <h1 id="contact-title" class="display-1 text-fg">
-            <span class="line-mask"><span style="--d: 120ms">Hablemos de tu</span></span>
-            <span class="line-mask"><span style="--d: 220ms">solución <span class="serif">en TI.</span></span></span>
+            <span class="line-mask"><span style="--d: 120ms">Hablemos de</span></span>
+            <span class="line-mask"><span style="--d: 200ms">tu solución</span></span>
+            <span class="line-mask"><span style="--d: 280ms">en TI.</span></span>
           </h1>
           <div class="animate-rise mt-7 max-w-xl" style="--d: 360ms">
             <p class="lead">
@@ -198,8 +225,10 @@ watch(sendError, (v) => {
             </dl>
           </div>
         </div>
-        <div class="animate-rise lg:col-span-5" style="--d: 260ms">
-          <SitePhoto photo="planeacionManos" ratio="4/3" :eager="true" sizes="(min-width: 1024px) 38vw, 100vw" />
+        <div class="lg:col-span-5" data-no-parallax>
+          <div data-hero-photo class="c-hero-photo">
+            <SitePhoto photo="planeacionManos" ratio="4/3" :eager="true" sizes="(min-width: 1024px) 38vw, 100vw" />
+          </div>
         </div>
       </div>
     </div>
@@ -207,18 +236,18 @@ watch(sendError, (v) => {
     <!-- ─── Modalidades ─── -->
     <div class="shell">
       <p id="contact-modes-label" class="mb-4 text-sm font-medium text-fg-2">¿Cómo quieres contactarnos?</p>
-      <div class="relative grid grid-cols-2 gap-2 lg:grid-cols-4" role="group" aria-labelledby="contact-modes-label">
+      <div class="relative grid grid-cols-2 gap-x-4 sm:gap-x-6 lg:grid-cols-4" role="group" aria-labelledby="contact-modes-label">
         <button
           v-for="mode in contactModes"
           :key="mode.id"
           type="button"
-          class="c-mode group relative flex min-h-[96px] flex-col items-start justify-between gap-4 rounded-[var(--r-md)] border p-4 text-left transition-[border-color,background-color,box-shadow] duration-300 sm:p-5"
-          :style="toneStyle(modeTones[mode.id] ?? 'neutral')"
-          :class="selectedMode === mode.id ? 'is-on border-accent shadow-[0_0_0_3px_var(--c-accent-soft)]' : 'border-transparent hover:border-line-2'"
+          class="c-mode group relative flex min-h-[112px] flex-col items-start justify-between gap-5 py-5 text-left"
+          :class="{ 'is-on': selectedMode === mode.id }"
           :aria-label="`Contactar por ${mode.title}${mode.id !== 'form' ? ' (abre WhatsApp)' : ''}`"
           :aria-pressed="selectedMode === mode.id"
           @click="selectMode(mode.id)"
         >
+          <span data-mode-rule class="c-mode-rule" aria-hidden="true" />
           <span class="flex w-full items-center justify-between">
             <component :is="mode.icon" :size="19" class="c-mode-icon" aria-hidden="true" />
             <ArrowUpRight
@@ -229,7 +258,7 @@ watch(sendError, (v) => {
             />
           </span>
           <span>
-            <span class="block font-display text-[1.05rem] font-semibold tracking-tight text-fg">{{ mode.title }}</span>
+            <span class="block font-display text-[clamp(1.15rem,1rem+0.7vw,1.6rem)] font-semibold tracking-tight text-fg">{{ mode.title }}</span>
             <span class="mt-0.5 block text-xs text-fg-3">{{ mode.sub }}</span>
           </span>
         </button>
@@ -249,7 +278,7 @@ watch(sendError, (v) => {
         <div
           v-if="selectedMode && selectedMode !== 'form'"
           :key="selectedMode"
-          class="panel grid gap-6 p-7 sm:p-10 md:grid-cols-[1fr_auto] md:items-center"
+          class="grid gap-6 border-y border-line-2 py-10 md:grid-cols-[1fr_auto] md:items-center"
         >
           <div>
             <h2 class="display-3 text-fg">{{ activeMode()?.title }}</h2>
@@ -266,9 +295,9 @@ watch(sendError, (v) => {
         </div>
 
         <!-- Formulario -->
-        <div v-else-if="selectedMode === 'form'" key="form" class="grid gap-6 lg:grid-cols-12">
+        <div v-else-if="selectedMode === 'form'" key="form" class="grid gap-14 lg:grid-cols-12 lg:gap-10">
           <!-- Formulario -->
-          <div class="panel p-6 sm:p-9 lg:col-span-7 lg:order-1">
+          <div class="border-t border-line-2 pt-8 sm:pt-10 lg:col-span-7 lg:order-1">
             <!-- Éxito: sólo tras la confirmación del servidor -->
             <div v-if="submitted" class="py-8" role="status">
               <span class="grid h-12 w-12 place-items-center rounded-[12px] bg-accent-soft text-accent" aria-hidden="true">
@@ -304,7 +333,7 @@ watch(sendError, (v) => {
               />
 
               <div>
-                <h2 class="title-4 text-fg">Envíanos un mensaje</h2>
+                <h2 class="display-3 text-fg">Envíanos un mensaje</h2>
                 <p class="mt-1 text-sm text-fg-3">Los campos marcados con * son obligatorios.</p>
               </div>
 
@@ -403,7 +432,7 @@ watch(sendError, (v) => {
               </div>
 
               <div class="flex flex-col gap-2.5 pt-1 sm:flex-row">
-                <button type="submit" :disabled="sending" class="btn btn-accent btn-block sm:flex-1">
+                <button type="submit" :disabled="sending" class="btn btn-black btn-block sm:flex-1">
                   <span v-if="sending" class="flex items-center gap-2">
                     <svg class="animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                       <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="32" stroke-dashoffset="12" />
@@ -427,9 +456,9 @@ watch(sendError, (v) => {
           </div>
 
           <!-- Información de contacto -->
-          <aside class="c-aside flex flex-col p-7 sm:p-9 lg:order-2 lg:col-span-5" aria-label="Datos de contacto de DASTI">
-            <p class="font-display text-2xl font-semibold">DASTI</p>
-            <p class="mt-1 text-sm text-fg-2">Desarrollo y Aplicación de Soluciones en TI.</p>
+          <aside class="c-aside flex flex-col border-t border-line-2 pt-8 sm:pt-10 lg:order-2 lg:col-span-4 lg:col-start-9" aria-label="Datos de contacto de DASTI">
+            <p class="font-display text-[2rem] font-semibold leading-none tracking-[-0.04em]">DASTI</p>
+            <p class="mt-2 text-sm text-fg-2">Desarrollo de Aplicación y Soluciones en Tecnologías de la Información.</p>
 
             <ul class="mt-8 divide-y divide-line border-y border-line">
               <li>
@@ -476,7 +505,7 @@ watch(sendError, (v) => {
             </ul>
 
             <div class="mt-auto pt-8">
-              <SitePhoto photo="videollamada" ratio="16/10" class="mb-6" sizes="(min-width: 1024px) 34vw, 100vw" />
+              <div class="mb-6"><SitePhoto photo="videollamada" ratio="16/10" sizes="(min-width: 1024px) 34vw, 100vw" /></div>
               <p class="text-sm leading-relaxed text-fg-2">
                 ¿Proyecto grande o complejo? Podemos coordinar una videollamada o junta presencial para revisar
                 necesidades, alcance y tiempos.
@@ -494,30 +523,49 @@ watch(sendError, (v) => {
 </template>
 
 <style scoped>
-.c-aside {
-  background: var(--c-sky-soft);
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-lg);
-  color: var(--c-fg);
+/* Fotos con radio pequeño */
+#contacto :deep(.site-photo.is-rounded .site-photo__frame) { border-radius: 6px; }
+.c-hero-photo { will-change: clip-path; }
+.c-facts { border-top: 1px solid var(--c-line-2); }
+
+/* Modalidades: sin cajas; una línea arriba de cada una. La activa se marca en negro. */
+.c-mode {
+  color: var(--c-fg-2);
+  transition: color 0.3s var(--ease-out);
 }
-/* Banda cálida del encabezado */
-.c-hero {
-  border-radius: var(--r-xl);
-  background: var(--c-coral-soft);
-  padding: clamp(22px, 4vw, 52px);
+.c-mode-rule {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--c-line-2);
+  transform-origin: left center;
 }
-@media (max-width: 639px) {
-  .c-hero { margin-inline: -16px; border-radius: 0; padding: 32px 16px; }
+.c-mode::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--c-fg);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s var(--ease-out);
 }
-.c-facts { border-top: 1px solid color-mix(in srgb, var(--c-coral) 25%, var(--c-line)); }
-/* Modalidades: cada una con su color suave */
-.c-mode { background: var(--area-soft); }
-.c-mode.is-on { background: var(--c-surface); }
-.c-mode-icon { color: var(--area); }
+.c-mode:hover::after { transform: scaleX(0.25); }
+.c-mode.is-on::after { transform: scaleX(1); }
+.c-mode-icon { color: var(--c-fg-3); transition: color 0.3s var(--ease-out); }
+.c-mode.is-on .c-mode-icon, .c-mode:hover .c-mode-icon { color: var(--c-accent); }
+.c-mode:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 4px; border-radius: 4px; }
+
+@media (min-width: 1024px) {
+  .c-aside { border-top: 0; padding-top: 0; border-left: 1px solid var(--c-line-2); padding-left: 40px; }
+}
 .field.is-invalid { border-color: rgb(220 38 38 / 0.7); }
 .field.is-invalid:focus { box-shadow: 0 0 0 4px rgb(220 38 38 / 0.12); }
 .c-err { margin-top: 0.4rem; font-size: 0.86rem; line-height: 1.35; }
 fieldset:disabled .field { opacity: 0.7; }
 .c-check { stroke-dasharray: 30; stroke-dashoffset: 0; animation: c-draw 0.6s var(--ease-out) both 0.1s; }
 @keyframes c-draw { from { stroke-dashoffset: 30; } }
+@media (prefers-reduced-motion: reduce) {
+  .c-mode::after, .c-mode, .c-mode-icon { transition: none; }
+}
 </style>

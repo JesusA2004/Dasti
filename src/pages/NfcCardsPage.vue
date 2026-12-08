@@ -2,6 +2,11 @@
 import { computed, nextTick, reactive, ref } from 'vue'
 import {
   ArrowDown,
+  Camera,
+  MessageCircle,
+  Star,
+  UtensilsCrossed,
+  Wifi,
   ArrowLeftRight,
   ArrowUpRight,
   Banknote,
@@ -38,6 +43,9 @@ import AmbientField from '@/components/ui/AmbientField.vue'
 import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import WhatsAppIcon from '@/components/ui/WhatsAppIcon.vue'
 import { useSectionProgress } from '@/composables/useSectionProgress'
+import { useGsap } from '@/composables/useGsap'
+import StoryProcessZoom from '@/components/home/story/StoryProcessZoom.vue'
+import StoryMarquee from '@/components/home/story/StoryMarquee.vue'
 import { formatMXN } from '@/utils/format'
 import {
   NFC_COMBOS_INTRO,
@@ -150,13 +158,75 @@ const previewIn3D = (model: NfcCatalogModel) => {
   document.getElementById('visor-3d')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
 }
 
+/* ── Movimiento ── */
+/* Hero: ondas NFC detrás de la vitrina y destinos que salen flotando */
+const heroDests = [
+  { label: 'WhatsApp', icon: MessageCircle, color: '#1FA855', cls: 'd1' },
+  { label: 'WiFi', icon: Wifi, color: '#2563EB', cls: 'd2' },
+  { label: 'Reseñas', icon: Star, color: '#E8A400', cls: 'd3' },
+  { label: 'Instagram', icon: Camera, color: '#D62976', cls: 'd4' },
+  { label: 'Menú', icon: UtensilsCrossed, color: '#C2410C', cls: 'd5' },
+]
+const heroRef = ref<HTMLElement>()
+const heroPrice = ref<HTMLElement>()
+useGsap(heroRef, ({ gsap }) => {
+  gsap.from('.hero-dest', {
+    scale: 0,
+    x: (i: number) => [-70, 90, -50, 80, -60][i] ?? 0,
+    y: (i: number) => [90, 60, -60, -50, 40][i] ?? 0,
+    opacity: 0,
+    stagger: 0.12,
+    duration: 0.9,
+    delay: 0.7,
+    ease: 'back.out(1.8)',
+  })
+  if (heroPrice.value) {
+    const obj = { v: 0 }
+    gsap.to(obj, {
+      v: nfcIndividual.fromPrice,
+      duration: 1.4,
+      delay: 0.5,
+      ease: 'power2.out',
+      onUpdate: () => heroPrice.value && (heroPrice.value.textContent = mxn(Math.round(obj.v))),
+    })
+  }
+})
+
+/* «Así la usan tus clientes»: escenas como video corto (fijo en escritorio) */
+const useScenes = [
+  { word: 'Acerca.', line: 'Tu cliente acerca su teléfono a la tarjeta, sin descargar nada.', photo: 'nfcSoportes' as const },
+  { word: 'Se abre.', line: 'Llega directo a tu WhatsApp, tu WiFi, tus reseñas o tus redes.', photo: 'nfcRedes' as const },
+  { word: 'Vuelve.', line: 'Te deja una reseña, te sigue o te escribe para su próximo pedido.', photo: 'puntoDeVenta' as const },
+]
+
+const marqueeRows = [
+  ['WhatsApp', 'WiFi', 'Reseñas', 'Instagram', 'Menú digital'],
+  ['Un toque', 'Código QR', 'Soporte de madera', 'Envíos a todo México'],
+]
+
+/* Soportes por producto: los números cuentan al aparecer */
+const standsRef = ref<HTMLElement>()
+useGsap(standsRef, ({ gsap }) => {
+  standsRef.value!.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+    const target = Number(el.dataset.count)
+    const obj = { v: 0 }
+    gsap.to(obj, {
+      v: target,
+      duration: 1.1,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: standsRef.value, start: 'top 85%' },
+      onUpdate: () => (el.textContent = String(Math.round(obj.v))),
+    })
+  })
+})
+
 const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' })
 </script>
 
 <template>
-  <div ref="pageRoot" class="pt-[84px] sm:pt-[92px]">
+  <div ref="pageRoot" class="palette-natural pt-[84px] sm:pt-[92px]">
     <!-- ─── Hero de producto: las tarjetas reales en 3D, con su soporte de madera ─── -->
-    <section class="stage nfc-hero" aria-labelledby="nfc-title">
+    <section ref="heroRef" class="stage nfc-hero" aria-labelledby="nfc-title">
       <AmbientField tones="accent,wood,sun,leaf" :density="1.6" :links="false" />
       <div class="shell relative grid items-center gap-10 pb-10 pt-10 lg:min-h-[calc(100svh-110px)] lg:grid-cols-12 lg:gap-8 lg:py-16">
         <div class="lg:col-span-6">
@@ -190,7 +260,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             Diseñadas, preparadas y programadas por DASTI.
           </p>
           <p class="animate-rise mt-5 text-sm text-fg-3" style="--d: 500ms">
-            Desde <span class="font-semibold text-fg">{{ mxn(nfcIndividual.fromPrice) }}</span> · {{ NFC_PRICING.vatLabel }} ·
+            Desde <span ref="heroPrice" class="tabular font-semibold text-fg">{{ mxn(nfcIndividual.fromPrice) }}</span> · {{ NFC_PRICING.vatLabel }} ·
             {{ NFC_STAND.title }}
           </p>
           <div class="animate-rise mt-9 flex flex-wrap gap-3" style="--d: 560ms">
@@ -207,8 +277,15 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 
         <!-- Vitrina 3D: varias tarjetas reales, cada una en su soporte de madera -->
         <div class="animate-fade lg:col-span-6" style="--d: 200ms">
-          <div class="h-[min(34rem,104vw)] lg:h-[min(74vh,44rem)]">
+          <div class="hero-stage relative h-[min(34rem,104vw)] lg:h-[min(74vh,44rem)]">
+            <!-- Ondas de lectura NFC detrás de la vitrina -->
+            <div class="hero-waves" aria-hidden="true"><i /><i /><i /></div>
             <NfcShowcase3D start="whatsapp-01" eager />
+            <ul class="hero-dests" aria-label="A dónde llegan tus clientes">
+              <li v-for="d in heroDests" :key="d.label" class="hero-dest" :class="d.cls" :style="{ '--dc': d.color }">
+                <span class="hero-dest__ico"><component :is="d.icon" :size="15" aria-hidden="true" /></span>{{ d.label }}
+              </li>
+            </ul>
           </div>
         </div>
       </div>
@@ -276,6 +353,13 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
         </div>
       </div>
     </section>
+
+    <!-- ─── Así la usan tus clientes: escenas como video corto ─── -->
+    <StoryProcessZoom
+      title="Así la usan tus clientes."
+      :scenes="useScenes"
+      :cta="{ label: 'Comprar en línea', to: STORE_ROUTE }"
+    />
 
     <!-- ─── Una tarjeta de cerca: frente, reverso, capas y toque ─── -->
     <section class="section border-t border-line" aria-labelledby="inside-title">
@@ -485,6 +569,9 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
       </div>
     </section>
 
+    <!-- ─── Texto gigante ─── -->
+    <StoryMarquee :rows="marqueeRows" label="Usos de las tarjetas NFC" />
+
     <!-- ─── Precios: tarjeta individual, combos y Plan Empresarial ─── -->
     <section id="paquetes" class="section border-t border-line" aria-labelledby="packages-title">
       <div class="shell">
@@ -517,6 +604,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
         <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           <NfcPackageCard
             v-model="selectedMode[nfcIndividual.id]"
+            v-reveal="'up'"
             :name="nfcIndividual.name"
             :cards="nfcIndividual.cards"
             :prices="nfcIndividual.prices"
@@ -531,6 +619,7 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             v-for="(combo, i) in nfcCombos"
             :key="combo.id"
             v-model="selectedMode[combo.id]"
+            v-reveal="{ variant: 'up', delay: (i + 1) * 90 }"
             :name="combo.name"
             :cards="combo.cards"
             :prices="combo.prices"
@@ -602,14 +691,14 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
             <p v-reveal="{ variant: 'up', delay: 80 }" class="mt-4 max-w-2xl leading-relaxed text-fg-2">
               {{ NFC_STAND.headline }} {{ NFC_STAND.description }}
             </p>
-            <ul v-reveal="{ variant: 'up', delay: 140 }" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-4" aria-label="Soportes incluidos por producto">
+            <ul ref="standsRef" v-reveal="{ variant: 'up', delay: 140 }" class="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-4" aria-label="Soportes incluidos por producto">
               <li class="bg-surface p-4">
                 <p class="text-xs text-fg-3">{{ nfcIndividual.name }}</p>
-                <p class="mt-1 font-display text-lg font-semibold tracking-tight text-fg">{{ nfcIndividual.cards }} soporte</p>
+                <p class="mt-1 font-display text-lg font-semibold tracking-tight text-fg"><span class="tabular" :data-count="nfcIndividual.cards">{{ nfcIndividual.cards }}</span> soporte</p>
               </li>
               <li v-for="c in nfcCombos" :key="c.id" class="bg-surface p-4">
                 <p class="text-xs text-fg-3">{{ c.name }}</p>
-                <p class="mt-1 font-display text-lg font-semibold tracking-tight text-fg">{{ c.cards }} soportes</p>
+                <p class="mt-1 font-display text-lg font-semibold tracking-tight text-fg"><span class="tabular" :data-count="c.cards">{{ c.cards }}</span> soportes</p>
               </li>
             </ul>
             <p class="mt-4 text-sm text-fg-3">
@@ -816,6 +905,43 @@ const scrollToHow = () => document.getElementById('como-funciona')?.scrollIntoVi
 .hero-arrow:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .nfc-hero { background: linear-gradient(180deg, var(--c-sky-soft), var(--c-paper) 92%); }
 .nfc-cta { background: var(--c-sky-soft); border-radius: var(--r-xl); margin-inline: auto; max-width: 92rem; }
+/* Hero: ondas NFC y destinos flotando alrededor de la vitrina */
+.hero-waves { position: absolute; left: 50%; top: 48%; width: 0; height: 0; pointer-events: none; z-index: 0; }
+.hero-waves i {
+  position: absolute; left: 50%; top: 50%;
+  width: min(32rem, 92vw); aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--c-wood) 45%, transparent);
+  transform: translate(-50%, -50%) scale(0.2); opacity: 0;
+  animation: hero-wave 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.hero-waves i:nth-child(2) { animation-delay: 1.2s; }
+.hero-waves i:nth-child(3) { animation-delay: 2.4s; }
+@keyframes hero-wave { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
+.hero-stage > :deep(*:not(.hero-waves):not(.hero-dests)) { position: relative; z-index: 1; }
+.hero-dests { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hero-dest {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 13px 5px 5px; border-radius: 999px;
+  background: #fff; color: #111; font-size: 0.86rem; font-weight: 600;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+  animation: hero-float 5s ease-in-out infinite;
+}
+.hero-dest__ico { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--dc); color: #fff; }
+.d1 { right: 0; top: 6%; animation-delay: -0.4s; }
+.d2 { left: -5%; top: 26%; animation-delay: -1.6s; }
+.d3 { right: -4%; top: 56%; animation-delay: -2.4s; }
+.d4 { left: -4%; bottom: 26%; animation-delay: -3.1s; }
+.d5 { right: -3%; top: 30%; animation-delay: -0.9s; }
+@media (max-width: 1023.98px) { .d2, .d4 { left: 0; } .d3, .d5 { right: 0; } }
+@keyframes hero-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (max-width: 639px) {
+  .hero-dest { font-size: 0.76rem; padding: 3px 9px 3px 3px; }
+  .hero-dest__ico { width: 22px; height: 22px; }
+  .d3, .d5 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-waves { display: none; } .hero-dest { animation: none; } }
+
 .h1-kw {
   display: block;
   margin-bottom: 1.1rem;

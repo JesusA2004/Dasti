@@ -5,7 +5,7 @@ import SitePhoto from '@/components/ui/SitePhoto.vue'
 
 /**
  * Cómo trabajamos (versión de /nosotros). Cuatro pasos reales en secuencia
- * sobre una banda cálida (sun-soft), con una foto de ambiente ilustrativa. Una línea de avance recorre los pasos con el scroll
+ * sobre fondo blanco, con una foto de ambiente ilustrativa. Una línea de avance recorre los pasos con el scroll
  * (scaleX/scaleY) y cada pictograma se dibuja (stroke-dashoffset) al llegar.
  * Sin JS: línea completa y pictogramas visibles.
  */
@@ -55,12 +55,12 @@ useGsap(root, ({ gsap }) => {
 </script>
 
 <template>
-  <section ref="root" class="stage bg-sun-soft" aria-labelledby="method-title">
+  <section ref="root" class="border-t border-line" aria-labelledby="method-title">
     <div class="shell section relative">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end lg:gap-10">
         <div class="lg:col-span-5">
           <h2 id="method-title" v-reveal="'clip'" class="display-2 text-balance text-fg">
-            Cómo trabajamos, <span class="serif">paso a paso.</span>
+            Cómo trabajamos, paso a paso.
           </h2>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="mt-6 max-w-[46ch] text-[1rem] leading-relaxed text-fg-2">
             Un proceso claro desde la primera consulta hasta la entrega, para que siempre sepas qué sigue.

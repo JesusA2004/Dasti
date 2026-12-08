@@ -65,7 +65,7 @@ const data = [
         >
           <span class="tag mb-5 inline-block">¿Quiénes somos?</span>
           <h2 class="display-text text-3xl sm:text-4xl lg:text-5xl mb-5" style="color: var(--text-primary);">
-            Desarrollo y Aplicación de
+            Desarrollo de Aplicación y
             <span class="gradient-text"> Soluciones en TI</span>
           </h2>
           <p class="text-base sm:text-lg leading-relaxed mb-8" style="color: var(--text-secondary);">

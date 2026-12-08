@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ArrowUpRight } from '@lucide/vue'
-import { usePhotoParallax } from '@/composables/usePhotoParallax'
+import { useGsap } from '@/composables/useGsap'
 import CountUp from '@/components/ui/CountUp.vue'
 import FaqSection from '@/components/FaqSection.vue'
 import AboutAcronym from '@/components/pages/about/AboutAcronym.vue'
@@ -10,7 +10,6 @@ import AboutModes from '@/components/pages/about/AboutModes.vue'
 import VisualCoverage from '@/components/home/visuals/VisualCoverage.vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import AmbientField from '@/components/ui/AmbientField.vue'
-import { areaTone } from '@/components/pages/areaColors'
 import { serviceCategories } from '@/data/services'
 
 /**
@@ -18,9 +17,35 @@ import { serviceCategories } from '@/data/services'
  * atendemos, formas de atención y facturación. Fotografía de ambiente con luz
  * natural (ilustrativa: no es el equipo ni clientes de DASTI) + diagramas
  * dibujados. Sin datos inventados (equipo, años, clientes).
+ *
+ * Movimiento: la foto principal empieza como una ventana dentro de la retícula
+ * y se abre de orilla a orilla con el scroll (sólo escritorio); el significado
+ * de DASTI es el momento fijo de la página (AboutAcronym).
  */
 const root = ref<HTMLElement>()
-usePhotoParallax(root, 14)
+const heroPhoto = ref<HTMLElement>()
+
+useGsap(root, ({ gsap, isDesktop }) => {
+  const el = heroPhoto.value
+  if (!el) return
+  // Celular / tableta: la foto queda a lo ancho y el recorte parte de la orilla de la retícula
+  if (!isDesktop) el.classList.add('is-bleed')
+  // Misma orilla que la retícula (.shell): margen lateral + padding
+  const side = () => {
+    const w = document.documentElement.clientWidth
+    const shell = Math.min(w, parseFloat(getComputedStyle(document.documentElement).fontSize) * 85)
+    return `${(w - shell) / 2 + Math.min(44, Math.max(16, w * 0.04))}px`
+  }
+  gsap.fromTo(
+    el,
+    { clipPath: () => `inset(0px ${side()} 0px ${side()} round 6px)` },
+    {
+      clipPath: 'inset(0px 0px 0px 0px round 0px)',
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top 85%', end: isDesktop ? 'top 10%' : 'top 30%', scrub: 0.6, invalidateOnRefresh: true },
+    },
+  )
+})
 
 const values = [
   { title: 'Soluciones adaptadas', desc: 'No aplicamos plantillas genéricas. Analizamos tu operación y proponemos lo que realmente se necesita.' },
@@ -55,14 +80,14 @@ const zones = [
   <div ref="root" class="pt-[96px]">
     <!-- ─── Encabezado ─── -->
     <section class="relative" aria-labelledby="about-title">
-      <AmbientField tones="accent,leaf,coral" :density="1.8" />
+      <AmbientField tones="fg-3,accent" :density="1.4" />
     <div class="shell relative pb-4 pt-10 sm:pt-16">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <h1 id="about-title" class="display-1 text-fg lg:col-span-8">
           <span class="sr-only">DASTI, empresa de tecnología en Cuernavaca, Morelos: </span>
-          <span class="line-mask"><span style="--d: 120ms">Desarrollo y</span></span>
-          <span class="line-mask"><span style="--d: 220ms">Aplicación de</span></span>
-          <span class="line-mask"><span style="--d: 320ms" class="serif">Soluciones en TI.</span></span>
+          <span class="line-mask"><span style="--d: 120ms">Desarrollo de</span></span>
+          <span class="line-mask"><span style="--d: 220ms">Aplicación y</span></span>
+          <span class="line-mask"><span style="--d: 320ms">Soluciones en TI.</span></span>
         </h1>
         <div class="animate-rise lg:col-span-4" style="--d: 420ms">
           <p class="lead">
@@ -71,7 +96,7 @@ const zones = [
             infraestructura, comunicación y procesos internos.
           </p>
           <div class="mt-7 flex flex-wrap gap-2.5">
-            <RouterLink to="/servicios" class="btn btn-ink">
+            <RouterLink to="/servicios" class="btn btn-black">
               Ver servicios
               <span class="btn-orb"><ArrowUpRight :size="16" /></span>
             </RouterLink>
@@ -85,8 +110,10 @@ const zones = [
     </div>
     </section>
 
-    <div class="shell pt-12 sm:pt-16">
-      <div data-par="0.6"><SitePhoto photo="oficinaLuz" ratio="21/9" sizes="90vw" eager class="about-hero-photo" /></div>
+    <div class="pt-12 sm:pt-16">
+      <div ref="heroPhoto" class="about-hero-wrap">
+        <SitePhoto photo="oficinaLuz" ratio="21/9" sizes="100vw" eager :rounded="false" class="about-hero-photo" />
+      </div>
     </div>
 
     <!-- ─── ¿Qué significa DASTI? ─── -->
@@ -98,7 +125,7 @@ const zones = [
         <div class="lg:col-span-4">
           <div class="lg:sticky lg:top-28">
             <h2 id="values-title" v-reveal="'clip'" class="display-3 text-balance text-fg">Cómo entendemos la tecnología.</h2>
-            <SitePhoto v-reveal="'fade'" photo="equipoPizarron" ratio="4/3" sizes="(min-width: 1024px) 30vw, 100vw" class="mt-8" />
+            <div v-reveal="'fade'" class="mt-8"><SitePhoto photo="equipoPizarron" ratio="4/3" sizes="(min-width: 1024px) 30vw, 100vw" /></div>
           </div>
         </div>
         <dl class="border-t border-line-2 lg:col-span-7 lg:col-start-6">
@@ -120,7 +147,7 @@ const zones = [
       <div class="shell">
         <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <h2 id="capabilities-title" v-reveal="'clip'" class="display-3 max-w-2xl text-balance text-fg">
-            <CountUp :to="serviceCategories.length" :duration="900" /> áreas, <span class="serif">una sola empresa.</span>
+            <CountUp :to="serviceCategories.length" :duration="900" /> áreas, una sola empresa.
           </h2>
           <RouterLink v-reveal="'fade'" to="/servicios" class="btn btn-line self-start md:self-end">
             Ver todos los servicios
@@ -129,12 +156,10 @@ const zones = [
         </div>
         <ul class="mt-12 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           <li v-for="(cat, i) in serviceCategories" :key="cat.number" v-reveal="{ variant: 'up', delay: (i % 3) * 70 }">
-            <RouterLink :to="`/servicios#cat-${cat.number}`" class="cap group block border-t border-line-2 py-6">
+            <RouterLink :to="`/servicios#cat-${cat.number}`" class="cap group block min-h-[44px] border-t border-line-2 py-6">
               <span class="flex items-center justify-between gap-4">
                 <span class="flex items-center gap-3">
-                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-[10px]" :class="[areaTone(cat.number).soft, areaTone(cat.number).text]">
-                    <component :is="cat.icon" :size="18" aria-hidden="true" />
-                  </span>
+                  <component :is="cat.icon" :size="20" :stroke-width="1.6" class="cap-icon shrink-0 text-fg-2" aria-hidden="true" />
                   <span class="title-4 text-fg">{{ cat.title }}</span>
                 </span>
                 <ArrowUpRight :size="16" class="shrink-0 text-fg-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -182,7 +207,7 @@ const zones = [
             </li>
           </ul>
           <div v-reveal="'up'" class="mt-10 flex flex-wrap gap-2.5">
-            <RouterLink to="/contacto" class="btn btn-ink">
+            <RouterLink to="/contacto" class="btn btn-black">
               Consultar disponibilidad
               <span class="btn-orb"><ArrowUpRight :size="16" /></span>
             </RouterLink>
@@ -204,7 +229,18 @@ const zones = [
 </template>
 
 <style scoped>
+/* Fotos con radio pequeño, como en el resto del sitio */
+:deep(.site-photo.is-rounded .site-photo__frame) { border-radius: 6px; }
+.about-hero-wrap { overflow: hidden; }
+.about-hero-wrap :deep(.site-photo__frame) { border-radius: 0; }
+@media (max-width: 1023px) {
+  .about-hero-wrap { margin-inline: 16px; border-radius: 6px; }
+  .about-hero-wrap.is-bleed { margin-inline: 0; border-radius: 0; }
+}
 @media (max-width: 767px) {
   .about-hero-photo :deep(.site-photo__frame) { aspect-ratio: 4 / 3 !important; }
 }
+/* Capacidades: el ícono se colorea sólo al pasar */
+.cap-icon { transition: color 0.3s var(--ease-out), transform 0.3s var(--ease-out); }
+.cap:hover .cap-icon, .cap:focus-visible .cap-icon { color: var(--c-accent); transform: translateX(2px); }
 </style>

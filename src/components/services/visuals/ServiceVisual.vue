@@ -95,16 +95,17 @@ onMounted(() => {
 })
 onBeforeUnmount(() => io?.disconnect())
 
-/* Parallax moderado ligado al scroll (escritorio, puntero fino) */
+/* Parallax moderado ligado al scroll (en celular / tableta, la mitad de recorrido) */
 useGsap(root, ({ gsap, isDesktop }) => {
-  if (!isDesktop || !root.value) return
+  if (!root.value) return
   const layers = root.value.querySelectorAll<SVGGElement>('.sv-par')
+  const amp = isDesktop ? 14 : 7
   layers.forEach((el) => {
     const depth = Number(el.dataset.depth ?? 1)
     gsap.fromTo(
       el,
-      { y: 14 * depth },
-      { y: -14 * depth, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+      { y: amp * depth },
+      { y: -amp * depth, ease: 'none', scrollTrigger: { trigger: root.value, start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
     )
   })
 })

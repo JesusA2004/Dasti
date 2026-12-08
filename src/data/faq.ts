@@ -11,7 +11,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: '¿Qué significa DASTI?',
-    a: 'DASTI significa Desarrollo y Aplicación de Soluciones en TI. Es el enfoque central de la empresa: desarrollar e implementar soluciones tecnológicas reales y funcionales para negocios y empresas.',
+    a: 'DASTI significa Desarrollo de Aplicación y Soluciones en TI. Es el enfoque central de la empresa: desarrollar e implementar soluciones tecnológicas reales y funcionales para negocios y empresas.',
   },
   {
     q: '¿Pueden apoyarme con una red WiFi empresarial?',

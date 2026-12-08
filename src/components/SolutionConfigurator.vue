@@ -4,7 +4,6 @@ import { ArrowDownRight, ArrowUpRight, Check, Code2, Lightbulb, Mail, MessageCir
 import { serviceCategories } from '@/data/services'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import type { PhotoKey } from '@/data/photos'
-import { toneStyle, type AreaTone } from '@/components/services/areaTones'
 
 /**
  * Configurador «¿Qué área necesitas mejorar?».
@@ -12,20 +11,21 @@ import { toneStyle, type AreaTone } from '@/components/services/areaTones'
  * flechas / Inicio / Fin mueven el foco y seleccionan; el indicador se
  * desliza entre opciones (sólo transform). Cada área enlaza a su detalle
  * en /servicios y a su servicio equivalente en el cotizador (ancla #q-<id>).
- * Cada opción tiene su color de área y una foto de ambiente (ilustrativa);
- * al cambiar de opción la foto y el fondo cambian con un fundido suave.
+ * Paleta DASTI (blanco, negro, grises; azul sólo como chispa) y sin panel:
+ * las opciones son un índice con línea fina y la foto (ilustrativa) vive en
+ * su propia columna; al cambiar de opción se funde con la siguiente.
  */
 
-/** Color y foto por opción (mismos colores que /servicios, ver areaTones.ts). */
-const looks: Record<string, { tone: AreaTone; photo: PhotoKey }> = {
-  software: { tone: 'sky', photo: 'desarrolloEscritorio' },
-  redes: { tone: 'leaf', photo: 'redAccessPoint' },
-  correos: { tone: 'coral', photo: 'planeacionManos' },
-  equipos: { tone: 'wood', photo: 'escritorioLuz' },
-  automatizacion: { tone: 'sun', photo: 'avisoTelefono' },
-  puntoventa: { tone: 'basil', photo: 'puntoDeVenta' },
-  soporte: { tone: 'wood', photo: 'videollamada' },
-  asesoria: { tone: 'neutral', photo: 'presentacion' },
+/** Foto de ambiente por opción (ilustrativa). */
+const looks: Record<string, { photo: PhotoKey }> = {
+  software: { photo: 'desarrolloEscritorio' },
+  redes: { photo: 'redAccessPoint' },
+  correos: { photo: 'planeacionManos' },
+  equipos: { photo: 'escritorioLuz' },
+  automatizacion: { photo: 'avisoTelefono' },
+  puntoventa: { photo: 'puntoDeVenta' },
+  soporte: { photo: 'videollamada' },
+  asesoria: { photo: 'presentacion' },
 }
 
 const categories = [
@@ -137,7 +137,6 @@ const allServices = serviceCategories.flatMap((c) => c.services)
 const related = computed(() =>
   (activeData.value.related as readonly string[]).map((slug) => allServices.find((s) => s.slug === slug)).filter((s) => !!s),
 )
-const activeStyle = computed(() => toneStyle(looks[activeId.value].tone))
 const selectCategory = (id: CategoryId) => {
   activeId.value = id
 }
@@ -211,15 +210,15 @@ const indicatorStyle = computed(() => {
   <section id="configurador" class="section-sm" aria-labelledby="configurator-title">
     <div class="shell">
       <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
-        <h2 id="configurator-title" v-reveal="'clip'" class="display-3 text-balance text-fg lg:col-span-6">
+        <h2 id="configurator-title" v-reveal="'clip'" class="cfg-title text-balance text-fg lg:col-span-7">
           ¿Qué área necesitas mejorar?
         </h2>
-        <p v-reveal="{ variant: 'up', delay: 80 }" class="text-[1.04rem] leading-relaxed text-fg-2 lg:col-span-5 lg:col-start-8">
+        <p v-reveal="{ variant: 'up', delay: 80 }" class="text-[1.06rem] leading-relaxed text-fg-2 lg:col-span-4 lg:col-start-9">
           Selecciona el área de tu empresa y descubre exactamente qué puede hacer DASTI por ti.
         </p>
       </div>
 
-      <div class="cfg panel mt-10 grid overflow-hidden lg:grid-cols-[16.25rem_minmax(0,1fr)]" :style="activeStyle">
+      <div class="cfg mt-12 grid lg:grid-cols-[16.25rem_minmax(0,1fr)] lg:gap-10">
         <!-- Áreas -->
         <div class="border-b border-line lg:border-b-0 lg:border-r">
           <div
@@ -227,7 +226,7 @@ const indicatorStyle = computed(() => {
             role="tablist"
             aria-label="Áreas de tu empresa"
             :aria-orientation="vertical ? 'vertical' : 'horizontal'"
-            class="cfg-rail no-scrollbar relative flex overflow-x-auto lg:flex-col lg:overflow-visible lg:p-2"
+            class="cfg-rail no-scrollbar relative flex overflow-x-auto lg:flex-col lg:overflow-visible"
             @keydown="onKeydown"
           >
             <span
@@ -247,7 +246,6 @@ const indicatorStyle = computed(() => {
               :aria-selected="activeId === cat.id"
               :aria-controls="`cfg-panel`"
               :tabindex="activeId === cat.id ? 0 : -1"
-              :style="toneStyle(looks[cat.id].tone)"
               class="cfg-tab relative z-[1] flex shrink-0 items-center gap-3 px-4 text-left text-[0.98rem] font-medium transition-colors duration-200 lg:px-3.5"
               :class="activeId === cat.id ? 'text-fg' : 'text-fg-3 hover:text-fg'"
               @click="selectCategory(cat.id)"
@@ -264,12 +262,12 @@ const indicatorStyle = computed(() => {
           role="tabpanel"
           :aria-labelledby="`cfg-tab-${activeId}`"
           tabindex="0"
-          class="cfg-detail relative grid min-h-[22.5rem] gap-8 p-5 sm:p-8 lg:p-9 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] xl:grid-rows-[auto_1fr] xl:gap-x-10 xl:gap-y-5"
+          class="cfg-detail relative grid min-h-[22.5rem] gap-8 pt-8 lg:pt-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] xl:grid-rows-[auto_1fr] xl:gap-x-10 xl:gap-y-5"
         >
           <Transition name="cfg-swap" mode="out-in">
             <div :key="activeId" class="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
-              <p class="cfg-label text-[0.94rem] font-medium text-fg-2"><span class="cfg-label-bar" aria-hidden="true" />{{ activeData.label }}</p>
-              <h3 class="display-3 mt-4 max-w-[22ch] text-balance text-fg">{{ activeData.title }}</h3>
+              <p class="cfg-label text-[0.94rem] font-medium text-fg-3">{{ activeData.label }}</p>
+              <h3 class="cfg-h3 mt-3 max-w-[20ch] text-balance text-fg">{{ activeData.title }}</h3>
               <p class="mt-4 max-w-[62ch] text-[1.04rem] leading-relaxed text-fg-2">{{ activeData.desc }}</p>
 
               <ul class="mt-7 grid gap-x-8 sm:grid-cols-2">
@@ -285,11 +283,11 @@ const indicatorStyle = computed(() => {
               </ul>
 
               <div class="mt-8 flex flex-wrap gap-2.5">
-                <RouterLink v-if="activeData.quote" :to="`/cotizador#q-${activeData.quote}`" class="btn btn-accent">
+                <RouterLink v-if="activeData.quote" :to="`/cotizador#q-${activeData.quote}`" class="btn btn-black">
                   Cotizar esta área
                   <span class="btn-orb"><ArrowUpRight :size="16" /></span>
                 </RouterLink>
-                <RouterLink :to="activeData.to" class="btn" :class="activeData.quote ? 'btn-line' : 'btn-accent'">
+                <RouterLink :to="activeData.to" class="btn" :class="activeData.quote ? 'btn-line' : 'btn-black'">
                   {{ activeData.cta }}
                   <span class="btn-orb"><ArrowUpRight :size="16" /></span>
                 </RouterLink>
@@ -335,48 +333,54 @@ const indicatorStyle = computed(() => {
 </template>
 
 <style scoped>
-.cfg-rail { scroll-snap-type: x proximity; padding-inline: 8px; }
-.cfg-tab { min-height: 52px; scroll-snap-align: start; border-radius: 10px; }
-.cfg-tab-icon { color: var(--area); }
+.cfg-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 1rem + 3.2vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.cfg-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 1rem + 1.6vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.cfg { border-top: 1px solid var(--c-fg); }
+.cfg-rail { scroll-snap-type: x proximity; border-bottom: 1px solid var(--c-line); }
+.cfg-tab { min-height: 52px; scroll-snap-align: start; }
+.cfg-tab-icon { color: currentColor; opacity: 0.7; }
 @media (min-width: 1024px) {
-  .cfg-rail { padding-inline: 8px; }
-  .cfg-tab { min-height: 48px; width: 100%; }
+  .cfg-rail { border-bottom: 0; padding-top: 0.75rem; }
+  .cfg-tab { min-height: 48px; width: 100%; border-bottom: 1px solid var(--c-line); padding-left: 1rem; }
 }
 .cfg-indicator {
-  transition: transform 0.42s var(--ease-out), background-color 0.4s ease;
+  transition: transform 0.42s var(--ease-out);
   will-change: transform;
 }
 .cfg-indicator-v {
-  left: 8px;
-  right: 8px;
+  left: 0;
+  width: 2px;
   top: 0;
-  border-radius: 10px;
-  background: var(--area-soft);
-  box-shadow: inset 3px 0 0 var(--area);
+  background: var(--c-fg);
 }
 .cfg-indicator-h {
   left: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
   transform-origin: left center;
-  background: var(--area);
+  background: var(--c-fg);
 }
-
-/* Fondo suave del área activa */
-.cfg-detail {
-  background: color-mix(in srgb, var(--area-soft) 70%, var(--c-surface));
-  transition: background-color 0.5s ease;
-}
-.cfg-detail :deep(.border-t), .cfg-detail :deep(.border-b) { border-color: color-mix(in srgb, var(--area) 20%, var(--c-line)); }
+.cfg-detail :deep(.border-t), .cfg-detail :deep(.border-b) { border-color: var(--c-line); }
 .cfg-label { display: inline-flex; align-items: center; gap: 0.55rem; }
-.cfg-label-bar { width: 16px; height: 3px; border-radius: 2px; background: var(--area); }
-.cfg-check { color: var(--area); }
+.cfg-check { color: var(--c-accent); }
 
 /* Fotos apiladas: fundido cruzado al cambiar de área */
 .cfg-photos {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-radius: var(--r-lg);
+  border-radius: 4px;
   overflow: hidden;
   background: var(--c-paper-2);
 }
@@ -384,9 +388,10 @@ const indicatorStyle = computed(() => {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.04);
   transition: opacity 0.6s var(--ease-out), transform 1.1s var(--ease-out);
 }
+.cfg-photo :deep(.site-photo__frame) { border-radius: 4px; }
 .cfg-photo.is-on { opacity: 1; transform: none; }
 @media (max-width: 1279px) {
   .cfg-photos { aspect-ratio: 16 / 9; }
@@ -410,6 +415,6 @@ const indicatorStyle = computed(() => {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cfg-indicator, .cfg-photo, .cfg-detail { transition: none; }
+  .cfg-indicator, .cfg-photo { transition: none; }
 }
 </style>

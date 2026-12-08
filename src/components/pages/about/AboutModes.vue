@@ -31,13 +31,13 @@ const modes = [
 </script>
 
 <template>
-  <section class="stage bg-leaf-soft" aria-labelledby="modes-title">
+  <section class="border-t border-line" aria-labelledby="modes-title">
     <div ref="el" class="shell section-sm">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-10">
         <SitePhoto v-reveal="'fade'" photo="videollamada" ratio="4/3" sizes="(min-width: 1024px) 40vw, 100vw" class="lg:col-span-5" />
         <div class="lg:col-span-6 lg:col-start-7">
           <h2 id="modes-title" v-reveal="'clip'" class="display-2 text-balance text-fg">
-            Te atendemos <span class="serif">como te quede mejor.</span>
+            Te atendemos como te quede mejor.
           </h2>
           <p v-reveal="{ variant: 'up', delay: 100 }" class="lead mt-6">
             La mayoría de los servicios pueden resolverse de forma remota o por videollamada. Cuando hace falta
@@ -46,8 +46,8 @@ const modes = [
         </div>
       </div>
 
-      <ul class="mt-12 grid gap-px overflow-hidden rounded-[var(--r-lg)] border border-line bg-line md:grid-cols-3">
-        <li v-for="(m, i) in modes" :key="m.key" v-reveal="{ variant: 'fade', delay: i * 90 }" class="bg-surface p-6 sm:p-8">
+      <ul class="mt-14 grid gap-x-10 md:grid-cols-3">
+        <li v-for="(m, i) in modes" :key="m.key" v-reveal="{ variant: 'up', delay: i * 90 }" class="border-t border-line-2 py-8">
           <svg class="vz h-[5.75rem] w-auto" :data-paused="paused" viewBox="0 0 180 92" aria-hidden="true">
             <!-- Remoto: tu equipo y el nuestro, unidos por una línea con flujo -->
             <template v-if="m.key === 'remote'">
@@ -64,6 +64,7 @@ const modes = [
               <text x="30" y="84" text-anchor="middle" font-size="10.5" class="f-fg3">Tu equipo</text>
               <text x="150" y="84" text-anchor="middle" font-size="10.5" class="f-fg3">DASTI</text>
             </template>
+
             <!-- Videollamada: pantalla con dos personas -->
             <template v-else-if="m.key === 'video'">
               <rect x="30.5" y="4.5" width="119" height="74" rx="6" class="f-paper2 s-line" stroke-width="1.2" />
@@ -97,8 +98,8 @@ const modes = [
       </ul>
 
       <!-- Facturación -->
-      <div v-reveal="'up'" class="crop-marks mt-6 grid gap-8 border border-line bg-surface p-6 sm:p-8 md:grid-cols-[auto_1fr] md:items-center md:gap-10">
-        <svg class="vz h-[6.5rem] w-[5.5rem]" viewBox="0 0 88 104" aria-hidden="true">
+      <div v-reveal="'up'" class="mt-6 grid gap-8 border-t border-line-2 pt-10 md:grid-cols-[auto_1fr] md:items-center md:gap-10">
+        <svg class="vz" style="width: 5.5rem; height: 6.5rem" viewBox="0 0 88 104" aria-hidden="true">
           <path d="M8.5 4.5h52l19 19v76h-71z" class="f-paper2 s-line" stroke-width="1.2" />
           <path d="M60.5 4.5v19h19" class="f-none s-line" stroke-width="1.2" />
           <rect x="18" y="20" width="26" height="5" rx="2.5" class="f-fg3" />
@@ -119,3 +120,4 @@ const modes = [
     </div>
   </section>
 </template>
+

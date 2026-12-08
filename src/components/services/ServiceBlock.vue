@@ -41,7 +41,7 @@ const notifyUrl = computed(() =>
 
 <template>
   <article :id="`svc-${service.slug}`" class="svc" :class="[ink ? 'text-on-ink' : 'text-fg', soon ? 'is-soon' : '']" :aria-labelledby="`${uid}-t`">
-    <div v-if="photo" class="mb-6" data-par="0.6">
+    <div v-if="photo" class="svc-photo mb-6">
       <SitePhoto :photo="photo" :ratio="photoRatio ?? '3/2'" sizes="(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 100vw" />
     </div>
     <p v-if="index || soon" class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -122,7 +122,7 @@ const notifyUrl = computed(() =>
       <RouterLink
         to="/contacto"
         class="btn btn-sm"
-        :class="ink ? 'btn-light' : 'btn-ink'"
+        :class="ink ? 'btn-light' : 'btn-black'"
         :aria-label="`Solicitar asesoría sobre ${service.title}`"
       >
         Solicitar asesoría
