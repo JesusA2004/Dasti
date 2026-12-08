@@ -10,6 +10,9 @@ export default defineConfig({
     vueDevTools(),
     tailwindcss(),
   ],
+  // OUT_DIR permite compilar en otra carpeta (p. ej. dist-nuevo) y cambiarla de golpe
+  // por dist/ al terminar: el sitio publicado nunca queda a medias.
+  build: { outDir: process.env.OUT_DIR || 'dist' },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))

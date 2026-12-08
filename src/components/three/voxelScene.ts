@@ -259,12 +259,19 @@ export async function createVoxelScene(canvas: HTMLCanvasElement, opts: Opts): P
 
   /* ── Logotipo 3D arriba de la palabra: gira solo y se puede agarrar ── */
   let wordTop = 0
-  for (const pt of points) wordTop = Math.max(wordTop, pt.y)
+  let wordBottom = 0
+  for (const pt of points) {
+    wordTop = Math.max(wordTop, pt.y)
+    wordBottom = Math.min(wordBottom, pt.y)
+  }
   const logoSize = Math.max(6, wordW * (opts.lite ? 0.2 : 0.13))
+  // Altura del logotipo sobre la palabra (en tamaños de logo): cerca de DASTI,
+  // con aire bajo la barra de navegación
+  const LOGO_GAP = 0.8
   let logo: Logo3D | null = null
   try {
     logo = await createLogo3D(logoSize, opts.lite)
-    logo.group.position.set(0, wordTop + logoSize * 0.85, 0)
+    logo.group.position.set(0, wordTop + logoSize * LOGO_GAP, 0)
     scene.add(logo.group)
   } catch {
     logo = null
@@ -302,8 +309,12 @@ export async function createVoxelScene(canvas: HTMLCanvasElement, opts: Opts): P
     const share = w < 700 ? 0.9 : 0.74
     const vFov = MathUtils.degToRad(camera.fov)
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
-    camera.userData.dist = wordW / share / 2 / Math.tan(hFov / 2)
-    camera.userData.lift = w < 700 ? -wordW * 0.02 : -wordW * 0.07
+    // Por ancho… y también por alto (pantallas anchas): palabra + logotipo caben en ~44% del alto
+    const byWidth = wordW / share / 2 / Math.tan(hFov / 2)
+    const tall = wordTop - wordBottom + logoSize * (LOGO_GAP + 0.6)
+    const byHeight = tall / (w < 700 ? 0.5 : 0.44) / 2 / Math.tan(vFov / 2)
+    camera.userData.dist = Math.max(byWidth, byHeight)
+    camera.userData.lift = w < 700 ? -wordW * 0.0 : -wordW * 0.035
     camera.updateProjectionMatrix()
   }
 
@@ -357,7 +368,7 @@ export async function createVoxelScene(canvas: HTMLCanvasElement, opts: Opts): P
     if (logo) {
       logo.update(opts.reduced ? 0 : dt, elapsed)
       // Se va hacia arriba y se desvanece al hacer scroll
-      logo.group.position.y = wordTop + logoSize * 0.85 + out0() * logoSize * 3
+      logo.group.position.y = wordTop + logoSize * LOGO_GAP + out0() * logoSize * 3
     }
 
     for (let p = pulses.length - 1; p >= 0; p--) {

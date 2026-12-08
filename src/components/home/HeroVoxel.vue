@@ -184,7 +184,7 @@ const headline = sentences.map((s) => ({
   position: absolute;
   left: 0;
   right: 0;
-  top: 58%;
+  top: 61.5%;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;

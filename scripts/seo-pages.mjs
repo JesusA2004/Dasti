@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const dist = join(root, 'dist')
+const dist = join(root, process.env.OUT_DIR || 'dist')
 
 const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } })
 const load = (p) => vite.ssrLoadModule(p)

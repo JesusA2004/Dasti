@@ -4,7 +4,6 @@
 # - Cualquier otra ruta cae en la SPA
 
 Options -Indexes
-ErrorDocument 503 /mantenimiento.html
 DirectorySlash Off
 
 <IfModule mod_rewrite.c>
@@ -13,15 +12,6 @@ DirectorySlash Off
 
   # /api/* lo atiende el backend (proxy), no la SPA
   RewriteRule ^api/ - [L]
-
-  # ── Modo mantenimiento ──
-  # Encender: touch .mantenimiento en la raíz del proyecto (junto a package.json;
-  # DocumentRoot es dist/, que se borra al compilar)
-  # Apagar: rm .mantenimiento. Responde 503 (temporal) para no afectar a Google.
-  RewriteCond %{DOCUMENT_ROOT}/../.mantenimiento -f
-  RewriteCond %{REQUEST_URI} !^/mantenimiento\.html$
-  RewriteCond %{REQUEST_URI} !\.(png|ico|svg|webp|jpg)$
-  RewriteRule ^ - [R=503,L]
 
   # Quitar "/" final (excepto la raíz)
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -50,10 +40,6 @@ DirectorySlash Off
   <FilesMatch "\.(webp|jpg|jpeg|png|svg|ico)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
-  # Mantenimiento: avisa a los buscadores que vuelvan en una hora
-  <If "-f '%{DOCUMENT_ROOT}/../.mantenimiento'">
-    Header always set Retry-After "3600"
-  </If>
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
