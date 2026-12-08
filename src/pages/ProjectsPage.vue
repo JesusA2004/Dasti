@@ -1,198 +1,161 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { usePhotoParallax } from '@/composables/usePhotoParallax'
-import { ArrowUpRight, Bot, Code2, ExternalLink, Globe, Mail, Monitor, Network } from '@lucide/vue'
-import LargeProjectsCTA from '@/components/LargeProjectsCTA.vue'
-import MediaFrame from '@/components/ui/MediaFrame.vue'
-import SitePhoto from '@/components/ui/SitePhoto.vue'
-import AmbientField from '@/components/ui/AmbientField.vue'
-import { projectTone } from '@/components/pages/areaColors'
-import { projectCategories, projects } from '@/data/projects'
+import { ref } from 'vue'
+import { ArrowDown, ArrowUpRight } from '@lucide/vue'
+import ProjectsBigCta from '@/components/projects/ProjectsBigCta.vue'
+import ProjectChapter from '@/components/projects/ProjectChapter.vue'
+import ProjectSystemChapter from '@/components/projects/ProjectSystemChapter.vue'
+import SystemsCatalog from '@/components/projects/SystemsCatalog.vue'
+import { dastiSystems } from '@/data/dastiSystems'
+import StoryMarquee from '@/components/home/story/StoryMarquee.vue'
+import { projects } from '@/data/projects'
+import { useGsap } from '@/composables/useGsap'
 
 /**
- * /proyectos — portafolio honesto. Mientras un caso tenga status 'pending'
- * se lista como «en preparación» (sin maquetas ni imágenes ficticias): sólo el
- * tipo de proyecto. Los casos 'published' muestran su imagen (MediaFrame) y
- * enlace. El filtro por categoría funciona sobre ambos.
- * Las fotos de ambiente (equipoTrabajando, ideasPizarron) son ilustrativas:
- * nunca se presentan como proyectos ni clientes.
+ * /proyectos — trabajo real de DASTI, contado por capítulos.
+ * - Portada tipográfica con un índice de los proyectos (líneas finas).
+ * - Cada sitio publicado: su ventana de navegador se abre con el scroll y la
+ *   captura se recorre por dentro; el celular entra deslizándose.
+ * - Franja de texto gigante entre los sitios y el sistema.
+ * - Sistema privado (SIESA): tabla ilustrativa animada, sin enlace ni
+ *   pantallas reales.
+ * - Sistemas DASTI: los 16 sistemas propios con pantalla 3D ilustrativa.
  */
-const activeCategory = ref('Todos')
+const webCount = projects.filter((p) => p.kind === 'web').length
+const systemCount = projects.filter((p) => p.kind === 'sistema').length
+const sites = projects.filter((p) => p.kind === 'web')
+const systems = projects.filter((p) => p.kind === 'sistema')
+const total = projects.length
+const indexOf = (slug: string) => projects.findIndex((p) => p.slug === slug)
 
-const filtered = computed(() =>
-  activeCategory.value === 'Todos' ? projects : projects.filter((p) => p.category === activeCategory.value),
-)
-const countFor = (cat: string) => (cat === 'Todos' ? projects.length : projects.filter((p) => p.category === cat).length)
-const publishedCount = projects.filter((p) => p.status === 'published').length
-
-const clean = (d: string) => d.replace(/\s*Detalles próximamente\.?/i, '').trim()
-
-const categoryIcons: Record<string, typeof Code2> = {
-  Desarrollo: Code2,
-  Infraestructura: Network,
-  Correos: Mail,
-  Equipos: Monitor,
-  'Automatización': Bot,
-  Web: Globe,
-}
-
-const liveText = computed(() => {
-  const n = filtered.value.length
-  const what = n === 1 ? 'proyecto' : 'proyectos'
-  return activeCategory.value === 'Todos' ? `Mostrando ${n} ${what}` : `Mostrando ${n} ${what} de ${activeCategory.value}`
-})
-
-const root = ref<HTMLElement>()
-usePhotoParallax(root, 12)
-
-const rules = [
-  { title: 'Con autorización', desc: 'Publicamos un caso sólo cuando el cliente lo aprueba.' },
-  { title: 'Datos protegidos', desc: 'Nombres, cifras y datos sensibles se ocultan en cada captura.' },
-  { title: 'Trabajo real', desc: 'Nada de maquetas ni ejemplos ficticios: sólo lo que entregamos.' },
+const marqueeRows = [
+  ['CYR Agroquímica', 'SPP Seguridad Privada', 'RSA Ingeniería', 'SIESA'],
+  ['Catálogos en línea', 'Sitios corporativos', 'Acceso para clientes', 'Sistemas a la medida'],
 ]
+
+const hero = ref<HTMLElement>()
+/* Al bajar, los dos renglones del título se separan hacia los lados */
+useGsap(hero, ({ gsap, isDesktop }) => {
+  // Celular / tableta: el mismo gesto, más corto para que el título no se salga
+  const m = isDesktop ? 1 : 0.6
+  const st = { trigger: hero.value, start: 'top top', end: 'bottom top', scrub: 0.5 }
+  gsap.to('.ph-l1', { xPercent: -8 * m, ease: 'none', scrollTrigger: st })
+  gsap.to('.ph-l2', { xPercent: 6 * m, ease: 'none', scrollTrigger: st })
+  gsap.from('.ph-row', { y: 30, opacity: 0, duration: 0.8, stagger: 0.07, delay: 0.35 })
+})
 </script>
 
 <template>
-  <div ref="root" class="pt-[96px]">
-    <!-- ─── Encabezado ─── -->
-    <section class="relative" aria-labelledby="projects-title">
-      <AmbientField tones="accent,sun,leaf" :density="1.8" />
-    <div class="shell relative pb-12 pt-10 sm:pt-16">
-      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <h1 id="projects-title" class="display-1 text-fg lg:col-span-7">
-          <span class="sr-only">Proyectos de software, redes y TI de DASTI: </span>
-          <span class="line-mask"><span style="--d: 120ms">Proyectos,</span></span>
-          <span class="line-mask"><span style="--d: 220ms" class="serif">en preparación.</span></span>
+  <div class="pt-[96px]">
+    <!-- ─── Portada ─── -->
+    <section ref="hero" class="pj-hero" aria-labelledby="projects-title">
+      <div class="shell pb-6 pt-10 sm:pt-16">
+        <h1 id="projects-title" class="ph-title">
+          <span class="sr-only">Proyectos de DASTI: </span>
+          <span class="ph-l1 block"><span class="line-mask"><span style="--d: 120ms">Proyectos</span></span></span>
+          <span class="ph-l2 block"><span class="line-mask"><span style="--d: 220ms">que ya funcionan.</span></span></span>
         </h1>
-        <p class="lead animate-rise lg:col-span-5" style="--d: 360ms">
-          Estamos preparando los casos de estudio de los proyectos que DASTI ha desarrollado e implementado. Los
-          publicaremos con nombre, imágenes y resultados conforme cada cliente lo autorice.
-        </p>
-      </div>
-
-      <SitePhoto photo="equipoTrabajando" ratio="21/9" eager sizes="90vw" class="proj-photo animate-rise mt-12" style="--d: 420ms" />
-
-      <dl class="animate-rise mt-6 grid gap-px overflow-hidden rounded-[var(--r-lg)] border border-line bg-line sm:grid-cols-3" style="--d: 460ms">
-        <div v-for="r in rules" :key="r.title" class="bg-paper p-6">
-          <dt class="font-semibold text-fg">{{ r.title }}</dt>
-          <dd class="mt-1.5 text-[1rem] leading-relaxed text-fg-2">{{ r.desc }}</dd>
+        <div class="mt-10 grid gap-6 lg:mt-14 lg:grid-cols-12 lg:items-end">
+          <p class="lead animate-rise lg:col-span-6" style="--d: 360ms">
+            Sitios web que puedes visitar hoy y sistemas que nuestros clientes usan todos los días.
+          </p>
+          <p class="animate-rise text-[0.98rem] text-fg-2 lg:col-span-6 lg:text-right" style="--d: 420ms">
+            {{ webCount }} sitios web, {{ systemCount }} sistema a la medida y {{ dastiSystems.length }} sistemas propios
+          </p>
         </div>
-      </dl>
-    </div>
+
+        <nav class="ph-index" aria-label="Índice de proyectos">
+          <a v-for="(p, i) in projects" :key="p.slug" :href="`#${p.slug}`" class="ph-row">
+            <span class="ph-n tabular">{{ String(i + 1).padStart(2, '0') }}</span>
+            <span class="ph-name">{{ p.client }}</span>
+            <span class="ph-sector">{{ p.kind === 'web' ? 'Sitio web' : 'Sistema a la medida' }}</span>
+            <ArrowDown :size="18" class="ph-arrow" aria-hidden="true" />
+          </a>
+          <a href="#sistemas" class="ph-row">
+            <span class="ph-n tabular">{{ String(projects.length + 1).padStart(2, '0') }}</span>
+            <span class="ph-name">Sistemas DASTI</span>
+            <span class="ph-sector">{{ dastiSystems.length }} sistemas propios</span>
+            <ArrowDown :size="18" class="ph-arrow" aria-hidden="true" />
+          </a>
+        </nav>
+      </div>
     </section>
 
-    <!-- ─── Casos ─── -->
-    <section class="section-sm pt-6" aria-labelledby="cases-title">
+    <!-- ─── Sitios publicados ─── -->
+    <section aria-label="Sitios web publicados">
+      <ProjectChapter v-for="p in sites" :key="p.slug" :project="p" :index="indexOf(p.slug)" :total="total" />
+    </section>
+
+    <StoryMarquee :rows="marqueeRows" label="Clientes y trabajos de DASTI" />
+
+    <!-- ─── Sistemas privados ─── -->
+    <section aria-label="Sistemas a la medida">
+      <ProjectSystemChapter v-for="p in systems" :key="p.slug" :project="p" :index="indexOf(p.slug)" :total="total" />
+    </section>
+
+    <!-- ─── Sistemas propios de DASTI (portafolio completo) ─── -->
+    <SystemsCatalog />
+
+    <!-- ─── Cierre ─── -->
+    <section aria-label="Contacto">
       <div class="shell">
-        <div class="flex flex-col gap-6 border-b border-line-2 pb-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h2 id="cases-title" v-reveal="'clip'" class="display-3 text-fg">Tipos de proyecto</h2>
-            <p class="mt-2 text-sm text-fg-3">
-              {{ publishedCount ? `${publishedCount} casos publicados` : 'Aún no hay casos publicados' }}
-            </p>
-          </div>
-          <div
-            class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:justify-end lg:px-0"
-            role="group"
-            aria-label="Filtrar proyectos por categoría"
-          >
-            <button
-              v-for="cat in projectCategories"
-              :key="cat"
-              type="button"
-              class="flex min-h-[44px] shrink-0 items-center gap-2 rounded-[10px] border px-4 text-sm font-medium transition-colors duration-200"
-              :class="
-                activeCategory === cat
-                  ? 'border-ink bg-ink text-on-ink dark:border-on-ink dark:bg-on-ink dark:text-ink'
-                  : 'border-line-2 text-fg-2 hover:border-fg-3 hover:text-fg'
-              "
-              :aria-pressed="activeCategory === cat"
-              @click="activeCategory = cat"
-            >
-              {{ cat }}
-              <span class="tabular text-xs opacity-60">{{ countFor(cat) }}</span>
-            </button>
-          </div>
-        </div>
-        <p class="sr-only" aria-live="polite">{{ liveText }}</p>
-
-        <TransitionGroup
-          tag="ul"
-          class="relative"
-          enter-active-class="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          enter-from-class="opacity-0 translate-y-3"
-          leave-active-class="hidden"
-        >
-          <li v-for="(proj, pi) in filtered" :key="proj.id" v-reveal="{ variant: 'up', delay: (pi % 6) * 70 }" class="border-b border-line">
-            <!-- Caso publicado -->
-            <article v-if="proj.status === 'published'" class="grid gap-6 py-8 md:grid-cols-12 md:gap-8">
-              <div class="aspect-[16/10] overflow-hidden rounded-[var(--r-md)] md:col-span-5">
-                <MediaFrame :src="proj.image" :alt="`${proj.name}: captura publicada con autorización del cliente`" :show-caption="false" />
-              </div>
-              <div class="md:col-span-7">
-                <p class="text-sm text-fg-3">{{ proj.category }}</p>
-                <h3 class="title-4 mt-2 text-fg">{{ proj.name }}</h3>
-                <p class="mt-2 max-w-[60ch] text-[1.03rem] leading-relaxed text-fg-2">{{ proj.description }}</p>
-                <p class="mt-3 text-sm text-fg-3">{{ proj.tags.join(', ') }}</p>
-                <a v-if="proj.link" :href="proj.link" target="_blank" rel="noopener noreferrer" class="btn btn-line btn-sm mt-6">
-                  Ver proyecto
-                  <span class="btn-orb"><ExternalLink :size="14" /></span>
-                </a>
-              </div>
-            </article>
-
-            <!-- Caso en preparación -->
-            <article v-else class="grid gap-4 py-7 sm:py-8 md:grid-cols-12 md:items-center md:gap-8">
-              <div class="flex items-center gap-3 md:col-span-3">
-                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-[10px]" :class="[projectTone(proj.category).soft, projectTone(proj.category).text]">
-                  <component :is="categoryIcons[proj.category] ?? Code2" :size="18" aria-hidden="true" />
-                </span>
-                <span class="font-medium text-fg">{{ proj.category }}</span>
-              </div>
-              <div class="md:col-span-6">
-                <h3 class="title-4 text-fg">{{ clean(proj.description) }}</h3>
-                <p class="mt-1.5 text-[0.98rem] text-fg-3">{{ proj.tags.join(', ') }}</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-5 gap-y-2 md:col-span-3 md:justify-end">
-                <span class="text-sm text-fg-3">En preparación</span>
-                <RouterLink to="/contacto" class="u-line inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-fg">
-                  Pedir uno similar
-                  <ArrowUpRight :size="15" aria-hidden="true" />
-                </RouterLink>
-              </div>
-            </article>
-          </li>
-        </TransitionGroup>
-
-        <div v-reveal="'up'" class="mt-14 grid gap-8 overflow-hidden rounded-[var(--r-xl)] bg-wood-soft p-5 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div data-par="0.5" class="lg:col-span-5"><SitePhoto photo="ideasPizarron" ratio="4/3" sizes="(min-width: 1024px) 34vw, 100vw" /></div>
-          <div class="lg:col-span-7">
-            <h3 class="title-4 text-fg">Mientras tanto, conoce lo que hacemos</h3>
-            <p class="mt-2 max-w-[62ch] text-[1.03rem] leading-relaxed text-fg-2">
-              En servicios explicamos cada área con un diagrama: qué resuelve, qué recibes y para quién es. Si tu
-              proyecto se parece a alguno de estos tipos, cuéntanos y lo revisamos contigo.
-            </p>
-            <div class="mt-7 flex flex-wrap gap-2.5">
-              <RouterLink to="/servicios" class="btn btn-ink">
-                Ver servicios
-                <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-              </RouterLink>
-              <RouterLink to="/contacto" class="btn btn-line">
-                Contarnos tu proyecto
-                <span class="btn-orb"><ArrowUpRight :size="16" /></span>
-              </RouterLink>
-            </div>
+        <div class="grid gap-6 border-t border-line-2 pt-10 lg:grid-cols-12 lg:items-center">
+          <p v-reveal="'up'" class="text-[clamp(1.2rem,1rem+0.8vw,1.7rem)] font-medium leading-snug tracking-[-0.02em] text-fg lg:col-span-8">
+            ¿Quieres algo parecido para tu empresa? Cuéntanos qué necesitas y te decimos cómo lo haríamos.
+          </p>
+          <div v-reveal="{ variant: 'up', delay: 80 }" class="flex flex-wrap gap-2.5 lg:col-span-4 lg:justify-end">
+            <RouterLink to="/contacto" class="btn btn-black">
+              Contarnos tu proyecto
+              <span class="btn-orb"><ArrowUpRight :size="16" /></span>
+            </RouterLink>
           </div>
         </div>
       </div>
     </section>
 
-    <LargeProjectsCTA />
+    <ProjectsBigCta />
   </div>
 </template>
 
 <style scoped>
-@media (max-width: 767px) {
-  .proj-photo :deep(.site-photo__frame) { aspect-ratio: 4 / 3 !important; }
+.pj-hero { overflow: hidden; }
+.ph-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, 1rem + 8.4vw, 10.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: var(--c-fg);
 }
+.ph-l2 { padding-left: clamp(0px, 9vw, 180px); }
+.ph-l1, .ph-l2 { will-change: transform; }
+
+.ph-index { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--c-fg); }
+.ph-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--c-line-2);
+  color: var(--c-fg);
+}
+.ph-n { font-size: 0.9rem; color: var(--c-fg-3); }
+.ph-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 1rem + 1.2vw, 2.1rem);
+  letter-spacing: -0.035em;
+  transition: transform 0.45s var(--ease-out);
+}
+.ph-sector { font-size: 0.95rem; color: var(--c-fg-2); }
+.ph-arrow { color: var(--c-fg-3); transition: transform 0.35s var(--ease-out), color 0.25s ease; }
+.ph-row:hover .ph-name { transform: translateX(10px); }
+.ph-row:hover .ph-arrow { color: var(--c-accent); transform: translateY(3px); }
+.ph-row:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .ph-row { grid-template-columns: 32px minmax(0, 1fr) 20px; }
+  .ph-sector { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ph-name, .ph-arrow { transition: none; } }
 </style>
