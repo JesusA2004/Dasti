@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
-import { ArrowUpRight, ShoppingBag } from '@lucide/vue'
+import { ArrowUpRight, ShoppingBag, MessageCircle, Wifi, Star, Camera, UtensilsCrossed } from '@lucide/vue'
 import SitePhoto from '@/components/ui/SitePhoto.vue'
 import { usePhotoParallax } from '@/composables/usePhotoParallax'
 import { NFC_PRICING, nfcIndividual } from '@/data/nfc'
 import { formatMXN } from '@/utils/format'
+import { useGsap } from '@/composables/useGsap'
 
 /**
  * Producto DASTI en la home: banda compacta y clara. La historia completa por
@@ -23,10 +24,46 @@ const showcaseIds = ['whatsapp-01', 'wifi-01', 'google-maps-01', 'instagram-01',
 /* La foto real se desplaza a otro ritmo con el scroll (sólo escritorio) */
 const photosRef = ref<HTMLElement>()
 usePhotoParallax(photosRef, 14)
+
+/* A dónde llega el cliente al acercar su teléfono: flotan alrededor de la vitrina */
+const destinations = [
+  { label: 'WhatsApp', icon: MessageCircle, color: '#1FA855', cls: 'd1' },
+  { label: 'WiFi', icon: Wifi, color: '#2563EB', cls: 'd2' },
+  { label: 'Reseñas', icon: Star, color: '#E8A400', cls: 'd3' },
+  { label: 'Instagram', icon: Camera, color: '#D62976', cls: 'd4' },
+  { label: 'Menú', icon: UtensilsCrossed, color: '#C2410C', cls: 'd5' },
+]
+
+/* Entrada: los destinos salen de la vitrina y el precio cuenta hacia arriba */
+const bandRef = ref<HTMLElement>()
+const priceEl = ref<HTMLElement>()
+useGsap(bandRef, ({ gsap }) => {
+  gsap.from('.nfc-dest', {
+    scale: 0,
+    x: (i: number) => [-60, 80, -40, 90, -70][i] ?? 0,
+    y: (i: number) => [80, 60, -60, -50, 40][i] ?? 0,
+    opacity: 0,
+    stagger: 0.12,
+    duration: 0.9,
+    ease: 'back.out(1.8)',
+    scrollTrigger: { trigger: '.nfc-stage', start: 'top 70%' },
+  })
+  if (priceEl.value) {
+    const target = nfcIndividual.fromPrice
+    const obj = { v: 0 }
+    gsap.to(obj, {
+      v: target,
+      duration: 1.4,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: priceEl.value, start: 'top 85%' },
+      onUpdate: () => priceEl.value && (priceEl.value.textContent = `${formatMXN(Math.round(obj.v))} ${NFC_PRICING.currency}`),
+    })
+  }
+})
 </script>
 
 <template>
-  <section class="stage nfc-band" aria-labelledby="nfc-home-title">
+  <section ref="bandRef" class="stage nfc-band" aria-labelledby="nfc-home-title">
     <div class="shell section-sm">
       <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
         <div class="lg:col-span-6 xl:col-span-5">
@@ -39,7 +76,7 @@ usePhotoParallax(photosRef, 14)
           </p>
           <p class="mt-6 text-fg">
             <span class="text-sm text-fg-3">Desde</span>
-            <span class="ml-1 text-[1.6rem] font-semibold tracking-[-0.02em]">{{ fromPrice }}</span>
+            <span ref="priceEl" class="ml-1 text-[1.6rem] font-semibold tabular-nums tracking-[-0.02em]">{{ fromPrice }}</span>
             <span class="ml-2 text-sm text-fg-3">{{ NFC_PRICING.vatLabel }}</span>
           </p>
           <div class="mt-6 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
@@ -61,6 +98,13 @@ usePhotoParallax(photosRef, 14)
 
         <!-- Vitrina 3D con diseños reales del catálogo + foto real del soporte -->
         <div ref="photosRef" class="nfc-stage lg:col-span-6 xl:col-span-6 xl:col-start-7">
+          <!-- Ondas de lectura NFC detrás de la vitrina -->
+          <div class="nfc-waves" aria-hidden="true"><i /><i /><i /></div>
+          <ul class="nfc-dests" aria-label="A dónde llegan tus clientes">
+            <li v-for="d in destinations" :key="d.label" class="nfc-dest" :class="d.cls" :style="{ '--dc': d.color }">
+              <span class="nfc-dest__ico"><component :is="d.icon" :size="16" aria-hidden="true" /></span>{{ d.label }}
+            </li>
+          </ul>
           <div class="nfc-stage__card" v-reveal="'image'">
             <NfcShowcase3D :ids="showcaseIds" />
           </div>
@@ -101,7 +145,44 @@ usePhotoParallax(photosRef, 14)
   margin-inline: auto;
   width: 100%;
 }
-.nfc-stage__card { height: min(33rem, 104vw); }
+.nfc-stage__card { position: relative; z-index: 1; height: min(33rem, 104vw); }
+
+/* Ondas NFC: anillos que salen del centro de la vitrina */
+.nfc-waves { position: absolute; left: 50%; top: 46%; width: 0; height: 0; pointer-events: none; }
+.nfc-waves i {
+  position: absolute; left: 50%; top: 50%;
+  width: min(30rem, 90vw); aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--c-wood) 45%, transparent);
+  transform: translate(-50%, -50%) scale(0.2); opacity: 0;
+  animation: nfc-wave 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.nfc-waves i:nth-child(2) { animation-delay: 1.2s; }
+.nfc-waves i:nth-child(3) { animation-delay: 2.4s; }
+@keyframes nfc-wave { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; } 100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
+
+/* Destinos flotando alrededor */
+.nfc-dests { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.nfc-dest {
+  position: absolute;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px 6px 6px; border-radius: 999px;
+  background: #fff; color: #111; font-size: 0.88rem; font-weight: 600;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.35);
+  animation: nfc-float 5s ease-in-out infinite;
+}
+.nfc-dest__ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--dc); color: #fff; }
+.d1 { right: -2%; top: 8%; animation-delay: -0.4s; }
+.d2 { left: -4%; top: 40%; animation-delay: -1.6s; }
+.d3 { right: -6%; top: 46%; animation-delay: -2.4s; }
+.d4 { left: 6%; bottom: 8%; animation-delay: -3.1s; }
+.d5 { right: 8%; bottom: 2%; animation-delay: -0.9s; }
+@keyframes nfc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@media (max-width: 639px) {
+  .nfc-dest { font-size: 0.78rem; padding: 4px 10px 4px 4px; }
+  .nfc-dest__ico { width: 22px; height: 22px; }
+  .d2 { left: 0; } .d3 { right: 0; } .d1 { right: 2%; }
+}
+@media (prefers-reduced-motion: reduce) { .nfc-waves i, .nfc-dest { animation: none; } .nfc-waves { display: none; } }
 /* Foto real arriba a la izquierda: sobre el «cielo» vacío de la vitrina, sin tapar las tarjetas */
 .nfc-stage__photo {
   position: absolute;

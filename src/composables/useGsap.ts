@@ -31,6 +31,24 @@ export function loadGsap() {
       const gsap = g.gsap
       const ScrollTrigger = st.ScrollTrigger
       gsap.registerPlugin(ScrollTrigger)
+      // Celular: la barra de direcciones que aparece/desaparece no recalcula
+      // (evita saltos en animaciones ligadas al scroll)
+      ScrollTrigger.config({ ignoreMobileResize: true })
+      // Celular: las fotos cargan conforme se baja y alargan la página; sin
+      // recalcular, las animaciones se disparan donde ya no está el lector.
+      // Recalcula cuando cambia el alto del contenido (y al terminar de cargar).
+      if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
+        let lastH = document.body.scrollHeight
+        let t = 0
+        new ResizeObserver(() => {
+          const h = document.body.scrollHeight
+          if (Math.abs(h - lastH) < 40) return
+          lastH = h
+          window.clearTimeout(t)
+          t = window.setTimeout(() => ScrollTrigger.refresh(), 200)
+        }).observe(document.body)
+        window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true })
+      }
       gsap.defaults({ ease: 'power3.out', duration: 0.9 })
       return { gsap, ScrollTrigger }
     })
