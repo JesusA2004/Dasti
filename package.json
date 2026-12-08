@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "build-only": "vite build && node scripts/seo-pages.mjs",
     "type-check": "vue-tsc --build",
-    "format": "prettier --write --experimental-cli src/"
+    "format": "prettier --write --experimental-cli src/",
+    "down": "bash scripts/mantenimiento.sh on",
+    "up": "bash scripts/mantenimiento.sh off",
+    "deploy": "bash scripts/deploy.sh"
   },
   "dependencies": {
     "@lucide/vue": "^1.17.0",
