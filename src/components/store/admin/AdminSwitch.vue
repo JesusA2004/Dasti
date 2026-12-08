@@ -4,7 +4,7 @@ const model = defineModel<boolean>({ required: true })
 </script>
 
 <template>
-  <div class="flex items-start justify-between gap-4 py-1">
+  <div class="flex max-w-[34rem] items-start justify-between gap-4 py-1">
     <div class="min-w-0">
       <span :id="id ? `${id}-label` : undefined" class="block text-sm font-medium text-fg">{{ label }}</span>
       <span v-if="description" :id="id ? `${id}-desc` : undefined" class="mt-0.5 block text-xs leading-relaxed text-fg-3">{{ description }}</span>
@@ -17,7 +17,7 @@ const model = defineModel<boolean>({ required: true })
       :aria-label="id ? undefined : label"
       :aria-labelledby="id ? `${id}-label` : undefined"
       :aria-describedby="id && description ? `${id}-desc` : undefined"
-      class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors"
+      class="relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors after:absolute after:-inset-2 after:content-['']"
       :class="model ? 'border-accent bg-accent' : 'border-line-2 bg-paper-2'"
       @click="model = !model"
     >

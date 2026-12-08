@@ -12,6 +12,7 @@ use App\Services\Store\MercadoPago;
 use App\Services\Store\OrderPresenter;
 use App\Services\Store\OrderService;
 use App\Services\Store\Pricing;
+use App\Services\Store\QuoterCatalog;
 use App\Services\Store\SettingsRepository;
 use App\Support\Js;
 use Illuminate\Http\JsonResponse;
@@ -66,6 +67,8 @@ class StoreController extends Controller
             'products' => array_values(array_filter($cfg['products'], fn ($p) => ! empty($p['active']))),
             'promotions' => Coupons::publicPromotions($cfg),
             'couponsEnabled' => collect($cfg['coupons'] ?? [])->contains(fn ($c) => ! empty($c['active']) && empty($c['auto'])),
+            // Precios del cotizador de servicios (/cotizador)
+            'quoter' => QuoterCatalog::merge($cfg['quoter'] ?? null),
             'updatedAt' => $cfg['updatedAt'] ?? null,
         ];
     }

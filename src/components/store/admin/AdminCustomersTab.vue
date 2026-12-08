@@ -59,7 +59,10 @@ onMounted(load)
 
     <p v-if="error" class="mt-4 text-sm text-fg" role="alert">{{ error }}</p>
 
-    <div v-if="!loading && !filtered.length && !error" class="panel mt-5 p-8 text-center text-sm text-fg-3">
+    <div v-if="loading && !customers.length" class="panel mt-5 flex items-center justify-center gap-3 p-8 text-sm text-fg-2" role="status">
+      <LoaderCircle :size="16" class="animate-spin" aria-hidden="true" /> Cargando clientes…
+    </div>
+    <div v-else-if="!filtered.length && !error" class="panel mt-5 p-8 text-center text-sm text-fg-3">
       {{ customers.length ? 'Ningún cliente coincide con la búsqueda.' : 'Todavía nadie ha creado su cuenta.' }}
     </div>
 

@@ -35,7 +35,7 @@ const valid = computed(() => (mp.value.percent / 100) * (1 + mp.value.ivaPct / 1
         </ul>
         <p v-if="!mpConfigured" class="mt-4 rounded-[10px] bg-paper-2 p-3 text-xs leading-relaxed text-fg-2">
           Mientras falte la clave de acceso, la tienda muestra los precios y ofrece enviar el pedido por WhatsApp en lugar
-          de cobrar con tarjeta. Se agrega como <span class="mono">MP_ACCESS_TOKEN</span> en <span class="mono">server/.env</span>
+          de cobrar con tarjeta. Se agrega como <span class="mono">MP_ACCESS_TOKEN</span> en <span class="mono">api/.env</span>
           (panel de desarrolladores de Mercado Pago, credenciales de producción).
         </p>
       </section>

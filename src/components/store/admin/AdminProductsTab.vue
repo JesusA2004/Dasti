@@ -107,8 +107,8 @@ const imageOk = ref<Record<string, boolean>>({})
       </button>
     </div>
 
-    <ul class="mt-4 space-y-3">
-      <li v-for="(p, i) in products" :key="i" class="panel overflow-hidden">
+    <ul class="mt-4 grid items-start gap-3 xl:grid-cols-2">
+      <li v-for="(p, i) in products" :key="i" class="panel overflow-hidden" :class="open === p ? 'xl:col-span-2' : ''">
         <!-- Encabezado del producto -->
         <div class="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
           <button
@@ -134,10 +134,10 @@ const imageOk = ref<Record<string, boolean>>({})
             <ChevronDown :size="18" class="shrink-0 text-fg-3 transition-transform" :class="open === p ? 'rotate-180' : ''" aria-hidden="true" />
           </button>
           <div class="flex shrink-0 items-center">
-            <button type="button" class="grid h-11 w-9 place-items-center rounded-[8px] text-fg-3 hover:text-fg disabled:opacity-30" :disabled="i === 0" :aria-label="`Subir ${p.name}`" @click="move(i, -1)">
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-[8px] text-fg-3 hover:text-fg disabled:opacity-30" :disabled="i === 0" :aria-label="`Subir ${p.name}`" @click="move(i, -1)">
               <ArrowUp :size="16" aria-hidden="true" />
             </button>
-            <button type="button" class="grid h-11 w-9 place-items-center rounded-[8px] text-fg-3 hover:text-fg disabled:opacity-30" :disabled="i === products.length - 1" :aria-label="`Bajar ${p.name}`" @click="move(i, 1)">
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-[8px] text-fg-3 hover:text-fg disabled:opacity-30" :disabled="i === products.length - 1" :aria-label="`Bajar ${p.name}`" @click="move(i, 1)">
               <ArrowDown :size="16" aria-hidden="true" />
             </button>
           </div>
@@ -156,7 +156,8 @@ const imageOk = ref<Record<string, boolean>>({})
 
         <!-- Editor -->
         <div v-show="open === p" :id="`adm-p-${i}`" class="border-t border-line bg-paper/40 px-4 py-5 sm:px-5">
-          <div class="grid gap-5 md:grid-cols-2">
+          <div class="xl:grid xl:grid-cols-2 xl:gap-10">
+          <div class="grid content-start gap-5 md:grid-cols-2">
             <div>
               <label :for="`adm-p-${i}-name`" class="field-label">Nombre</label>
               <input :id="`adm-p-${i}-name`" v-model="p.name" class="field" maxlength="100" />
@@ -186,7 +187,7 @@ const imageOk = ref<Record<string, boolean>>({})
                   <input
                     :id="`adm-p-${i}-img`"
                     :value="p.image ?? ''"
-                    class="field mono !text-[0.82rem]"
+                    class="field mono sm:!text-[0.82rem]"
                     list="adm-images"
                     placeholder="/img/products/…"
                     :aria-describedby="`adm-p-${i}-img-hint`"
@@ -207,7 +208,7 @@ const imageOk = ref<Record<string, boolean>>({})
           </div>
 
           <!-- Precios -->
-          <fieldset class="mt-6">
+          <fieldset class="mt-6 xl:mt-0">
             <legend class="text-sm font-medium text-fg">Opciones y precios <span class="font-normal text-fg-3">(IVA incluido)</span></legend>
             <div class="mt-3 space-y-3">
               <div
@@ -221,7 +222,7 @@ const imageOk = ref<Record<string, boolean>>({})
                 </div>
                 <div>
                   <label :for="`adm-p-${i}-v-${j}-id`" class="field-label">Clave</label>
-                  <input :id="`adm-p-${i}-v-${j}-id`" v-model="v.id" class="field mono !text-[0.82rem]" maxlength="60" pattern="[a-z0-9][a-z0-9-]*" />
+                  <input :id="`adm-p-${i}-v-${j}-id`" v-model="v.id" class="field mono sm:!text-[0.82rem]" maxlength="60" pattern="[a-z0-9][a-z0-9-]*" />
                 </div>
                 <AdminNumber :id="`adm-p-${i}-v-${j}-p`" v-model="v.price" label="Precio" prefix="$" :min="1" />
                 <button
@@ -239,11 +240,12 @@ const imageOk = ref<Record<string, boolean>>({})
               <Plus :size="15" aria-hidden="true" /> Agregar opción de precio
             </button>
           </fieldset>
+          </div>
 
           <div class="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-line pt-5">
             <div class="w-full max-w-[280px]">
               <label :for="`adm-p-${i}-id`" class="field-label">Clave del paquete</label>
-              <input :id="`adm-p-${i}-id`" v-model="p.id" class="field mono !text-[0.82rem]" maxlength="60" :aria-describedby="`adm-p-${i}-id-hint`" />
+              <input :id="`adm-p-${i}-id`" v-model="p.id" class="field mono sm:!text-[0.82rem]" maxlength="60" :aria-describedby="`adm-p-${i}-id-hint`" />
               <p :id="`adm-p-${i}-id-hint`" class="mt-1.5 text-xs text-fg-3">Minúsculas, números y guiones. Cambiarla vacía los carritos que lo tengan.</p>
             </div>
             <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-[10px] px-3 text-sm text-fg-2 hover:text-fg" @click="removeProduct(i)">

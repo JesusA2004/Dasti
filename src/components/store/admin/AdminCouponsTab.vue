@@ -104,8 +104,8 @@ const dateError = (c: StoreCoupon) => (c.startsAt && c.endsAt && c.endsAt < c.st
 
     <div v-if="!coupons.length" class="panel mt-5 p-8 text-center text-sm text-fg-3">Todavía no hay cupones.</div>
 
-    <ul class="mt-4 space-y-3">
-      <li v-for="(c, i) in coupons" :key="i" class="panel overflow-hidden">
+    <ul class="mt-4 grid items-start gap-3 xl:grid-cols-2">
+      <li v-for="(c, i) in coupons" :key="i" class="panel overflow-hidden" :class="open === c ? 'xl:col-span-2' : ''">
         <div class="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
           <button
             type="button"

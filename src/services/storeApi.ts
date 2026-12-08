@@ -63,7 +63,33 @@ export interface PublicStoreConfig {
   promotions?: PublicPromotion[]
   /** Hay al menos un código de descuento activo: mostrar el campo «¿Tienes un código?» */
   couponsEnabled?: boolean
+  /** Precios del cotizador de servicios (servidores anteriores no lo envían) */
+  quoter?: QuoterPrices
   updatedAt: string | null
+}
+
+/* ── Cotizador de servicios (config.quoter; api/app/Services/Store/QuoterCatalog.php) ── */
+
+/** Precio editable de una opción o mensualidad, ligado por id a src/data/quoter.ts. */
+export interface QuoterPriceEntry {
+  id: string
+  /** MXN, entero */
+  price: number
+}
+
+export interface QuoterServicePrices {
+  id: string
+  /** Sólo opciones con precio fijo (las «por alcance» no se guardan) */
+  tiers: QuoterPriceEntry[]
+  monthly: QuoterPriceEntry[]
+  /** Nota visible del servicio ('' = sin nota) */
+  note: string
+}
+
+export interface QuoterPrices {
+  services: QuoterServicePrices[]
+  /** Equipos de cómputo: desde `minQty` equipos, `percent` % (0–50) */
+  volumeDiscounts: { minQty: number; percent: number }[]
 }
 
 export interface PublicPromotion {
@@ -123,6 +149,8 @@ export interface AdminStoreConfig {
   }
   products: StoreProduct[]
   coupons: StoreCoupon[]
+  /** Precios del cotizador (el servidor completa los valores sugeridos si faltan) */
+  quoter?: QuoterPrices
 }
 
 /* ── Pedido / desglose ─────────────────────────────────────────────── */

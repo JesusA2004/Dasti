@@ -69,26 +69,29 @@ onMounted(load)
 
     <p v-if="error" class="mt-4 text-sm text-fg" role="alert">{{ error }}</p>
 
-    <div v-if="!loading && !orders.length && !error" class="panel mt-5 p-8 text-center text-sm text-fg-3">
+    <div v-if="loading && !orders.length" class="panel mt-5 flex items-center justify-center gap-3 p-8 text-sm text-fg-2" role="status">
+      <LoaderCircle :size="16" class="animate-spin" aria-hidden="true" /> Cargando pedidos…
+    </div>
+    <div v-else-if="!orders.length && !error" class="panel mt-5 p-8 text-center text-sm text-fg-3">
       Todavía no hay pedidos en línea.
     </div>
 
-    <div v-else class="panel mt-5 overflow-hidden">
-      <div class="hidden grid-cols-[150px_120px_minmax(0,1fr)_110px_120px_190px_36px] gap-4 border-b border-line px-5 py-3 text-xs text-fg-3 lg:grid">
+    <div v-else-if="orders.length" class="panel mt-5 overflow-hidden">
+      <div class="hidden grid-cols-[160px_140px_minmax(0,1fr)_100px_110px_minmax(220px,0.9fr)_36px] gap-4 border-b border-line px-5 py-3 text-xs text-fg-3 lg:grid">
         <span>Pedido</span><span>Fecha</span><span>Cliente</span><span>Entrega</span><span class="text-right">Total</span><span>Estado</span><span />
       </div>
       <ul class="divide-y divide-line">
         <li v-for="o in orders" :key="o.id">
           <button
             type="button"
-            class="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-4 text-left text-sm hover:bg-paper-2/60 sm:px-5 lg:grid-cols-[150px_120px_minmax(0,1fr)_110px_120px_190px_36px] lg:items-center"
+            class="grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-4 text-left text-sm hover:bg-paper-2/60 sm:px-5 lg:grid-cols-[160px_140px_minmax(0,1fr)_100px_110px_minmax(220px,0.9fr)_36px] lg:items-center"
             :aria-expanded="openId === o.id"
             @click="openId = openId === o.id ? null : o.id"
           >
             <span class="mono tabular truncate text-[0.8rem] text-fg">{{ o.id }}</span>
             <span class="tabular text-right font-semibold text-fg lg:hidden">{{ money(o.breakdown.total) }}</span>
-            <span class="tabular text-fg-3">{{ fmtDate(o.createdAt) }}</span>
-            <span class="truncate text-fg max-lg:text-right">{{ o.customer.name }}</span>
+            <span class="tabular text-fg-3 max-lg:col-span-2">{{ fmtDate(o.createdAt) }}</span>
+            <span class="truncate text-fg max-lg:order-first max-lg:col-span-2 max-lg:font-medium">{{ o.customer.name }}</span>
             <span class="text-fg-2 max-lg:hidden">{{ SHIPPING_METHOD_LABEL[o.breakdown.shipping.method] }}</span>
             <span class="tabular hidden text-right font-semibold text-fg lg:block">{{ money(o.breakdown.total) }}</span>
             <span class="flex flex-wrap gap-1.5 max-lg:col-span-2">

@@ -201,7 +201,7 @@ function originFromDevice() {
           </div>
           <div class="col-span-2 lg:col-span-1">
             <label :for="`adm-z-${i}-id`" class="field-label lg:sr-only">Clave</label>
-            <input :id="`adm-z-${i}-id`" v-model="z.id" class="field mono !text-[0.82rem]" maxlength="60" />
+            <input :id="`adm-z-${i}-id`" v-model="z.id" class="field mono sm:!text-[0.82rem]" maxlength="60" />
           </div>
           <div>
             <label :for="`adm-z-${i}-lat`" class="field-label lg:sr-only">Latitud</label>

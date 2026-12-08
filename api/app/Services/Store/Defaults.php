@@ -147,6 +147,8 @@ final class Defaults
                     'variants' => self::nfcVariants(2099, 2249, 2399),
                 ],
             ],
+            // Precios del cotizador de servicios (/cotizador)
+            'quoter' => QuoterCatalog::defaults(),
         ];
     }
 }

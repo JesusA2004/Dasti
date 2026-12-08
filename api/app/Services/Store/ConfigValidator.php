@@ -235,6 +235,8 @@ class ConfigValidator
             ],
             'products' => $products,
             'coupons' => $coupons,
+            // Sin `quoter` en la petición se conserva lo guardado (ver QuoterCatalog::validate)
+            'quoter' => QuoterCatalog::validate($input['quoter'] ?? null, $previous['quoter'] ?? null),
         ];
     }
 }

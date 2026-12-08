@@ -13,7 +13,12 @@ class SettingsRepository
     {
         $row = StoreSetting::find(1);
         if ($row) {
-            return $row->config;
+            $cfg = $row->config;
+            // Configuraciones guardadas antes del cotizador: se completan con los
+            // precios sugeridos (sólo en memoria; se guardan con el siguiente cambio).
+            $cfg['quoter'] = QuoterCatalog::merge($cfg['quoter'] ?? null);
+
+            return $cfg;
         }
         $initial = Defaults::config();
         StoreSetting::create(['id' => 1, 'config' => $initial, 'updated_at' => null]);

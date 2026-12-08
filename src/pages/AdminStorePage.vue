@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import { ExternalLink, LoaderCircle, LogOut } from '@lucide/vue'
+import { ExternalLink, LoaderCircle, LockKeyhole, LogOut } from '@lucide/vue'
+import AuthStage from '@/components/account/AuthStage.vue'
+import FloatInput from '@/components/account/FloatInput.vue'
 import AdminProductsTab from '@/components/store/admin/AdminProductsTab.vue'
 import AdminPaymentsTab from '@/components/store/admin/AdminPaymentsTab.vue'
 import AdminShippingTab from '@/components/store/admin/AdminShippingTab.vue'
 import AdminOrdersTab from '@/components/store/admin/AdminOrdersTab.vue'
 import AdminCouponsTab from '@/components/store/admin/AdminCouponsTab.vue'
 import AdminCustomersTab from '@/components/store/admin/AdminCustomersTab.vue'
+import AdminQuoterTab from '@/components/store/admin/AdminQuoterTab.vue'
 import { storeApi, StoreApiError, type AdminStoreConfig } from '@/services/storeApi'
 
 const TOKEN_KEY = 'dasti-admin-token'
@@ -34,7 +37,6 @@ function setToken(t: string) {
 const password = ref('')
 const loggingIn = ref(false)
 const loginError = ref('')
-const passwordInput = ref<HTMLInputElement>()
 
 async function login() {
   if (loggingIn.value || !password.value) return
@@ -47,7 +49,7 @@ async function login() {
   } catch (e) {
     loginError.value = (e as Error).message
     await nextTick()
-    passwordInput.value?.focus()
+    document.getElementById('adm-pass')?.focus()
   } finally {
     loggingIn.value = false
   }
@@ -150,6 +152,7 @@ const tabs = [
   { id: 'pagos', label: 'Pagos' },
   { id: 'envios', label: 'Envíos' },
   { id: 'cupones', label: 'Cupones' },
+  { id: 'cotizador', label: 'Cotizador' },
   { id: 'pedidos', label: 'Pedidos' },
   { id: 'clientes', label: 'Clientes' },
 ] as const
@@ -191,36 +194,45 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="pt-[96px]">
+  <div>
     <!-- ─── Acceso ─── -->
-    <div v-if="!token" class="shell grid min-h-[70vh] place-items-center py-16">
-      <form class="panel w-full max-w-[400px] p-6 sm:p-8" novalidate @submit.prevent="login">
-        <h1 class="title-4 text-fg">Panel de la tienda</h1>
-        <p class="mt-2 text-sm text-fg-3">Precios, pagos, envíos, cupones y pedidos de la tienda en línea.</p>
-        <div class="mt-6">
-          <label for="adm-pass" class="field-label">Contraseña</label>
-          <input
-            id="adm-pass"
-            ref="passwordInput"
-            v-model="password"
-            type="password"
-            class="field"
-            autocomplete="current-password"
-            :aria-invalid="!!loginError"
-            :aria-describedby="loginError ? 'adm-pass-err' : undefined"
-            required
-          />
-          <p v-if="loginError" id="adm-pass-err" class="mt-2 text-sm text-fg" role="alert">{{ loginError }}</p>
-        </div>
-        <button type="submit" class="btn btn-ink btn-plain mt-6 w-full" :disabled="loggingIn || !password">
-          <LoaderCircle v-if="loggingIn" :size="16" class="animate-spin" aria-hidden="true" />
-          {{ loggingIn ? 'Entrando…' : 'Entrar' }}
-        </button>
-      </form>
+    <div v-if="!token" class="pt-16">
+      <AuthStage
+        photo="escritorioLuz"
+        aside-title="Tu tienda, en orden desde un solo lugar."
+        :aside-points="['Cambia precios y productos sin tocar código.', 'Revisa pedidos y avisa al cliente cuando salen.', 'Crea cupones y ajusta envíos cuando lo necesites.']"
+      >
+        <form novalidate @submit.prevent="login">
+          <h1 class="text-[1.85rem] font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-[2.1rem]">Panel de la tienda</h1>
+          <p class="mt-2 text-[0.97rem] leading-relaxed text-fg-2">Precios, pagos, envíos, cupones y pedidos de la tienda en línea.</p>
+          <div class="mt-7">
+            <FloatInput
+              id="adm-pass"
+              v-model="password"
+              label="Contraseña del panel"
+              :icon="LockKeyhole"
+              type="password"
+              autocomplete="current-password"
+              :invalid="!!loginError"
+              :describedby="loginError ? 'adm-pass-err' : undefined"
+            />
+            <p v-if="loginError" id="adm-pass-err" class="adm-alert mt-3" role="alert">{{ loginError }}</p>
+          </div>
+          <button type="submit" class="btn btn-accent btn-plain mt-6 min-h-[52px] w-full text-base" :disabled="loggingIn || !password" :aria-busy="loggingIn">
+            <LoaderCircle v-if="loggingIn" :size="17" class="animate-spin" aria-hidden="true" />
+            {{ loggingIn ? 'Entrando…' : 'Entrar al panel' }}
+          </button>
+        </form>
+        <template #below>
+          <p class="mt-6 text-sm text-fg-3">
+            ¿Buscas tu cuenta de cliente? <RouterLink to="/cuenta" class="font-medium text-fg underline-offset-4 hover:underline">Entra aquí</RouterLink>.
+          </p>
+        </template>
+      </AuthStage>
     </div>
 
     <!-- ─── Panel ─── -->
-    <div v-else class="shell pb-40 pt-8 sm:pt-10">
+    <div v-else class="shell admin-shell pb-40 pt-[120px] sm:pt-[136px]">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 class="display-3 text-fg">Panel de la tienda</h1>
@@ -239,7 +251,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div role="tablist" aria-label="Secciones del panel" class="no-scrollbar mt-8 flex gap-1 overflow-x-auto border-b border-line-2">
+      <div role="tablist" aria-label="Secciones del panel" class="admin-tabs no-scrollbar mt-8 flex gap-1 overflow-x-auto border-b border-line-2">
         <button
           v-for="(t, i) in tabs"
           :id="`tab-${t.id}`"
@@ -275,6 +287,7 @@ onBeforeUnmount(() => {
           <AdminPaymentsTab v-else-if="tab === 'pagos'" :config="draft" :mp-configured="mpConfigured" :webhook-signed="webhookSigned" />
           <AdminShippingTab v-else-if="tab === 'envios'" :config="draft" />
           <AdminCouponsTab v-else-if="tab === 'cupones'" :config="draft" />
+          <AdminQuoterTab v-else-if="tab === 'cotizador'" :config="draft" />
           <AdminOrdersTab v-else-if="tab === 'pedidos'" :token="token" @unauthorized="(m: string) => handleAuthError(new StoreApiError(m, 401))" />
           <AdminCustomersTab v-else :token="token" @unauthorized="(m: string) => handleAuthError(new StoreApiError(m, 401))" />
         </div>
@@ -289,7 +302,7 @@ onBeforeUnmount(() => {
         role="region"
         aria-label="Guardar cambios"
       >
-        <div class="shell flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:py-4">
+        <div class="shell admin-shell flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:py-4">
           <p class="text-sm" aria-live="polite" :class="saveState === 'error' || saveState === 'conflict' ? 'text-fg' : 'text-fg-2'">
             <template v-if="saveState === 'saving'">Guardando…</template>
             <template v-else-if="saveMessage">{{ saveMessage }}</template>
@@ -310,6 +323,18 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* El panel aprovecha monitores anchos (tablas y formularios a varias columnas) */
+.admin-shell { max-width: min(100%, 120rem); }
+/* En pantallas angostas las pestañas se deslizan: el borde se desvanece para indicarlo */
+@media (max-width: 767px) {
+  .admin-tabs {
+    margin-inline: calc(-1 * clamp(16px, 4vw, 44px));
+    padding-inline: clamp(16px, 4vw, 44px);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 40px), transparent);
+  }
+}
+.adm-alert { border-radius: 12px; background: var(--c-coral-soft); color: var(--c-fg); padding: 12px 14px; font-size: 0.9rem; }
 .savebar-enter-active { transition: transform 0.3s var(--ease-out); }
 .savebar-leave-active { transition: transform 0.2s ease; }
 .savebar-enter-from,
