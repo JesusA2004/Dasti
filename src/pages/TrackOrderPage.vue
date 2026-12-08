@@ -57,7 +57,11 @@ async function submit() {
 
 <template>
   <div class="pt-16">
-    <AuthStage>
+    <AuthStage
+      photo="nfcRedes"
+      aside-title="Tu pedido, paso a paso."
+      :aside-points="['Ve en qué etapa va: diseño, producción, envío o entrega.', 'Si sale por paquetería, aquí aparece la guía para rastrearla.', 'Consulta tu ticket cuando lo necesites.']"
+    >
       <div class="text-center">
         <span class="badge" aria-hidden="true"><PackageSearch :size="24" :stroke-width="1.7" /></span>
         <h1 class="mt-5 text-[1.85rem] font-semibold leading-tight tracking-[-0.03em] text-fg sm:text-[2.1rem]">Rastrea tu pedido</h1>

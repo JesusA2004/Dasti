@@ -145,7 +145,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 <template>
   <div class="pt-[96px]">
-    <div class="shell-narrow pb-24 pt-10 sm:pt-16">
+    <div class="shell pb-24 pt-10 sm:pt-16">
       <!-- Cargando -->
       <div v-if="loading" class="flex items-center gap-3 py-24 text-fg-2" role="status">
         <LoaderCircle :size="20" class="animate-spin" aria-hidden="true" /> Consultando el estado de tu pedido…
@@ -199,7 +199,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
         <div class="mt-14 grid gap-8 md:grid-cols-12">
           <!-- Seguimiento (sólo si el pago está confirmado) -->
-          <div v-if="kind === 'approved'" class="no-print space-y-10 md:col-span-5">
+          <div v-if="kind === 'approved'" class="no-print space-y-10 md:col-span-5 xl:col-span-6">
             <section class="track-card" aria-labelledby="track-title">
               <h2 id="track-title" class="text-lg font-semibold text-fg">¿Cómo va tu pedido?</h2>
               <OrderTimeline
@@ -239,7 +239,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
           </div>
 
           <!-- Pago confirmado: ticket de compra imprimible -->
-          <section v-if="kind === 'approved' && order.breakdown" class="md:col-span-7" aria-labelledby="ticket-title">
+          <section v-if="kind === 'approved' && order.breakdown" class="md:col-span-7 xl:col-span-6" aria-labelledby="ticket-title">
             <div
               v-if="invoiceRequested"
               class="mb-5 flex gap-3 rounded-[14px] bg-sky-soft p-4 text-sm leading-relaxed text-fg"
@@ -313,7 +313,7 @@ onBeforeUnmount(() => window.clearTimeout(timer))
               </div>
 
               <footer class="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-fg-3">
-                DASTI · Desarrollo y Aplicación de Soluciones en TI · {{ CONTACT_CONFIG.location }}<br />
+                DASTI · Desarrollo de Aplicación y Soluciones en TI · {{ CONTACT_CONFIG.location }}<br />
                 {{ CONTACT_CONFIG.displayEmail }} · {{ CONTACT_CONFIG.phoneDisplay }}
               </footer>
             </article>

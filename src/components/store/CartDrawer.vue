@@ -110,7 +110,7 @@ function goCheckout() {
           </button>
         </header>
 
-        <div class="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6">
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 sm:px-6" data-lenis-prevent>
           <ul v-if="cart.notices.length" class="mt-4 space-y-1 rounded-[10px] border border-line-2 bg-paper-2 p-3 text-sm text-fg-2" role="status">
             <li v-for="n in cart.notices" :key="n">{{ n }}</li>
           </ul>
