@@ -124,7 +124,7 @@ const businessLd = () => ({
   '@id': `${SITE_URL}/#business`,
   name: 'DASTI · Desarrollo de Aplicación y Soluciones en TI',
   url: SITE_URL,
-  image: `${SITE_URL}/img/og/og-dasti.jpg`,
+  image: `${SITE_URL}/img/og/og-inicio.jpg`,
   logo: `${SITE_URL}/img/logo.png`,
   telephone: '+52-777-877-9239',
   email: CONTACT_CONFIG.email,
@@ -155,7 +155,7 @@ const nfcLd = () => ({
   name: 'Tarjeta inteligente NFC + QR con soporte de madera',
   description: seoRoutes.nfc.description,
   brand: { '@type': 'Brand', name: 'DASTI' },
-  image: `${SITE_URL}/img/og/og-nfc.jpg`,
+  image: `${SITE_URL}/img/og/og-tarjetas-nfc.jpg`,
   url: `${SITE_URL}/productos/tarjetas-nfc`,
   offers: {
     '@type': 'AggregateOffer',

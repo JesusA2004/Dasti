@@ -10,7 +10,7 @@
  */
 export const SITE_URL = 'https://dasti.cloud'
 export const SITE_NAME = 'DASTI'
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/img/og/og-dasti.jpg`
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/img/og/og-inicio.jpg`
 
 export interface RouteSEO {
   title: string
@@ -29,7 +29,7 @@ export const seoRoutes = {
     title: 'Soluciones de TI y software para empresas en Cuernavaca | DASTI',
     description:
       'DASTI: soluciones de TI para empresas. Software a medida, desarrollo web, sistemas ERP y punto de venta, correos corporativos, redes WiFi, soporte técnico y automatización en Cuernavaca, Morelos y todo México.',
-    ogTitle: 'DASTI · Desarrollo de Aplicación y Soluciones en TI',
+    ogTitle: 'DASTI | Soluciones de TI y software para empresas',
     ogDesc:
       'Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización. Cuernavaca, Morelos y remoto en todo México.',
   },
@@ -38,7 +38,7 @@ export const seoRoutes = {
     title: 'Servicios de TI: software, web, redes y soporte | DASTI',
     description:
       'Servicios de tecnología para empresas: desarrollo de software y páginas web, correos con tu dominio, redes y WiFi mesh, soporte técnico, equipos de cómputo, automatización y punto de venta en Morelos.',
-    ogImage: `${SITE_URL}/img/og/og-servicios.jpg`,
+    ogImage: `${SITE_URL}/img/og/og-servicios-ti.jpg`,
   },
   proyectos: {
     path: '/proyectos',
@@ -83,7 +83,7 @@ export const seoRoutes = {
     title: 'Tarjetas NFC para negocios: reseñas Google y WhatsApp | DASTI',
     description:
       'Tarjetas inteligentes NFC + QR con soporte de madera para reseñas de Google, WhatsApp, Instagram y menú digital. Desde $449 con IVA incluido. Envíos a todo México.',
-    ogImage: `${SITE_URL}/img/og/og-nfc.jpg`,
+    ogImage: `${SITE_URL}/img/og/og-tarjetas-nfc.jpg`,
   },
   pagos: {
     path: '/metodos-de-pago',
@@ -102,7 +102,7 @@ export const seoRoutes = {
     title: 'Tienda en línea: tarjetas NFC y paquetes | DASTI',
     description:
       'Compra tarjetas NFC y combos para tu negocio con precio final e IVA incluido. Recoge en Jiutepec o Cuernavaca, entrega en Morelos o envío a todo México.',
-    ogImage: `${SITE_URL}/img/og/og-nfc.jpg`,
+    ogImage: `${SITE_URL}/img/og/og-tarjetas-nfc.jpg`,
   },
   checkout: { path: '/tienda/checkout', title: 'Finalizar compra | DASTI', description: 'Finaliza tu compra en la tienda DASTI.', noindex: true },
   pedido: { path: '/tienda/pedido', title: 'Estado de tu pedido | DASTI', description: 'Consulta el estado de tu pedido en DASTI.', noindex: true },
