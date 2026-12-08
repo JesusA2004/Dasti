@@ -2,6 +2,12 @@
 import AppNavbar from '@/components/AppNavbar.vue'
 import FooterSection from '@/components/FooterSection.vue'
 import FloatingCTA from '@/components/FloatingCTA.vue'
+import { ref } from 'vue'
+import { flushTopOnEnter, useSiteMotion } from '@/composables/useSiteMotion'
+
+/* Scroll suave, parallax de fotos, botones magnéticos y barra de avance en todo el sitio */
+const progress = ref<HTMLElement>()
+useSiteMotion(progress)
 </script>
 
 <template>
@@ -14,10 +20,11 @@ import FloatingCTA from '@/components/FloatingCTA.vue'
     >
       Saltar al contenido
     </a>
+    <div ref="progress" class="scroll-progress" aria-hidden="true" />
     <AppNavbar />
     <main id="contenido">
       <RouterView v-slot="{ Component }">
-        <Transition name="page" mode="out-in">
+        <Transition name="page" mode="out-in" @before-enter="flushTopOnEnter">
           <component :is="Component" :key="$route.path" />
         </Transition>
       </RouterView>

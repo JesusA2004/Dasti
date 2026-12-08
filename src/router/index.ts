@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { requestTopOnEnter, scrollToY } from '@/composables/useSiteMotion'
 import HomePage from '@/pages/HomePage.vue'
 import { alliances } from '@/data/alliances'
 import { resolveSeo, seoRoutes, type RouteSEO as SeoInput } from '@/data/seo'
@@ -20,6 +21,8 @@ const router = createRouter({
       component: () => import('@/pages/ServicesPage.vue'),
       meta: seoMeta(seoRoutes.servicios),
     },
+    // Se unificó con /servicios (tenía casi la misma información)
+    { path: '/soluciones', redirect: '/servicios' },
     {
       path: '/proyectos',
       component: () => import('@/pages/ProjectsPage.vue'),
@@ -107,11 +110,16 @@ const router = createRouter({
   ],
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) return savedPosition
+    // Página nueva (o ancla en otra página): empieza hasta arriba
+    if (to.path !== _from.path) requestTopOnEnter()
     // Espera la transición de página antes de buscar el ancla
     if (to.hash) {
-      return new Promise((resolve) => {
-        window.setTimeout(() => resolve({ el: to.hash, top: 160, behavior: 'smooth' }), 420)
-      })
+      // Pasa por scrollToY: un scroll suave nativo pelea con Lenis
+      window.setTimeout(() => {
+        const el = document.getElementById(decodeURIComponent(to.hash.slice(1)))
+        if (el) scrollToY(el, 160)
+      }, 420)
+      return false
     }
     return { top: 0 }
   },

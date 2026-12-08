@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scrollToY } from '@/composables/useSiteMotion'
 import { computed } from 'vue'
 import {
   ArrowUp,
@@ -48,10 +49,7 @@ const payments = [
   { icon: Banknote, label: 'Efectivo', note: 'En Morelos' },
 ]
 
-const toTop = () => {
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-}
+const toTop = () => scrollToY(0)
 </script>
 
 <template>
@@ -62,7 +60,7 @@ const toTop = () => {
     <div class="shell">
       <div class="cta">
         <div class="cta__text">
-          <p class="cta__title">¿Tienes un proyecto en mente?</p>
+          <p v-reveal="'clip'" class="cta__title">¿Tienes un proyecto en mente?</p>
           <p class="cta__lead">Cuéntanos qué necesitas. Te respondemos en horario laboral con una primera orientación.</p>
         </div>
         <div class="cta__actions">
@@ -87,7 +85,7 @@ const toTop = () => {
             <img src="/img/logo.png" alt="DASTI" class="brand__logo" width="160" height="48" loading="lazy" />
           </RouterLink>
           <p class="brand__lead">
-            Desarrollo y Aplicación de Soluciones en TI. Software, web, correo, redes, equipos y automatización para empresas,
+            Desarrollo de Aplicación y Soluciones en TI. Software, web, correo, redes, equipos y automatización para empresas,
             desde Cuernavaca, Morelos.
           </p>
 
@@ -189,7 +187,7 @@ const toTop = () => {
     <!-- 4 · Barra legal -->
     <div class="legal">
       <div class="shell legal__row">
-        <p>&copy; {{ year }} DASTI · Desarrollo y Aplicación de Soluciones en TI · Emitimos factura (CFDI)</p>
+        <p>&copy; {{ year }} DASTI · Desarrollo de Aplicación y Soluciones en TI · Emitimos factura (CFDI)</p>
         <button type="button" class="legal__top" @click="toTop">
           Volver arriba
           <ArrowUp :size="14" aria-hidden="true" />
@@ -202,37 +200,35 @@ const toTop = () => {
 <style scoped>
 .footer {
   margin-top: clamp(56px, 7vw, 96px);
-  background: var(--c-paper-2);
-  border-top: 1px solid var(--c-line);
+  background: #fff;
+  border-top: 1px solid #000;
   color: var(--c-fg-2);
+  overflow: hidden;
 }
+:global([data-theme="dark"] .footer) { background: var(--c-paper); border-top-color: var(--c-line); }
 
-/* 1 · Tarjeta de contacto (sube sobre el borde del pie) */
+/* 1 · Contacto: tipográfico, sin caja */
 .cta {
-  position: relative;
-  margin-top: calc(-1 * clamp(28px, 4vw, 48px));
-  margin-bottom: clamp(36px, 5vw, 56px);
   display: grid;
-  gap: 1.25rem;
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: var(--r-xl);
-  background: var(--c-sky-soft);
-  border: 1px solid var(--c-line);
+  gap: 1.5rem;
+  padding-block: clamp(40px, 6vw, 88px);
+  margin-bottom: clamp(36px, 5vw, 56px);
+  border-bottom: 1px solid var(--c-line);
   color: var(--c-fg);
-  box-shadow: var(--shadow-soft);
 }
 @media (min-width: 900px) {
-  .cta { grid-template-columns: 1fr auto; align-items: center; }
+  .cta { grid-template-columns: 1fr auto; align-items: end; }
 }
 .cta__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.4vw, 1.9rem);
+  font-size: clamp(2rem, 1rem + 3.6vw, 4.4rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  max-width: 14ch;
 }
-.cta__lead { margin: 0.5rem 0 0; color: var(--c-fg-2); font-size: 0.95rem; max-width: 52ch; }
+.cta__lead { margin: 0.9rem 0 0; color: var(--c-fg-2); font-size: 1rem; max-width: 46ch; }
 .cta__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 @media (max-width: 479px) {
   .cta__actions .btn { width: 100%; }

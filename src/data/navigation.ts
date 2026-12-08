@@ -26,6 +26,12 @@ export const mainNav: NavItem[] = [
         badge: 'Nuevo',
       },
       {
+        name: 'Sistemas listos',
+        href: '/productos#sistemas',
+        description: 'Control de asistencia, control de RH y control escolar.',
+        badge: 'Nuevo',
+      },
+      {
         name: 'Catálogo de productos',
         href: '/productos',
         description: 'Líneas de producto desarrolladas por DASTI.',
@@ -47,19 +53,25 @@ export const mainNav: NavItem[] = [
       {
         name: 'Nexora',
         href: '/alianzas/nexora',
-        description: 'Consultoría Contable & Fiscal · Aliado estratégico independiente.',
+        description: 'Despacho contable y fiscal independiente.',
         badge: 'Aliado',
       },
       {
         name: 'Krea Lab',
         href: '/alianzas/krea-lab',
-        description: 'Impresión 3D y grabado láser · Empresa del grupo DASTI.',
-        badge: 'Grupo DASTI',
+        description: 'Impresión 3D y grabado láser bajo pedido.',
+        badge: 'Aliado',
+      },
+      {
+        name: 'Mova Eventos',
+        href: '/alianzas/mova',
+        description: 'Palomeras, nieves, mini golf y decoración para eventos.',
+        badge: 'Aliado',
       },
       {
         name: 'Todas las alianzas',
         href: '/alianzas',
-        description: 'Aliados y empresas del grupo que complementan a tu empresa.',
+        description: 'Empresas con las que trabajamos de la mano.',
       },
     ],
   },

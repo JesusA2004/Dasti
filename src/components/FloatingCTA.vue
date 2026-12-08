@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scrollToY } from '@/composables/useSiteMotion'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowUp, MessageCircle, X } from '@lucide/vue'
@@ -44,6 +45,7 @@ const panel = ref<HTMLElement | null>(null)
 const greet = ref(false)
 let greetTimer = 0
 let greetHide = 0
+let offGreetScroll = () => {}
 
 function loadScript(src: string) {
   return new Promise<void>((resolve, reject) => {
@@ -87,7 +89,7 @@ async function openChat() {
 const closeChat = () => (chatOpen.value = false)
 useFocusTrap(panel, chatOpen, closeChat)
 
-const toTop = () => window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
+const toTop = () => scrollToY(0)
 
 onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true })
@@ -106,6 +108,15 @@ onMounted(() => {
       greet.value = true
       sessionStorage.setItem('dasti-bot-greeted', '1')
       greetHide = window.setTimeout(() => (greet.value = false), 7000)
+      // Si se sigue leyendo (scroll), se quita para no tapar el texto
+      const shownAt = window.scrollY
+      const hideOnScroll = () => {
+        if (Math.abs(window.scrollY - shownAt) < 120) return
+        greet.value = false
+        window.removeEventListener('scroll', hideOnScroll)
+      }
+      window.addEventListener('scroll', hideOnScroll, { passive: true })
+      offGreetScroll = () => window.removeEventListener('scroll', hideOnScroll)
     }
     greetTimer = window.setTimeout(tryGreet, 6000)
   }
@@ -115,6 +126,7 @@ onUnmounted(() => {
   if (raf) cancelAnimationFrame(raf)
   clearTimeout(greetTimer)
   clearTimeout(greetHide)
+  offGreetScroll()
 })
 watch(
   () => route.path,

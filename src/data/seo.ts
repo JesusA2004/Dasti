@@ -26,10 +26,10 @@ export interface RouteSEO {
 export const seoRoutes = {
   home: {
     path: '/',
-    title: 'DASTI | Desarrollo y Aplicación de Soluciones en TI',
+    title: 'DASTI | Desarrollo de Aplicación y Soluciones en TI',
     description:
       'Software a medida, desarrollo web, correos corporativos, redes y WiFi, soporte técnico, equipos, automatización y sistemas de punto de venta para negocios en Cuernavaca, Morelos y todo México.',
-    ogTitle: 'DASTI | Desarrollo y Aplicación de Soluciones en TI',
+    ogTitle: 'DASTI | Desarrollo de Aplicación y Soluciones en TI',
     ogDesc:
       'Diseñamos, implementamos y administramos la tecnología de tu empresa: software, web, correo, redes, equipos y automatización. Cuernavaca, Morelos y remoto en todo México.',
   },
@@ -42,9 +42,9 @@ export const seoRoutes = {
   },
   proyectos: {
     path: '/proyectos',
-    title: 'Proyectos de tecnología y software | DASTI',
+    title: 'Proyectos: sitios web y sistemas a la medida | DASTI',
     description:
-      'Proyectos de DASTI en desarrollo de software, sitios web, redes, correos corporativos y automatización. Publicamos cada caso con autorización del cliente.',
+      'Proyectos de DASTI: sitios web para CYR Agroquímica, SPP Seguridad Privada y RSA Ingeniería Integral, control de uniformes para SIESA y sistemas propios: ERP, activos con QR y NFC, asistencias, fidelización, RH y más.',
   },
   cotizador: {
     path: '/cotizador',
@@ -85,9 +85,9 @@ export const seoRoutes = {
   },
   alianzas: {
     path: '/alianzas',
-    title: 'Alianzas estratégicas | DASTI',
+    title: 'Alianzas | DASTI',
     description:
-      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D y grabado láser con envíos a todo México (Krea Lab) y, muy pronto, eventos.',
+      'Empresas aliadas de DASTI para tu negocio: consultoría contable y fiscal (Nexora), impresión 3D y grabado láser con envíos a todo México (Krea Lab) y atracciones y decoración para eventos (Mova).',
   },
   tienda: {
     path: '/tienda',
