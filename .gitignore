@@ -52,3 +52,4 @@ api/vendor/
 api/storage/logs/*.log
 api/.phpunit.result.cache
 api/.phpunit.cache/
+.mantenimiento
