@@ -15,9 +15,9 @@ DirectorySlash Off
   RewriteRule ^api/ - [L]
 
   # ── Modo mantenimiento ──
-  # Encender: bash scripts/mantenimiento.sh on  (crea .mantenimiento en la raíz del proyecto,
-  # junto a package.json; DocumentRoot es dist/, que se borra al compilar)
-  # Apagar: bash scripts/mantenimiento.sh off. Responde 503 (temporal) para no afectar a Google.
+  # Encender: touch .mantenimiento en la raíz del proyecto (junto a package.json;
+  # DocumentRoot es dist/, que se borra al compilar)
+  # Apagar: rm .mantenimiento. Responde 503 (temporal) para no afectar a Google.
   RewriteCond %{DOCUMENT_ROOT}/../.mantenimiento -f
   RewriteCond %{REQUEST_URI} !^/mantenimiento\.html$
   RewriteCond %{REQUEST_URI} !\.(png|ico|svg|webp|jpg)$
